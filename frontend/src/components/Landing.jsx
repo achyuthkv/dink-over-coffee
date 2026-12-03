@@ -6,6 +6,8 @@ import Logo from './Logo.jsx'
 import NavTabs from './NavTabs.jsx'
 import { PartnerTile } from './PartnerTile.jsx'
 import { PARTNERS } from '../data/partners.js'
+import { Benefits, HowItWorksBand, StatsBand } from './landing/Sections.jsx'
+import { DEEP, LIME } from './landing/shared.jsx'
 
 function fmtDate(d) {
   if (!d) return ''
@@ -64,12 +66,19 @@ export default function Landing() {
         {/* Hero content */}
         <section className="relative z-10 px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full pt-12 pb-12 md:pt-20 md:pb-16 lg:pt-24 lg:pb-20 flex flex-col lg:flex-row lg:items-center lg:gap-20">
           <div className="flex-1">
+            <span className="inline-flex items-center gap-1.5 -rotate-3 rounded-full px-3.5 py-1.5 text-xs font-bold shadow-sm mb-5" style={{ backgroundColor: LIME, color: DEEP }}>
+              ☕ Coffee after every game
+            </span>
             <p className="text-interactive text-xs font-semibold uppercase tracking-[0.2em] mb-4">Find your court. Build your crew.</p>
             <h1 className="text-primary text-[clamp(2.4rem,6vw,4.2rem)] font-extrabold leading-[1.02] tracking-tight">
               The game brings you here.
             </h1>
             <h1 className="text-secondary text-[clamp(2.4rem,6vw,4.2rem)] font-extrabold leading-[1.02] tracking-tight">
-              The people make you stay.
+              The people make you{' '}
+              <span className="relative whitespace-nowrap">
+                <span className="relative z-10">stay.</span>
+                <span className="absolute inset-x-[-0.06em] bottom-[0.06em] h-[0.34em] rounded-sm dark:opacity-35" style={{ backgroundColor: LIME }} aria-hidden="true" />
+              </span>
             </h1>
 
             <p className="mt-6 text-muted text-base md:text-lg leading-relaxed max-w-lg">
@@ -146,46 +155,16 @@ export default function Landing() {
               </div>
             )}
 
-            <div className="glass rounded-2xl p-6">
-              <p className="text-muted text-3xs uppercase tracking-[0.3em] mb-5 font-medium">How it works</p>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                {[
-                  { icon: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="rgb(var(--color-interactive))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>, label: 'Sign up' },
-                  { icon: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="rgb(var(--color-interactive))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>, label: 'Show up' },
-                  { icon: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="rgb(var(--color-interactive))" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>, label: 'Stay for coffee' },
-                ].map(item => (
-                  <div key={item.label}>
-                    <div className="w-10 h-10 rounded-xl bg-interactive/10 grid place-items-center mx-auto mb-2">{item.icon}</div>
-                    <p className="text-primary text-xs font-semibold">{item.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
       </div>
 
-      {/* Value props */}
-      <section className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-12 md:py-16">
-        <div className="grid md:grid-cols-3 gap-6 md:gap-12">
-          {[
-            { title: 'No partner needed', desc: 'Show up solo — we mix the groups and rotate partners every game. You\'ll play with everyone by the end of the session.' },
-            { title: 'All levels welcome', desc: 'Beginners get their own court with coaching tips. Intermediate and advanced players get competitive rallies. Everyone improves at their own pace.' },
-            { title: 'Every week', desc: 'Four to five sessions across weekdays and weekends. Morning and evening slots. Pick what fits your schedule and make it a habit.' },
-          ].map(item => (
-            <div key={item.title} className="flex items-start gap-3.5">
-              <span className="w-2 h-2 rounded-full bg-interactive shrink-0 mt-2" />
-              <div>
-                <p className="text-primary text-base font-bold">{item.title}</p>
-                <p className="text-muted text-sm mt-1.5 leading-relaxed">{item.desc}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <Benefits />
+      <HowItWorksBand />
+      <StatsBand />
 
       {/* The vibe */}
-      <section className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-12 md:py-16 border-t border-border/30">
+      <section className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-12 md:py-16">
         <div className="grid md:grid-cols-2 gap-8 md:gap-14 items-center">
           <img
             src="/images/community-rally.jpg"
@@ -196,10 +175,10 @@ export default function Landing() {
           />
           <div className="md:max-w-md">
             <p className="text-muted text-3xs uppercase tracking-[0.3em] mb-5 font-medium">The vibe</p>
-            <p className="text-primary text-[clamp(1.4rem,3.5vw,2rem)] font-bold leading-snug">
+            <p className="text-primary text-[clamp(1.7rem,4.5vw,2.75rem)] font-extrabold tracking-tight leading-[1.08]">
               Strangers become doubles partners.
             </p>
-            <p className="text-secondary text-[clamp(1.4rem,3.5vw,2rem)] font-bold leading-snug mt-1">
+            <p className="text-secondary text-[clamp(1.7rem,4.5vw,2.75rem)] font-extrabold tracking-tight leading-[1.08] mt-1">
               Doubles partners become friends.
             </p>
             <p className="mt-5 text-muted text-sm md:text-base leading-relaxed">
@@ -213,11 +192,12 @@ export default function Landing() {
       </section>
 
       {/* Member perks / brand partners */}
-      <section aria-labelledby="perks-heading" className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-12 md:py-16 border-t border-border/30">
+      <div className="bg-surface-alt border-y border-border/60">
+      <section aria-labelledby="perks-heading" className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-12 md:py-16">
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6 md:mb-8">
           <div className="max-w-2xl">
             <p className="text-muted text-3xs uppercase tracking-[0.3em] mb-3 font-medium">Member perks</p>
-            <h2 id="perks-heading" className="text-primary text-[clamp(1.4rem,3.5vw,2rem)] font-bold leading-snug">
+            <h2 id="perks-heading" className="text-primary text-[clamp(1.7rem,4.5vw,2.75rem)] font-extrabold tracking-tight leading-[1.08]">
               Partner brands, member discounts.
             </h2>
             <p className="text-muted text-sm md:text-base mt-2 leading-relaxed">
@@ -239,21 +219,29 @@ export default function Landing() {
             </li>
           ))}
         </ul>
-        <Link to="/partners" className="md:hidden mt-6 flex items-center justify-center rounded-full border border-border px-6 py-3 text-sm font-semibold text-primary active:bg-surface transition">
+        <Link to="/partners" className="md:hidden mt-6 flex items-center justify-center rounded-full border border-border bg-surface px-6 py-3 text-sm font-semibold text-primary active:bg-bg transition">
           See all member perks
         </Link>
       </section>
+      </div>
 
       {/* Final CTA */}
-      <section className="relative px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-14 md:py-16 border-t border-border/30 text-center">
-        <h2 className="text-primary text-xl md:text-2xl font-extrabold">Your next favourite weekend starts here.</h2>
-        <div className="mt-7 flex items-center justify-center gap-3">
-          <Link to="/events" className="glow-interactive inline-flex items-center rounded-full bg-interactive text-inverse px-8 py-4 text-sm font-semibold active:scale-[.98] transition ease-spring">
-            Book a Session
-          </Link>
-          <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className="glass inline-flex items-center rounded-full px-8 py-4 text-sm font-medium text-primary active:scale-[.98] transition ease-spring hover:border-interactive/30">
-            Join Community
-          </a>
+      <section className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-12 md:py-16">
+        <div className="relative overflow-hidden rounded-[2rem] px-6 py-12 md:px-12 md:py-16 text-center text-white" style={{ backgroundColor: DEEP }}>
+          <span className="absolute -top-16 -right-16 w-56 h-56 rounded-full opacity-20" style={{ backgroundColor: LIME }} aria-hidden="true" />
+          <span className="absolute -bottom-20 -left-12 w-48 h-48 rounded-full opacity-10" style={{ backgroundColor: LIME }} aria-hidden="true" />
+          <h2 className="relative font-extrabold tracking-tight leading-[1.05] text-[clamp(1.8rem,5vw,3rem)]">
+            Your next favourite <span style={{ color: LIME }}>weekend</span> starts here.
+          </h2>
+          <p className="relative mt-3 text-white/70 text-sm md:text-base">Come alone. Leave with a crew.</p>
+          <div className="relative mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <Link to="/events" className="w-full sm:w-auto inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-bold active:scale-[.98] transition" style={{ backgroundColor: LIME, color: DEEP }}>
+              Book a Session
+            </Link>
+            <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-semibold text-white border border-white/30 hover:bg-white/10 active:scale-[.98] transition">
+              Join Community
+            </a>
+          </div>
         </div>
       </section>
 
