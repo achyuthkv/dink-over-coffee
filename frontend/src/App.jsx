@@ -3,6 +3,7 @@ import Landing from './components/Landing.jsx'
 import RegisterTab from './components/RegisterTab.jsx'
 import ShopTab from './components/ShopTab.jsx'
 import TournamentTab from './components/TournamentTab.jsx'
+import Partners from './components/Partners.jsx'
 import Terms from './components/Terms.jsx'
 import Privacy from './components/Privacy.jsx'
 import NotFound from './components/NotFound.jsx'
@@ -45,6 +46,8 @@ function PageLayout({ children }) {
             <span>·</span>
             <Link to="/privacy" className="hover:text-primary transition">Privacy</Link>
             <span>·</span>
+            <Link to="/partners" className="hover:text-primary transition">Partners</Link>
+            <span>·</span>
             <a href="mailto:connect@dinkovercoffee.com" className="hover:text-primary transition">connect@dinkovercoffee.com</a>
           </div>
         </footer>
@@ -60,6 +63,7 @@ export default function App() {
       <Route path="/events" element={<PageLayout><RegisterTab /></PageLayout>} />
       <Route path="/shop" element={<PageLayout><ShopTab /></PageLayout>} />
       <Route path="/tournament" element={<PageLayout><TournamentTab /></PageLayout>} />
+      <Route path="/partners" element={<PageLayout><Partners /></PageLayout>} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="*" element={<NotFound />} />

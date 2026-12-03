@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import ThemeToggle from './ThemeToggle.jsx'
 import Logo from './Logo.jsx'
-import ActivityHeatmap from './ActivityHeatmap.jsx'
 import NavTabs from './NavTabs.jsx'
+import { PartnerTile } from './PartnerTile.jsx'
+import { PARTNERS } from '../data/partners.js'
 
 function fmtDate(d) {
   if (!d) return ''
@@ -155,11 +156,6 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Activity streak */}
-      <section className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-14 border-t border-border/30">
-        <ActivityHeatmap />
-      </section>
-
       {/* The vibe */}
       <section className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-20 border-t border-border/30">
         <div className="max-w-2xl mx-auto text-center">
@@ -174,6 +170,38 @@ export default function Landing() {
             The best sessions aren&apos;t about winning. They&apos;re about the conversations between games, the inside jokes, and the &ldquo;same time next week?&rdquo;
           </p>
         </div>
+      </section>
+
+      {/* Member perks / brand partners */}
+      <section aria-labelledby="perks-heading" className="px-6 md:px-12 lg:px-20 max-w-7xl mx-auto w-full py-16 md:py-20 border-t border-border/30">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8">
+          <div className="max-w-2xl">
+            <p className="text-muted text-3xs uppercase tracking-[0.3em] mb-3 font-medium">Member perks</p>
+            <h2 id="perks-heading" className="text-primary text-[clamp(1.4rem,3.5vw,2rem)] font-bold leading-snug">
+              Our partners have your back, and your kit.
+            </h2>
+            <p className="text-muted text-sm md:text-base mt-2 leading-relaxed">
+              Brands that support the community and give DoC members exclusive discounts.
+            </p>
+          </div>
+          <Link to="/partners" className="hidden md:inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-interactive hover:underline">
+            See all member perks →
+          </Link>
+        </div>
+        <ul className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+          {PARTNERS.map(p => (
+            <li key={p.id}>
+              <Link to={`/partners#${p.id}`} className="group block rounded-3xl p-2 -m-2 hover:bg-surface/60 transition" aria-label={`${p.name}: ${p.tagline}. See member perk`}>
+                <PartnerTile partner={p} size="sm" />
+                <p className="text-primary text-sm font-bold mt-2.5 group-hover:text-interactive transition">{p.name}</p>
+                <p className="text-muted text-xs mt-0.5">{p.category} · {p.tagline}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <Link to="/partners" className="md:hidden mt-6 flex items-center justify-center rounded-full border border-border px-6 py-3 text-sm font-semibold text-primary active:bg-surface transition">
+          See all member perks
+        </Link>
       </section>
 
       {/* Final CTA */}
@@ -209,6 +237,8 @@ export default function Landing() {
           <Link to="/terms" className="hover:text-primary transition">Guidelines</Link>
           <span>·</span>
           <Link to="/privacy" className="hover:text-primary transition">Privacy</Link>
+          <span>·</span>
+          <Link to="/partners" className="hover:text-primary transition">Partners</Link>
           <span>·</span>
           <a href="mailto:connect@dinkovercoffee.com" className="hover:text-primary transition">connect@dinkovercoffee.com</a>
         </div>

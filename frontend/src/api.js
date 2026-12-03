@@ -21,7 +21,6 @@ export const api = {
   joinWaitlist: (sessionId, player) => call('waitlist', { sessionId, player }),
   createOrder: (sessionId, player) => call('create-order', { sessionId, player }),
   confirmPayment: (payload) => call('confirm-payment', payload),
-  sessionHistory: () => call('session-history'),
   checkWaiver: (phone) => call('waiver', { action: 'check', phone }),
   signWaiver: (phone, name, signature) => call('waiver', { action: 'sign', phone, name, signature }),
   listProducts: () => call('shop', { action: 'products' }),
