@@ -11,6 +11,7 @@ import Security from './Security.jsx'
 import Tournaments from './Tournaments.jsx'
 import Referees from './Referees.jsx'
 import ThemeToggle from '../components/ThemeToggle.jsx'
+import ShareSessionModal from './ShareSessionModal.jsx'
 
 function DateStrip({ selectedDate, onSelect, sessionDates }) {
   const scrollRef = useRef(null)
@@ -179,7 +180,7 @@ function ManageMenu({ open, onClose, items, onLogout }) {
   )
 }
 
-function SessionCard({ session, playerCount, paidCount, onViewPlayers, onEdit, onDuplicate, onToggleActive, onDelete, onExport }) {
+function SessionCard({ session, playerCount, paidCount, onViewPlayers, onEdit, onDuplicate, onToggleActive, onDelete, onExport, onShare }) {
   const [expanded, setExpanded] = useState(false)
   const total = Number(session.max_slots || 0)
 
@@ -253,6 +254,7 @@ function SessionCard({ session, playerCount, paidCount, onViewPlayers, onEdit, o
             </button>
           </div>
           <div className="flex flex-wrap gap-2">
+            <button onClick={() => onShare(session)} className="text-xs font-semibold text-white bg-[#25D366] px-3 py-1.5 rounded-full active:scale-[.98] transition">Share to WhatsApp</button>
             <button onClick={() => onEdit(session)} className="text-xs font-medium text-primary px-3 py-1.5 rounded-full border border-border active:bg-bg transition">Edit</button>
             <button onClick={() => onDuplicate(session)} className="text-xs font-medium text-primary px-3 py-1.5 rounded-full border border-border active:bg-bg transition">Duplicate</button>
             <button onClick={() => onExport(session)} className="text-xs font-medium text-primary px-3 py-1.5 rounded-full border border-border active:bg-bg transition">Export CSV</button>
@@ -290,6 +292,7 @@ export default function Dashboard() {
   const [showTournaments, setShowTournaments] = useState(false)
   const [showReferees, setShowReferees] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [sharing, setSharing] = useState(null)
 
   async function loadSessions() {
     setLoading(true)
@@ -340,10 +343,12 @@ export default function Dashboard() {
     setShowForm(true)
   }
 
-  function handleSaved() {
+  function handleSaved(result) {
     setShowForm(false)
     setEditing(null)
     loadSessions()
+    // A brand-new session goes straight to the WhatsApp announcement.
+    if (result?.isNew && result.id) setSharing({ id: result.id, isNew: true })
   }
 
   async function toggleActive(session) {
@@ -445,6 +450,7 @@ export default function Dashboard() {
     const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date))
     return (
       <div className="min-h-screen bg-pattern">
+        {sharing && <ShareSessionModal sessionId={sharing.id} isNew={sharing.isNew} onClose={() => setSharing(null)} />}
         <div className="max-w-xl mx-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
           <div className="flex items-center gap-3 mb-5">
             <button onClick={() => setShowAllSessions(false)} className="w-9 h-9 flex items-center justify-center rounded-full border border-border text-muted active:bg-surface transition">
@@ -467,6 +473,7 @@ export default function Dashboard() {
                   onToggleActive={toggleActive}
                   onDelete={deleteSession}
                   onExport={exportCSV}
+                  onShare={s => setSharing({ id: s.id })}
                 />
               )
             })}
@@ -478,6 +485,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-pattern">
+      {sharing && <ShareSessionModal sessionId={sharing.id} isNew={sharing.isNew} onClose={() => setSharing(null)} />}
       <div className="max-w-xl mx-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
 
         {/* Toolbar */}
@@ -576,6 +584,7 @@ export default function Dashboard() {
                     onToggleActive={toggleActive}
                     onDelete={deleteSession}
                     onExport={exportCSV}
+                  onShare={s => setSharing({ id: s.id })}
                   />
                 )
               })}
@@ -602,6 +611,7 @@ export default function Dashboard() {
                         onToggleActive={toggleActive}
                         onDelete={deleteSession}
                         onExport={exportCSV}
+                  onShare={s => setSharing({ id: s.id })}
                       />
                     )
                   })}
