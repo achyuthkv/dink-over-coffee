@@ -7,6 +7,8 @@ export default function PlayerList({ session, onBack }) {
   const [shareModal, setShareModal] = useState(false)
   const [shareText, setShareText] = useState('')
   const [removePlayer, setRemovePlayer] = useState(null)
+  const [justPromoted, setJustPromoted] = useState(null)
+  const [promoteError, setPromoteError] = useState(null)
   const [expandedId, setExpandedId] = useState(null)
   const [emailModal, setEmailModal] = useState(false)
   const [emailBody, setEmailBody] = useState('')
@@ -32,17 +34,42 @@ export default function PlayerList({ session, onBack }) {
     await supabase.from('players').update({ paid: newVal }).eq('id', player.id)
   }
 
-  async function promote(player) {
-    await supabase.from('players').update({ status: 'confirmed' }).eq('id', player.id)
-    loadPlayers()
+  function sessionLine() {
     const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
     const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
     const dt = new Date(session.date + 'T00:00:00')
     const dateStr = `${days[dt.getDay()]} ${dt.getDate()} ${months[dt.getMonth()]}`
-    const msg = `Hey ${player.name.split(/\s+/)[0]}! 🎉\n\nGreat news — a slot opened up and you've been promoted from the waitlist!\n\n*${session.title || 'Dink Over Coffee'}*\n${dateStr} | ${session.time}\n${session.venue}\n\nSee you on court! 🏓`
+    return `*${session.title || 'Dink Over Coffee'}*\n${dateStr} | ${session.time}\n${session.venue}`
+  }
+
+  function whatsAppUrl(player, text) {
     const phone = player.phone?.replace(/\D/g, '')
-    const fullPhone = phone?.length === 10 ? `91${phone}` : phone
-    window.open(`https://wa.me/${fullPhone}?text=${encodeURIComponent(msg)}`, '_blank')
+    if (!phone) return null
+    const fullPhone = phone.length === 10 ? `91${phone}` : phone
+    return `https://wa.me/${fullPhone}?text=${encodeURIComponent(text)}`
+  }
+
+  const firstName = (player) => player.name.split(/\s+/)[0]
+
+  // The "you're in" message, offered after a promotion -- sent only if the
+  // organizer taps it, never automatically.
+  function messagePromoted(player) {
+    const url = whatsAppUrl(player, `Hey ${firstName(player)}! 🎉\n\nGreat news — a slot opened up and you've been promoted from the waitlist!\n\n${sessionLine()}\n\nSee you on court! 🏓`)
+    if (url) window.open(url, '_blank')
+  }
+
+  // A neutral opener with the session details, for anything else.
+  function messagePlayer(player) {
+    const url = whatsAppUrl(player, `Hey ${firstName(player)}! 👋\n\n${sessionLine()}\n\n`)
+    if (url) window.open(url, '_blank')
+  }
+
+  async function promote(player) {
+    const { error } = await supabase.from('players').update({ status: 'confirmed' }).eq('id', player.id)
+    if (error) { setPromoteError(`Couldn't promote ${player.name}: ${error.message}`); return }
+    setPromoteError(null)
+    setJustPromoted(player)
+    loadPlayers()
   }
 
   function remove(player) {
@@ -232,6 +259,27 @@ export default function PlayerList({ session, onBack }) {
           </div>
         </div>
 
+        {promoteError && (
+          <p className="text-xs text-error bg-error-subtle rounded-xl px-3 py-2 mb-4" role="alert">{promoteError}</p>
+        )}
+
+        {justPromoted && (
+          <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/5 px-4 py-3 mb-4" role="status">
+            <span className="flex-1 min-w-0 text-sm text-primary">
+              <span className="text-success font-semibold">✓</span> <span className="font-semibold">{justPromoted.name}</span> promoted
+            </span>
+            {justPromoted.phone && (
+              <button
+                onClick={() => messagePromoted(justPromoted)}
+                className="shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold text-inverse bg-success px-3 py-1.5 rounded-full active:scale-[.98] transition"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.43-9.45 9.43zm8.04-17.47A11.3 11.3 0 0 0 12.05.7C5.78.7.68 5.8.68 12.06c0 2 .52 3.96 1.52 5.68L.58 23.3l5.7-1.5a11.33 11.33 0 0 0 5.77 1.47h.01c6.27 0 11.37-5.1 11.37-11.36 0-3.04-1.18-5.89-3.34-8.04z"/></svg> Send WhatsApp
+              </button>
+            )}
+            <button onClick={() => setJustPromoted(null)} aria-label="Dismiss" className="shrink-0 text-muted text-lg leading-none px-1">×</button>
+          </div>
+        )}
+
         {loading && <p className="text-muted text-sm text-center py-8">Loading…</p>}
 
         {!loading && (
@@ -270,6 +318,14 @@ export default function PlayerList({ session, onBack }) {
                           </div>
                           {isExpanded && (
                             <div className="px-4 pb-3 flex items-center gap-2">
+                              {p.phone && (
+                                <button
+                                  onClick={() => messagePlayer(p)}
+                                  className="inline-flex items-center gap-1.5 text-xs text-success font-medium px-3 py-1.5 rounded-full border border-success/20 active:bg-success/5 transition"
+                                >
+                                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.43-9.45 9.43zm8.04-17.47A11.3 11.3 0 0 0 12.05.7C5.78.7.68 5.8.68 12.06c0 2 .52 3.96 1.52 5.68L.58 23.3l5.7-1.5a11.33 11.33 0 0 0 5.77 1.47h.01c6.27 0 11.37-5.1 11.37-11.36 0-3.04-1.18-5.89-3.34-8.04z"/></svg> WhatsApp
+                                </button>
+                              )}
                               <button
                                 onClick={() => remove(p)}
                                 className="text-xs text-tertiary font-medium px-3 py-1.5 rounded-full border border-tertiary/20 active:bg-error-subtle transition"
@@ -310,6 +366,16 @@ export default function PlayerList({ session, onBack }) {
                               <span className={`shrink-0 w-1.5 h-1.5 rounded-full ${skillDot(p.skill)}`} />
                               <span className="text-2xs text-muted">{p.skill}</span>
                             </button>
+                            {p.phone && (
+                              <button
+                                onClick={() => messagePlayer(p)}
+                                aria-label={`WhatsApp ${p.name}`}
+                                title="Message on WhatsApp"
+                                className="shrink-0 w-8 h-8 flex items-center justify-center rounded-full border border-border text-success active:bg-success/5 transition"
+                              >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.75-.72 2-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.43 9.43 0 0 1-4.8-1.32l-.35-.2-3.56.93.95-3.47-.22-.36a9.4 9.4 0 0 1-1.44-5.02c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.43-9.45 9.43zm8.04-17.47A11.3 11.3 0 0 0 12.05.7C5.78.7.68 5.8.68 12.06c0 2 .52 3.96 1.52 5.68L.58 23.3l5.7-1.5a11.33 11.33 0 0 0 5.77 1.47h.01c6.27 0 11.37-5.1 11.37-11.36 0-3.04-1.18-5.89-3.34-8.04z"/></svg>
+                              </button>
+                            )}
                             <button
                               onClick={() => promote(p)}
                               className="shrink-0 text-xs text-success font-semibold px-3 py-1.5 rounded-full border border-success/20 active:bg-success/5 transition"

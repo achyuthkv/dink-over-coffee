@@ -97,7 +97,7 @@ export default function SessionForm({ session, onSave, onCancel }) {
       await supabase.from('session_upis').insert(rows)
     }
 
-    onSave()
+    onSave({ id: sessionId, isNew: !session?.id })
   }
 
   return (
