@@ -356,15 +356,23 @@ export default function PlayerList({ session, onBack }) {
                       return (
                         <div key={p.id}>
                           <div className="px-4 py-3 flex items-center gap-3">
-                            <span className="text-2xs text-muted font-medium shrink-0">#{idx + 1}</span>
+                            <span className="text-2xs text-muted font-medium shrink-0 self-start mt-0.5">#{idx + 1}</span>
+                            {/* Two lines so the name always gets the full width on
+                                phones: name on top, phone + skill underneath. */}
                             <button
                               type="button"
                               onClick={() => toggleExpand(p.id)}
-                              className="flex-1 min-w-0 flex items-center gap-2 text-left"
+                              className="flex-1 min-w-0 text-left"
                             >
-                              <PlayerIdentity p={p} />
-                              <span className={`shrink-0 w-1.5 h-1.5 rounded-full ${skillDot(p.skill)}`} />
-                              <span className="text-2xs text-muted">{p.skill}</span>
+                              <span className="block text-sm text-primary font-medium break-words">
+                                {p.partner_name ? `${p.name} & ${p.partner_name}` : p.name}
+                              </span>
+                              <span className="flex items-center gap-1.5 mt-0.5 text-2xs text-muted min-w-0">
+                                {p.phone && <span className="shrink-0">{p.phone}</span>}
+                                {showDupr && p.dupr_id && <span className="font-mono shrink-0">{p.dupr_id}</span>}
+                                <span className={`shrink-0 w-1.5 h-1.5 rounded-full ${skillDot(p.skill)}`} />
+                                <span className="truncate">{p.skill}</span>
+                              </span>
                             </button>
                             {p.phone && (
                               <button
@@ -385,7 +393,7 @@ export default function PlayerList({ session, onBack }) {
                           </div>
                           {isExpanded && (
                             <div className="px-4 pb-3 flex items-center gap-2">
-                              {p.phone && <span className="text-2xs text-muted">{p.phone}</span>}
+                              {p.partner_name && p.partner_phone && <span className="text-2xs text-muted">Partner: {p.partner_phone}</span>}
                               <button
                                 onClick={() => remove(p)}
                                 className="text-xs text-tertiary font-medium px-3 py-1.5 rounded-full border border-tertiary/20 active:bg-error-subtle transition"
