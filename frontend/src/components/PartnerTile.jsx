@@ -45,10 +45,10 @@ export function PartnerTile({ partner, size = 'md' }) {
   )
 }
 
-// Members get codes from the organizers, so codes never sit on a public page.
+// Discount details are never on the site: members ask on the official
+// WhatsApp and the organizers reply personally.
 export function claimLink(partner) {
-  const text = `Hi! I'm a Dink Over Coffee member — could I get the ${partner.name} discount code?`
+  const text = `Hi! I'm a Dink Over Coffee member and I'd like the ${partner.name} discount details.`
   const digits = SUPPORT_PHONE.replace(/\D/g, '')
-  if (digits) return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}?text=${encodeURIComponent(text)}`
-  return `mailto:connect@dinkovercoffee.com?subject=${encodeURIComponent(`${partner.name} member code`)}&body=${encodeURIComponent(text)}`
+  return `https://wa.me/${digits.length === 10 ? `91${digits}` : digits}?text=${encodeURIComponent(text)}`
 }

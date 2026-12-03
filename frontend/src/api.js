@@ -42,4 +42,7 @@ export const api = {
 // gateway configured" signal for the free-registration fallback.
 export const CASHFREE_MODE = import.meta.env.VITE_CASHFREE_MODE || ''
 export const PAYMENTS_ENABLED = !!CASHFREE_MODE
-export const SUPPORT_PHONE = import.meta.env.VITE_SUPPORT_PHONE || ''
+// Official Dink Over Coffee WhatsApp/phone. VITE_SUPPORT_PHONE can override
+// it per environment, but the site always has a number to send people to.
+export const OFFICIAL_PHONE = '+91 7026262728'
+export const SUPPORT_PHONE = import.meta.env.VITE_SUPPORT_PHONE || OFFICIAL_PHONE

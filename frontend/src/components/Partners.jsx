@@ -7,8 +7,8 @@ const COMMUNITY_URL = 'https://chat.whatsapp.com/CxCddkzBtqc2uARp4tcPDy?s=cl&p=i
 
 const STEPS = [
   { n: 1, title: 'Be a DoC member', desc: 'Perks are for members of the Dink Over Coffee club.' },
-  { n: 2, title: 'Ask for the code', desc: 'Tap “Get member code” and we’ll send it to you on WhatsApp.' },
-  { n: 3, title: 'Use it at checkout', desc: 'Apply the code on the partner’s website and enjoy.' },
+  { n: 2, title: 'Ask us on WhatsApp', desc: 'Tap “Ask for discount” on a brand and we’ll send you the details personally.' },
+  { n: 3, title: 'Shop and save', desc: 'Use the discount on the partner’s website or store.' },
 ]
 
 function PartnerCard({ partner }) {
@@ -26,15 +26,8 @@ function PartnerCard({ partner }) {
         <p className="text-muted text-sm mt-2 leading-relaxed">{partner.description}</p>
       </div>
 
-      {/* Only what's specific to this brand -- the shared "how to claim"
-          steps live once at the top of the page. */}
-      {partner.offer ? (
-        <div className="rounded-2xl bg-interactive/5 border border-interactive/20 px-4 py-3">
-          <p className="text-3xs font-bold uppercase tracking-wide text-interactive">Member perk</p>
-          <p className="text-primary text-base font-bold mt-0.5">{partner.offer}</p>
-          {partner.howTo && <p className="text-muted text-xs mt-1 leading-relaxed">{partner.howTo}</p>}
-        </div>
-      ) : (
+      {/* Offers are never published -- members ask and we reply personally.
+          The shared "how to claim" steps live once at the top of the page. */}
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-interactive/10 text-interactive text-xs font-semibold px-3 py-1">
             <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
@@ -42,14 +35,13 @@ function PartnerCard({ partner }) {
           </span>
           {partner.howTo && <p className="text-muted text-xs mt-2 leading-relaxed">{partner.howTo}</p>}
         </div>
-      )}
 
       <div className="grid grid-cols-[1.45fr_1fr] gap-2">
         <a
           href={claimLink(partner)} target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center justify-center whitespace-nowrap rounded-2xl bg-interactive text-inverse px-2 py-2.5 text-sm font-semibold active:scale-[.98] transition ease-spring"
         >
-          Get member code
+          Ask for discount
         </a>
         <a
           href={partner.url} target="_blank" rel="noopener noreferrer"
