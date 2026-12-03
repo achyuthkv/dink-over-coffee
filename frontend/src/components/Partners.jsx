@@ -77,10 +77,10 @@ export default function Partners() {
       <header className="space-y-3">
         <p className="text-muted text-3xs uppercase tracking-[0.3em] font-medium">Partners & member perks</p>
         <h1 className="text-primary text-[clamp(1.7rem,5vw,2.4rem)] font-extrabold leading-tight tracking-tight">
-          Brands that back the Dink Over Coffee community.
+          Our brand partners.
         </h1>
         <p className="text-muted text-sm md:text-base leading-relaxed">
-          These partners support Dink Over Coffee and give our members exclusive discounts, on the gear, hydration and recovery that keep you on court.
+          We&apos;ve partnered with brands for the gear, hydration and recovery that keep you on court, and DoC members get exclusive discounts.
         </p>
       </header>
 

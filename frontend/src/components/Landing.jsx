@@ -218,10 +218,10 @@ export default function Landing() {
           <div className="max-w-2xl">
             <p className="text-muted text-3xs uppercase tracking-[0.3em] mb-3 font-medium">Member perks</p>
             <h2 id="perks-heading" className="text-primary text-[clamp(1.4rem,3.5vw,2rem)] font-bold leading-snug">
-              Our partners have your back, and your kit.
+              Partner brands, member discounts.
             </h2>
             <p className="text-muted text-sm md:text-base mt-2 leading-relaxed">
-              Brands that support the community and give DoC members exclusive discounts.
+              We&apos;ve partnered with brands players love. DoC members get exclusive discounts.
             </p>
           </div>
           <Link to="/partners" className="hidden md:inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-interactive hover:underline">
