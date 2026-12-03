@@ -6,9 +6,9 @@ import { PartnerTile, claimLink } from './PartnerTile.jsx'
 const COMMUNITY_URL = 'https://chat.whatsapp.com/CxCddkzBtqc2uARp4tcPDy?s=cl&p=i&mlu=3'
 
 const STEPS = [
-  { n: 1, title: 'Be a DoC member', desc: 'Perks are for members of the Dink Over Coffee club.' },
-  { n: 2, title: 'Ask us on WhatsApp', desc: 'Tap “Ask for discount” on a brand and we’ll send you the details personally.' },
-  { n: 3, title: 'Shop and save', desc: 'Use the discount on the partner’s website or store.' },
+  { n: 1, title: 'Be a member', desc: 'Perks are members-only' },
+  { n: 2, title: 'Ask on WhatsApp', desc: 'Tap “Ask for discount”' },
+  { n: 3, title: 'Shop & save', desc: 'Online or in store' },
 ]
 
 function PartnerCard({ partner }) {
@@ -87,13 +87,14 @@ export default function Partners() {
       {/* How it works */}
       <section aria-labelledby="how-perks-work">
         <h2 id="how-perks-work" className="sr-only">How member perks work</h2>
-        <ol className="grid sm:grid-cols-3 gap-3">
+        {/* One compact strip: a row on wider screens, a tight list on phones. */}
+        <ol className="card-compact flex flex-col sm:flex-row sm:items-center sm:gap-4 divide-y sm:divide-y-0 divide-border px-4 sm:px-5">
           {STEPS.map(s => (
-            <li key={s.n} className="card-compact px-4 py-3.5 flex gap-3">
+            <li key={s.n} className="flex-1 flex items-center gap-2.5 py-3 sm:py-4 min-w-0">
               <span className="w-7 h-7 shrink-0 rounded-full bg-interactive text-inverse text-xs font-bold flex items-center justify-center">{s.n}</span>
-              <div>
-                <p className="text-primary text-sm font-bold">{s.title}</p>
-                <p className="text-muted text-xs mt-0.5 leading-relaxed">{s.desc}</p>
+              <div className="min-w-0 flex-1">
+                <p className="text-primary text-sm font-bold leading-tight sm:whitespace-nowrap">{s.title}</p>
+                <p className="text-muted text-xs mt-0.5 sm:whitespace-nowrap">{s.desc}</p>
               </div>
             </li>
           ))}
