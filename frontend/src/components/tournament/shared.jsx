@@ -79,7 +79,7 @@ export function humanStage(stage) {
 
 export function WithdrawnBadge() {
   return (
-    <span className="inline-flex items-center text-3xs font-bold uppercase tracking-wide text-tertiary bg-error-subtle px-1.5 py-0.5 rounded-full ml-1.5 align-middle">
+    <span className="inline-flex items-center text-[11px] font-bold uppercase tracking-wide text-tertiary bg-error-subtle px-1.5 py-0.5 rounded-full ml-1.5 align-middle">
       Withdrawn
     </span>
   )
@@ -87,7 +87,7 @@ export function WithdrawnBadge() {
 
 export function WaitlistBadge() {
   return (
-    <span className="inline-flex items-center text-3xs font-bold uppercase tracking-wide text-warning-muted bg-warning-subtle px-1.5 py-0.5 rounded-full ml-1.5 align-middle">
+    <span className="inline-flex items-center text-[11px] font-bold uppercase tracking-wide text-warning-muted bg-warning-subtle px-1.5 py-0.5 rounded-full ml-1.5 align-middle">
       Waitlist
     </span>
   )
@@ -96,7 +96,7 @@ export function WaitlistBadge() {
 export function StandingsTable({ standings, highlightTop }) {
   if (standings.length === 0) return null
   return (
-    <div className="rounded-xl border border-border overflow-hidden mb-3">
+    <div className="rounded-2xl border border-border overflow-hidden mb-3">
       <table className="w-full text-xs">
         <thead>
           <tr className="bg-bg text-muted">
@@ -144,7 +144,7 @@ export function MatchRow({ match, teamsById, onScore, readOnly }) {
   }
 
   return (
-    <div className={`rounded-xl border px-3 py-2.5 ${completed ? 'border-border bg-bg' : 'border-border-strong bg-surface'}`}>
+    <div className={`rounded-2xl border px-3 py-2.5 ${completed ? 'border-border bg-bg' : 'border-border-strong bg-surface'}`}>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className={`text-sm truncate ${match.winner_team_id === teamA?.id ? 'font-bold text-primary' : 'text-secondary'}`}>{teamA?.name || 'TBD'}</p>
@@ -155,11 +155,11 @@ export function MatchRow({ match, teamsById, onScore, readOnly }) {
             <div className="flex items-center gap-1.5 shrink-0">
               <input
                 type="number" inputMode="numeric" value={scoreA} onChange={e => setScoreA(e.target.value)}
-                className="w-12 text-center bg-bg border border-border rounded-lg px-1 py-1.5 text-sm text-primary focus:border-interactive focus:outline-none"
+                className="w-12 text-center bg-bg border-[1.5px] border-border rounded-xl px-1 py-1.5 text-base font-bold tabular-nums text-primary focus:border-interactive focus:outline-none"
               />
               <input
                 type="number" inputMode="numeric" value={scoreB} onChange={e => setScoreB(e.target.value)}
-                className="w-12 text-center bg-bg border border-border rounded-lg px-1 py-1.5 text-sm text-primary focus:border-interactive focus:outline-none"
+                className="w-12 text-center bg-bg border-[1.5px] border-border rounded-xl px-1 py-1.5 text-base font-bold tabular-nums text-primary focus:border-interactive focus:outline-none"
               />
             </div>
             <button
@@ -279,8 +279,8 @@ export function ScoreMode({ title, matches, teamsById, onScore, onExit, standing
           <>
             {reviewId && (
               <div className="flex items-center justify-between mb-2">
-                <span className="text-2xs font-semibold text-muted uppercase tracking-wide">Match {currentIndex + 1} of {playable.length}</span>
-                <button onClick={() => setReviewId(null)} className="text-2xs font-semibold text-interactive">Back to next match</button>
+                <span className="text-xs font-semibold text-muted uppercase tracking-wide">Match {currentIndex + 1} of {playable.length}</span>
+                <button onClick={() => setReviewId(null)} className="text-xs font-semibold text-interactive">Back to next match</button>
               </div>
             )}
             <ScoreCard key={current.id} match={current} teamsById={teamsById} onScore={onScore} onSaved={() => setReviewId(null)} />
@@ -295,7 +295,7 @@ export function ScoreMode({ title, matches, teamsById, onScore, onExit, standing
 
         {playable.length > 0 && (
           <div className="mt-6">
-            <p className="text-2xs font-semibold text-muted uppercase tracking-wide mb-2">All matches</p>
+            <p className="text-xs font-semibold text-muted uppercase tracking-wide mb-2">All matches</p>
             <div className="flex gap-2 overflow-x-auto pb-1 -mx-5 px-5">
               {playable.map(m => {
                 const a = teamsById.get(m.team_a_id)
@@ -306,9 +306,9 @@ export function ScoreMode({ title, matches, teamsById, onScore, onExit, standing
                   <button
                     key={m.id}
                     onClick={() => setReviewId(m.id)}
-                    className={`shrink-0 text-left rounded-xl border px-3 py-2 min-w-[140px] transition ${isCurrent ? 'border-interactive bg-interactive/5' : 'border-border bg-surface'}`}
+                    className={`shrink-0 text-left rounded-2xl border px-3 py-2 min-w-[140px] transition ${isCurrent ? 'border-interactive bg-interactive/5' : 'border-border bg-surface'}`}
                   >
-                    <p className="text-2xs text-secondary truncate">{a?.name || 'TBD'} <span className="text-muted">vs</span> {b?.name || 'TBD'}</p>
+                    <p className="text-xs text-secondary truncate">{a?.name || 'TBD'} <span className="text-muted">vs</span> {b?.name || 'TBD'}</p>
                     <p className={`text-xs font-semibold mt-0.5 ${done ? 'text-primary' : 'text-muted'}`}>
                       {done ? `${m.team_a_score} – ${m.team_b_score}` : 'Not played'}
                     </p>
@@ -347,14 +347,14 @@ export function BracketView({ matches, teamsById, totalRounds, onScore, readOnly
     <div>
       {champion && (
         <div className="rounded-2xl bg-interactive/10 border border-interactive/20 px-4 py-3 mb-4 text-center">
-          <p className="text-3xs font-bold uppercase tracking-wide text-interactive">🏆 Champion</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-interactive">🏆 Champion</p>
           <p className="text-primary font-bold text-lg mt-0.5">{champion.name}</p>
         </div>
       )}
       <div className="flex gap-4 overflow-x-auto pb-2 -mx-5 px-5">
         {rounds.map((roundMatches, i) => (
           <div key={i} className="shrink-0 w-56 flex flex-col justify-around gap-3">
-            <p className="text-2xs font-bold text-muted uppercase tracking-wide text-center">{humanStage(stageLabelForRound(i + 1, totalRounds))}</p>
+            <p className="text-xs font-bold text-muted uppercase tracking-wide text-center">{humanStage(stageLabelForRound(i + 1, totalRounds))}</p>
             {roundMatches.map(m => (
               <MatchRow key={m.id} match={m} teamsById={teamsById} onScore={onScore} readOnly={readOnly} />
             ))}

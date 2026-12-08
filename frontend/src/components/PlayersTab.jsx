@@ -64,7 +64,7 @@ export default function PlayersTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-text font-bold">Who's playing</h2>
+        <h2 className="heading-md text-primary">Who&apos;s playing</h2>
         <button
           onClick={() => { loadSessions(); if (activeId) loadPlayers(activeId) }}
           className="btn-ghost"
@@ -84,7 +84,7 @@ export default function PlayersTab() {
               <button
                 key={s.id}
                 onClick={() => setActiveId(s.id)}
-                className={`rounded-2xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition ${activeId === s.id ? 'bg-interactive text-inverse' : 'bg-surface border border-border-muted text-primary'}`}
+                className={`rounded-full min-h-[44px] px-5 py-2 text-sm font-bold whitespace-nowrap transition ${activeId === s.id ? 'bg-interactive text-inverse' : 'bg-surface border-[1.5px] border-border text-primary'}`}
               >
                 {fmtDate(s.date)} · {s.time}
               </button>

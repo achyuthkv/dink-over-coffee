@@ -76,15 +76,26 @@ export default {
         tertiary: withOpacity('--color-error'),
         'accent-alt': withOpacity('--color-text-secondary'),
         'secondary-dark': withOpacity('--color-interactive-hover'),
-        'border-muted': withOpacity('--color-border-subtle')
+        'border-muted': withOpacity('--color-border-subtle'),
+
+        /* Brand surfaces (see docs/design-principles.md) */
+        lime: withOpacity('--color-lime'),
+        'on-lime': withOpacity('--color-on-lime'),
+        mint: withOpacity('--color-mint'),
+        'on-mint': withOpacity('--color-on-mint'),
+        block: withOpacity('--color-block'),
+        'on-block': withOpacity('--color-on-block'),
+        'on-block-muted': withOpacity('--color-on-block-muted'),
+        coffee: withOpacity('--color-coffee'),
+        header: withOpacity('--color-header'),
+        strip: withOpacity('--color-strip')
       },
       fontFamily: {
-        // -apple-system/BlinkMacSystemFont render as native San Francisco on
-        // iOS/macOS -- ahead of the brand typeface so the majority-mobile,
-        // majority-Apple audience gets genuinely native-feeling text, not
-        // an approximation of it. Other platforms fall through to the
-        // brand font, then a plain system stack.
-        display: ['-apple-system', 'BlinkMacSystemFont', '"Plus Jakarta Sans"', 'system-ui', 'sans-serif']
+        // Lexend shares the wide, round geometric build of the logo's
+        // wordmark; it carries both headlines (at 800–900) and body text.
+        display: ['Lexend', 'system-ui', '-apple-system', 'sans-serif'],
+        // Handwritten asides ("this is just the warm up"). Accent only.
+        hand: ['Caveat', 'cursive']
       },
       fontSize: {
         // Fills the gap below Tailwind's own xs (12px) -- these two steps

@@ -10,7 +10,6 @@ import ShopOrders from './ShopOrders.jsx'
 import Security from './Security.jsx'
 import Tournaments from './Tournaments.jsx'
 import Referees from './Referees.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
 import ShareSessionModal from './ShareSessionModal.jsx'
 
 function DateStrip({ selectedDate, onSelect, sessionDates }) {
@@ -490,7 +489,6 @@ export default function Dashboard() {
 
         {/* Toolbar */}
         <div className="flex items-center justify-end gap-2 mb-4 relative">
-          <ThemeToggle />
           <button
             onClick={() => setMenuOpen(v => !v)}
             aria-label="Manage"
@@ -648,7 +646,7 @@ export default function Dashboard() {
               <p className="text-xs text-muted text-center">Session will be deactivated. Player data is preserved.</p>
               <div className="flex gap-3">
                 <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2.5 rounded-full border border-border text-sm font-medium text-muted active:bg-bg transition">Cancel</button>
-                <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-full bg-error text-inverse text-sm font-medium active:scale-[.98] transition ease-spring">Deactivate</button>
+                <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-full bg-error text-white text-sm font-medium active:scale-[.98] transition ease-spring">Deactivate</button>
               </div>
             </div>
           </div>

@@ -9,8 +9,8 @@ const FORMAT_LABEL = { round_robin: 'Round Robin', single_elim: 'Single Eliminat
 const STATUS_META = {
   registration_open: { label: 'Registration Open', className: 'badge-success' },
   active: { label: 'Live', className: 'badge-success' },
-  registration_closed: { label: 'Registration Closed', className: 'inline-flex items-center rounded-full bg-bg px-2 py-0.5 text-3xs font-bold uppercase tracking-wide text-muted' },
-  completed: { label: 'Completed', className: 'inline-flex items-center rounded-full bg-surface-alt px-2 py-0.5 text-3xs font-bold uppercase tracking-wide text-secondary' }
+  registration_closed: { label: 'Registration Closed', className: 'inline-flex items-center rounded-full bg-bg px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-muted' },
+  completed: { label: 'Completed', className: 'inline-flex items-center rounded-full bg-surface-alt px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-secondary' }
 }
 
 function StatusPill({ status }) {
@@ -45,10 +45,10 @@ function CategoryGrid({ categories, onSelect }) {
         >
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-primary font-bold text-sm truncate">{c.name}</h3>
+              <h3 className="text-primary font-extrabold text-base truncate">{c.name}</h3>
               <StatusPill status={c.status} />
             </div>
-            <p className="text-2xs text-muted mt-1">
+            <p className="text-xs text-muted mt-1">
               {FORMAT_LABEL[c.format]} · {c.team_size === 2 ? 'Doubles' : 'Singles'} · {feeLabel(c)}
             </p>
           </div>
@@ -67,7 +67,7 @@ function GroupFixtures({ group, matches, teamsById }) {
       <button onClick={() => setOpen(v => !v)} className="w-full flex items-center justify-between gap-3">
         <span className="text-primary font-bold text-sm">{group.name} — Fixtures</span>
         <span className="flex items-center gap-2 shrink-0">
-          <span className="text-2xs text-muted">{playedCount}/{matches.length} played</span>
+          <span className="text-xs text-muted">{playedCount}/{matches.length} played</span>
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`}><polyline points="6 9 12 15 18 9"/></svg>
         </span>
       </button>
@@ -86,7 +86,7 @@ function FixtureView({ view, groups, teams, groupMatches, bracketMatches, totalR
   if (view.type === 'bracket') {
     return (
       <section className="card">
-        <h3 className="text-primary font-bold text-sm mb-2">Knockout Bracket</h3>
+        <h3 className="eyebrow text-secondary mb-3">Knockout Bracket</h3>
         <BracketView matches={bracketMatches} teamsById={teamsById} totalRounds={totalRounds} readOnly />
       </section>
     )
@@ -100,7 +100,7 @@ function FixtureView({ view, groups, teams, groupMatches, bracketMatches, totalR
       {gMatches.length > 0 ? (
         <>
           <section className="card">
-            <h3 className="text-primary font-bold text-sm mb-2">{group.name} Standings</h3>
+            <h3 className="eyebrow text-secondary mb-3">{group.name} Standings</h3>
             <StandingsTable standings={standings} />
           </section>
           <GroupFixtures group={group} matches={gMatches} teamsById={teamsById} />
@@ -177,10 +177,10 @@ function CategoryDetail({ category, onBack, contactPhone, autoRegister }) {
         </button>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-primary font-bold truncate">{category.name}</h2>
+            <h2 className="heading-md text-primary truncate">{category.name}</h2>
             <StatusPill status={category.status} />
           </div>
-          <p className="text-2xs text-muted mt-0.5">{FORMAT_LABEL[category.format]} · {category.team_size === 2 ? 'Doubles' : 'Singles'} · {feeLabel(category)}</p>
+          <p className="text-xs text-muted mt-0.5">{FORMAT_LABEL[category.format]} · {category.team_size === 2 ? 'Doubles' : 'Singles'} · {feeLabel(category)}</p>
         </div>
       </div>
 
@@ -192,7 +192,7 @@ function CategoryDetail({ category, onBack, contactPhone, autoRegister }) {
 
       {champion && (
         <div className="card text-center bg-interactive/5 border-interactive/20">
-          <p className="text-3xs font-bold uppercase tracking-wide text-interactive">🏆 Champion</p>
+          <p className="text-[11px] font-bold uppercase tracking-wide text-interactive">🏆 Champion</p>
           <p className="text-primary font-extrabold text-xl mt-0.5">{champion.name}</p>
         </div>
       )}
@@ -291,13 +291,13 @@ export default function TournamentTab() {
     <div className="space-y-5">
       <section>
         <div className="flex items-center gap-2">
-          <h2 className="text-primary font-bold md:text-lg">{tournament.name}</h2>
+          <h2 className="heading-lg text-primary">{tournament.name}</h2>
           <span className="badge-success">
             <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" /> Live
           </span>
         </div>
         {tournament.description && <p className="text-secondary text-sm mt-1">{tournament.description}</p>}
-        {tournament.venue && <p className="text-muted text-2xs mt-0.5">{tournament.venue}</p>}
+        {tournament.venue && <p className="text-muted text-xs mt-0.5">{tournament.venue}</p>}
       </section>
 
       {categories.length === 0 ? (

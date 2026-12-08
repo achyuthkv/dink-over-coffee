@@ -36,13 +36,13 @@
     <link rel="manifest" href="/manifest.json" />
 
     <!-- Theme -->
-    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0A1410" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#DDF870" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0F2018" media="(prefers-color-scheme: dark)" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800;900&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -77,17 +77,24 @@
   </head>
   <body class="bg-bg font-display antialiased">
     <script>
+      // The theme follows the device: no in-app switch. Set before first
+      // paint to avoid a flash, then keep in step if the device changes
+      // (e.g. automatic dark mode at sunset). An old saved choice from the
+      // retired theme switch is cleared once.
       (function() {
-        var mode = localStorage.getItem('themeMode') || 'system';
-        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) document.documentElement.classList.add('dark');
+        try { localStorage.removeItem('themeMode'); } catch (e) {}
+        var mq = window.matchMedia('(prefers-color-scheme: dark)');
+        var apply = function() { document.documentElement.classList.toggle('dark', mq.matches); };
+        apply();
+        if (mq.addEventListener) mq.addEventListener('change', apply);
+        else if (mq.addListener) mq.addListener(apply);
       })();
     </script>
     <div id="root">
       <!-- Loading state + SEO fallback — replaced by React on mount -->
       <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:1rem">
         <img src="/logo-full.svg" alt="Dink Over Coffee" style="height:48px;width:auto" />
-        <div style="width:24px;height:24px;border:3px solid #cbefe2;border-top-color:#05AD86;border-radius:50%;animation:spin 0.8s linear infinite"></div>
+        <div style="width:24px;height:24px;border:3px solid #A8EDD0;border-top-color:#003D30;border-radius:50%;animation:spin 0.8s linear infinite"></div>
         <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
       </div>
       <div style="max-width:48rem;margin:0 auto;padding:2rem 1.5rem;font-family:system-ui,sans-serif">

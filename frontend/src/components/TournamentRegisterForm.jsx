@@ -21,7 +21,7 @@ function TshirtSizeChart({ onClose }) {
           <h4 className="text-primary font-bold text-sm">T-shirt size chart</h4>
           <button onClick={onClose} className="text-muted text-sm">Close</button>
         </div>
-        <p className="text-2xs text-muted mb-2">All measurements in inches.</p>
+        <p className="text-xs text-muted mb-2">All measurements in inches.</p>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-center border-collapse">
             <thead>
@@ -51,8 +51,8 @@ function TshirtSizeSelect({ label, value, onChange, onShowChart }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <label className="text-2xs font-semibold text-primary">{label}</label>
-        <button type="button" onClick={onShowChart} className="text-2xs font-semibold text-interactive">Size chart</button>
+        <label className="text-xs font-semibold text-primary">{label}</label>
+        <button type="button" onClick={onShowChart} className="text-xs font-semibold text-interactive">Size chart</button>
       </div>
       <select className="input" value={value} onChange={e => onChange(e.target.value)} required>
         <option value="" disabled>Select size</option>
@@ -82,7 +82,7 @@ function CancellationPolicy({ onClose }) {
 function LabeledInput({ label, ...props }) {
   return (
     <div>
-      <label className="block text-2xs font-semibold text-primary mb-1">{label}</label>
+      <label className="block text-xs font-semibold text-primary mb-1">{label}</label>
       <input className="input" {...props} />
     </div>
   )
@@ -227,7 +227,7 @@ export default function TournamentRegisterForm({ category, contactPhone, onDone,
           </div>
         )}
         {supportPhone && (
-          <p className="text-2xs text-muted mt-2">Questions? Call or WhatsApp <a href={`tel:${supportPhone}`} className="text-interactive font-medium">{supportPhone}</a>.</p>
+          <p className="text-xs text-muted mt-2">Questions? Call or WhatsApp <a href={`tel:${supportPhone}`} className="text-interactive font-medium">{supportPhone}</a>.</p>
         )}
         <button onClick={onDone} className="btn-ghost mt-3">Done</button>
       </div>
@@ -237,13 +237,13 @@ export default function TournamentRegisterForm({ category, contactPhone, onDone,
   return (
     <form onSubmit={submit} className="card space-y-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-primary font-bold">{category.name}</h3>
+        <h3 className="heading-md text-primary">{category.name}</h3>
         <button type="button" onClick={onCancel} className="text-muted text-sm">Cancel</button>
       </div>
       {fee > 0 && (
         <p className="text-sm text-secondary">
           Entry fee: <span className="font-semibold text-primary">₹{fee}</span>
-          {isEarlyBird && <span className="text-2xs text-success ml-1">(early bird)</span>}
+          {isEarlyBird && <span className="text-xs text-success ml-1">(early bird)</span>}
         </p>
       )}
       <LabeledInput label={category.team_size === 2 ? 'Your name' : 'Name'} value={form.player1Name} onChange={e => set('player1Name', e.target.value)} required />
@@ -261,7 +261,7 @@ export default function TournamentRegisterForm({ category, contactPhone, onDone,
       <LabeledInput label="Email (optional)" type="email" value={form.email} onChange={e => set('email', e.target.value)} />
       {error && <p className="text-error text-sm">{error}</p>}
       {supportPhone && (
-        <p className="text-2xs text-muted">
+        <p className="text-xs text-muted">
           Facing issues registering? Call or WhatsApp <a href={`tel:${supportPhone}`} className="text-interactive font-medium">{supportPhone}</a>.
         </p>
       )}
@@ -272,7 +272,7 @@ export default function TournamentRegisterForm({ category, contactPhone, onDone,
       </button>
       {PAYMENTS_ENABLED && holdExpiresAt && <HoldTimer expiresAt={holdExpiresAt} />}
       {fee > 0 && (
-        <button type="button" onClick={() => setShowPolicy(true)} className="w-full text-center text-2xs font-medium text-muted underline">
+        <button type="button" onClick={() => setShowPolicy(true)} className="w-full text-center text-xs font-medium text-muted underline">
           Cancellation & Refund Policy
         </button>
       )}
