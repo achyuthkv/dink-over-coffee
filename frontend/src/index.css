@@ -195,11 +195,11 @@ body {
   from { opacity: 0; transform: scale(0.96) translateY(-4px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
-.animate-marquee { animation: doc-marquee 24s linear infinite; }
+.animate-ticker { animation: doc-marquee 90s linear infinite; }
 .animate-spin-slow { animation: doc-spin 14s linear infinite; }
 .animate-bob { animation: doc-bob 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee, .animate-spin-slow, .animate-bob { animation: none; }
+  .animate-ticker, .animate-spin-slow, .animate-bob { animation: none; }
   html { scroll-behavior: auto; }
 }
 

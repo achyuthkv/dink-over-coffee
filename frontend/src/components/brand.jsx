@@ -59,20 +59,28 @@ const PERKS = [
   { label: 'Coffee after', coffee: true, icon: <><path d="M17 8h1a4 4 0 0 1 0 8h-1" /><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8z" /></> }
 ]
 
+// A slow ticker of what makes the sessions different. Pauses on hover;
+// with reduced motion it sits still and scrolls by hand.
 export function PerksStrip() {
+  const list = (copy) => (
+    <ul key={copy} aria-hidden={copy > 0 || undefined} className="flex shrink-0 items-center">
+      {PERKS.map(p => (
+        <li key={p.label} className="flex items-center gap-2.5 whitespace-nowrap pr-6 text-sm font-bold">
+          <span className={`grid h-[34px] w-[34px] place-items-center rounded-full border-[1.5px] ${p.coffee ? 'border-coffee text-coffee' : 'border-current'}`}>
+            <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">{p.icon}</svg>
+          </span>
+          {p.label}
+          <Diamond size={14} color="currentColor" className="ml-3.5 opacity-50" />
+        </li>
+      ))}
+    </ul>
+  )
+  // Two identical halves of three lists each, so the loop is seamless on wide screens.
   return (
-    <div className="bg-strip text-on-mint">
-      <ul className="fade-right sm:[mask-image:none] sm:[-webkit-mask-image:none] scrollbar-hide mx-auto flex max-w-[1360px] items-center gap-6 overflow-x-auto px-4 py-2.5 sm:flex-wrap sm:justify-center sm:gap-x-7 sm:gap-y-2 sm:overflow-visible sm:px-8 sm:py-3">
-        <li className="hand hidden shrink-0 text-[2rem] md:block" aria-hidden="true">why we&apos;re different ↴</li>
-        {PERKS.map(p => (
-          <li key={p.label} className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-sm font-bold">
-            <span className={`grid h-[34px] w-[34px] place-items-center rounded-full border-[1.5px] ${p.coffee ? 'border-coffee text-coffee' : 'border-current'}`}>
-              <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">{p.icon}</svg>
-            </span>
-            {p.label}
-          </li>
-        ))}
-      </ul>
+    <div className="group scrollbar-hide overflow-hidden bg-strip py-2.5 text-on-mint motion-reduce:overflow-x-auto sm:py-3">
+      <div className="animate-ticker flex w-max group-hover:[animation-play-state:paused]">
+        {[0, 1, 2, 3, 4, 5].map(list)}
+      </div>
     </div>
   )
 }
@@ -129,27 +137,6 @@ export function WhatsAppIcon({ size = 16 }) {
 
 // ─── Scrolling ribbon ───────────────────────────────────────────────────
 // Screen readers get the words once; the moving copies are hidden.
-export function Marquee({ items = ['Show up solo', 'Stay for coffee'], className = '' }) {
-  const run = Array.from({ length: 6 }, () => items).flat()
-  return (
-    <div className={`overflow-hidden rounded-full bg-block py-4 shadow-[var(--block-edge)] ${className}`}>
-      <p className="sr-only">{items.join('. ')}.</p>
-      <div className="animate-marquee flex w-max" aria-hidden="true">
-        {[0, 1].map(copy => (
-          <div key={copy} className="flex items-center">
-            {run.map((word, i) => (
-              <span key={i} className="flex items-center gap-7 pr-7 text-[clamp(1.5rem,2.6vw,2.25rem)] font-black uppercase whitespace-nowrap">
-                <span className={i % 2 ? 'text-[#A8EDD0]' : 'text-on-block'}>{word}</span>
-                <Diamond size={28} />
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 // The logo's rounded lime diamond, used as a separator and badge centre.
 export function Diamond({ size = 24, color = '#DDF870', className = '' }) {
   return (

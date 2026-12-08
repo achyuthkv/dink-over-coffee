@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api.js'
 import ActivityHeatmap from './ActivityHeatmap.jsx'
 import {
-  SiteHeader, PerksStrip, SiteFooter, Marquee, CourtLines, Scribble, Sticker, SpinBadge, WHATSAPP_URL
+  SiteHeader, PerksStrip, SiteFooter, CourtLines, Scribble, Sticker, SpinBadge, WHATSAPP_URL
 } from './brand.jsx'
 import { countdownParts, nextOpenSession, spotsLeft } from '../lib/sessionTime.js'
 
@@ -140,12 +140,8 @@ export default function Landing() {
           </div>
         </section>
 
-        <div className="mx-auto max-w-[1360px] px-4 sm:px-8">
-          <Marquee />
-        </div>
-
         {/* Photo + the vibe */}
-        <section className="mx-auto flex max-w-[1360px] flex-wrap gap-8 px-4 py-12 sm:px-8">
+        <section className="mx-auto flex max-w-[1360px] flex-wrap gap-8 px-4 pb-12 pt-4 sm:px-8">
           <div className="relative min-h-[300px] min-w-0 flex-[1_1_520px] overflow-hidden rounded-[36px] bg-block sm:min-h-[420px]">
             <img src="/session-photo.jpg" alt="Players mid-rally at a Dink Over Coffee session" className="absolute inset-0 h-full w-full object-cover object-[40%_center]" loading="lazy" />
             <SpinBadge className="absolute right-5 top-5 h-[96px] w-[96px] sm:h-[110px] sm:w-[110px]" />

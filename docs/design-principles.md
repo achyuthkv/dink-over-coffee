@@ -7,8 +7,8 @@ Loud where people decide, calm where they fill in forms.
 
 | Page | Tier | What that means |
 |---|---|---|
-| Landing (`/`) | Loud | Forest hero block with court lines, hand-lettered notes, countdown, marquee, stickers, spinning badge. |
-| Shop (`/shop`) | High | Hand note + big heading, one marquee. Product cards stay plain so the merch is the colour. |
+| Landing (`/`) | Loud | Forest hero block with court lines, hand-lettered notes, countdown, stickers, spinning badge; slow perks ticker under the header. |
+| Shop (`/shop`) | High | Hand note + big heading. Product cards stay plain so the merch is the colour. |
 | Booking (`/events`) | Calm | Plain cards and pill inputs. The one brand moment is the "You're in." confirmation block. |
 | Tournament / live (`/tournament`) | Clarity first | Scores and standings readable at a glance; bigger numerals, no decoration. |
 | Legal, 404 | Typography only | Good type, one hand-lettered line at most. |
@@ -53,8 +53,7 @@ Follows the device (`prefers-color-scheme`); there is no switch. The script in
 - 1.5px borders, no drop shadows on light surfaces.
 - Motifs (in `frontend/src/components/brand.jsx`): `Diamond` (from the logo),
   `CourtLines` (true 20×44 ft proportions, sideways on wide panels, upright on
-  phones; parent needs `relative isolate`), `Scribble`, `Sticker`, `SpinBadge`,
-  `Marquee`. Use them on Landing and Shop; at most one on other pages.
+  phones; parent needs `relative isolate`), `Scribble`, `Sticker`, `SpinBadge`. Use them on Landing and Shop; at most one on other pages.
 
 ## Do / don't
 
@@ -64,3 +63,5 @@ Follows the device (`prefers-color-scheme`); there is no switch. The script in
 - Don't stretch court lines; crop them.
 - Don't add decoration to forms, payment, or score views.
 - Don't add a theme toggle back.
+- One moving strip only: the slow perks ticker under the header. No big
+  scrolling banners in the page body.

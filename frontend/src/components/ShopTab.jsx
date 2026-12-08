@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, CASHFREE_MODE, PAYMENTS_ENABLED } from '../api.js'
-import { Marquee } from './brand.jsx'
 import { getCashfree } from '../lib/loadCashfree.js'
 import HoldTimer from './HoldTimer.jsx'
 
@@ -305,7 +304,6 @@ export default function ShopTab() {
         )}
       </section>
 
-      <Marquee items={['Dink Over Coffee', 'Play. Connect. Belong.']} />
 
       {orderItems.length > 0 && (
         <section className="card">
