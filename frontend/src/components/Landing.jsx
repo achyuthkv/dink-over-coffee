@@ -147,7 +147,7 @@ export default function Landing() {
         {/* Photo + the vibe */}
         <section className="mx-auto flex max-w-[1360px] flex-wrap gap-8 px-4 py-12 sm:px-8">
           <div className="relative min-h-[300px] min-w-0 flex-[1_1_520px] overflow-hidden rounded-[36px] bg-block sm:min-h-[420px]">
-            <img src="/og-image.jpg" alt="Players mid-rally at a Dink Over Coffee session" className="absolute inset-0 h-full w-full object-cover object-[78%_center]" loading="lazy" />
+            <img src="/session-photo.jpg" alt="Players mid-rally at a Dink Over Coffee session" className="absolute inset-0 h-full w-full object-cover object-[40%_center]" loading="lazy" />
             <SpinBadge className="absolute right-5 top-5 h-[96px] w-[96px] sm:h-[110px] sm:w-[110px]" />
           </div>
           <div className="relative flex min-h-[420px] min-w-0 flex-[1_1_520px] flex-col justify-center gap-4 rounded-[36px] bg-mint px-8 pb-10 pt-28 text-on-mint shadow-[var(--block-edge)] sm:px-14">
