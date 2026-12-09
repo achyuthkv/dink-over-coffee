@@ -207,3 +207,19 @@ export function SpinBadge({ className = '' }) {
     </svg>
   )
 }
+
+// ─── Loading ────────────────────────────────────────────────────────────
+// A bouncing lime ball and a hand-lettered note. Announced to screen readers.
+export function LoadingNote({ children = 'warming up…', className = '' }) {
+  return (
+    <div role="status" className={`flex items-center justify-center gap-3 py-2 ${className}`}>
+      <span aria-hidden="true" className="h-3.5 w-3.5 animate-bounce rounded-full bg-lime shadow-[inset_0_0_0_1.5px_rgb(var(--color-text-primary)/0.25)] motion-reduce:animate-none" />
+      <span className="hand text-[1.6rem] leading-none text-coffee">{children}</span>
+    </div>
+  )
+}
+
+// A soft placeholder shape while content loads.
+export function Skeleton({ className = '', style }) {
+  return <span aria-hidden="true" style={style} className={`block animate-pulse bg-border/50 motion-reduce:animate-none ${className}`} />
+}

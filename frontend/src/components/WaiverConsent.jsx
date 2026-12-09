@@ -141,7 +141,7 @@ export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) 
     canvasReady.current = true
   }
 
-  if (checking) return <p className="text-xs text-muted py-2">Checking waiver...</p>
+  if (checking) return <p role="status" className="text-sm text-muted py-2">Checking your waiver…</p>
   if (alreadySigned) return null
 
   return (

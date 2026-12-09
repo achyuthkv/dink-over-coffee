@@ -5,7 +5,7 @@ import { getCashfree } from '../lib/loadCashfree.js'
 import SessionCard from './SessionCard.jsx'
 import WaiverConsent from './WaiverConsent.jsx'
 import HoldTimer from './HoldTimer.jsx'
-import { CourtLines } from './brand.jsx'
+import { CourtLines, LoadingNote, Skeleton } from './brand.jsx'
 
 const ALL_SKILL_LEVELS = ['Beginner', 'Intermediate', 'Advanced']
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
@@ -412,9 +412,17 @@ export default function RegisterTab() {
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
         </div>
-        {loading && <div className="mt-3 card text-center text-secondary text-sm">Loading sessions…</div>}
+        {loading && (
+          <div className="mt-3">
+            <div className="flex gap-2 overflow-hidden py-1">
+              {[0, 1, 2].map(i => <Skeleton key={i} className="h-[92px] w-[200px] shrink-0 rounded-3xl border-[1.5px] border-border" />)}
+            </div>
+            <Skeleton className="mt-5 h-[150px] w-full rounded-[28px] border-[1.5px] border-border" />
+            <LoadingNote className="mt-4">finding you a court…</LoadingNote>
+          </div>
+        )}
         {!loading && sessions.length === 0 && (
-          <div className="mt-3 card text-center text-secondary text-sm">No sessions scheduled yet. Check back soon.</div>
+          <div className="mt-3 card text-center"><p className="hand text-[1.8rem] text-coffee">courts are resting</p><p className="mt-1 text-[15px] text-muted">No sessions scheduled yet. New ones go up in the WhatsApp group first.</p></div>
         )}
         {!loading && sessions.length > 0 && (
           <div className="mt-3 flex gap-2 overflow-x-auto py-1 -mx-1 px-1 snap-x">
@@ -469,7 +477,7 @@ export default function RegisterTab() {
         <section className="card">
           <h2 className="heading-md text-primary">{isNonPickleball ? "Who's going" : "Who's playing"}</h2>
           {loadingPlayers ? (
-            <p className="text-xs text-secondary mt-2">Loading…</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">{[64, 88, 72, 56].map((w, i) => <Skeleton key={i} className="h-7 rounded-full" style={{ width: w }} />)}</div>
           ) : skillNotRequired ? (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {players.filter(p => p.status !== 'waitlisted').map((p, i) => (

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import { LoadingNote, Skeleton } from './brand.jsx'
 
 function fmtDate(d) {
   if (!d) return ''
@@ -75,7 +76,7 @@ export default function PlayersTab() {
         </button>
       </div>
 
-      {loadingS && <div className="card text-center text-secondary text-sm">Loading…</div>}
+      {loadingS && <div className="flex gap-2 overflow-hidden">{[0, 1, 2].map(i => <Skeleton key={i} className="h-11 w-[170px] shrink-0 rounded-full" />)}</div>}
 
       {!loadingS && sessions.length > 0 && (
         <div className="-mx-5 px-5 overflow-x-auto">
@@ -105,7 +106,7 @@ export default function PlayersTab() {
           </div>
 
           <div className="mt-4 divide-y divide-border">
-            {loadingP && <div className="text-sm text-secondary py-3">Loading players…</div>}
+            {loadingP && <LoadingNote className="py-4">counting heads…</LoadingNote>}
             {!loadingP && players.length === 0 && (
               <div className="text-sm text-secondary py-3">No one's signed up yet — be the first!</div>
             )}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, CASHFREE_MODE, PAYMENTS_ENABLED } from '../api.js'
 import { getCashfree } from '../lib/loadCashfree.js'
 import HoldTimer from './HoldTimer.jsx'
+import { LoadingNote, Skeleton } from './brand.jsx'
 
 function ProductImageCarousel({ images, name }) {
   const [index, setIndex] = useState(0)
@@ -240,7 +241,21 @@ export default function ShopTab() {
         <p className="hand -rotate-2 text-[1.9rem] text-coffee">wear it to the next session</p>
         <h1 className="heading-lg mt-1 text-primary">The merch</h1>
         <p className="mt-2 text-[15px] leading-7 text-muted">Made for the court and the coffee after. Shipped across India.</p>
-        {loading && <div className="mt-3 card text-center text-secondary text-sm">Loading products…</div>}
+        {loading && (
+          <div className="mt-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {[0, 1].map(i => (
+                <div key={i} className="card p-3 sm:p-4">
+                  <Skeleton className="aspect-square w-full rounded-2xl" />
+                  <Skeleton className="mt-3 h-4 w-2/3 rounded-full" />
+                  <Skeleton className="mt-2 h-5 w-1/3 rounded-full" />
+                  <Skeleton className="mt-4 h-[52px] w-full rounded-full" />
+                </div>
+              ))}
+            </div>
+            <LoadingNote className="mt-4">folding the tees…</LoadingNote>
+          </div>
+        )}
         {loadError && <div className="mt-3 card text-center text-error text-sm">{loadError}</div>}
         {!loading && !loadError && products.length === 0 && (
           <div className="mt-3 card text-center text-secondary text-sm">No products available right now. Check back soon.</div>

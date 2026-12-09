@@ -4,6 +4,7 @@ import { supabase } from '../supabase.js'
 import { computeStandings } from '../lib/tournament.js'
 import { StandingsTable, MatchRow, BracketView } from './tournament/shared.jsx'
 import TournamentRegisterForm from './TournamentRegisterForm.jsx'
+import { LoadingNote, Skeleton } from './brand.jsx'
 
 const FORMAT_LABEL = { round_robin: 'Round Robin', single_elim: 'Single Elimination', group_knockout: 'Group Stage + Knockout' }
 
@@ -280,7 +281,15 @@ export default function TournamentTab() {
   }, [tournament?.id])
 
   if (loading) {
-    return <div className="card text-center text-secondary text-sm">Loading tournament…</div>
+    return (
+      <div>
+        <Skeleton className="h-9 w-2/3 rounded-full" />
+        <div className="mt-5 space-y-3">
+          {[0, 1, 2].map(i => <Skeleton key={i} className="h-[72px] w-full rounded-[28px] border-[1.5px] border-border" />)}
+        </div>
+        <LoadingNote className="mt-4">checking the scoreboard…</LoadingNote>
+      </div>
+    )
   }
   if (notFound) {
     return (
