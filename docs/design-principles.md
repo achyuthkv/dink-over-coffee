@@ -74,3 +74,12 @@ with no text baked in. Save as JPEG, about 1400–1600px wide, quality ~82.
 Decorative photos get `alt=""`. The share card (`og-image.jpg`, 1200×630) is
 rendered from HTML in the same style; bump the `?v=` on its meta tags in
 `frontend/index.html` whenever it changes so link previews refresh.
+
+## Gallery ("The crew")
+
+Group photos from sessions sit on the landing page between the
+"Strangers → Friends" panel and the streak. Add photos in
+`frontend/src/data/gallery.js` (instructions at the top of that file) with the
+files in `frontend/public/gallery/`. The section hides itself while the list is
+empty. Use real session photos only, never stock, and get the group's OK
+before posting.
