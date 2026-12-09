@@ -5,7 +5,8 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <SiteHeader tagline={null} />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-6 py-20 text-center">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-6 py-14 text-center">
+        <img src="/photos/ball-on-line.jpg" alt="" className="mb-8 aspect-[16/9] w-full max-w-md rounded-[28px] object-cover object-[60%_center]" />
         <p className="hand -rotate-3 text-[2.2rem] text-coffee">out! that one landed long</p>
         <h1 className="mt-2 flex items-center gap-3 text-[clamp(5rem,16vw,9rem)] font-black leading-none text-primary">
           4<Diamond size={84} className="dark:[&_rect]:fill-lime" color="#00B08A" />4

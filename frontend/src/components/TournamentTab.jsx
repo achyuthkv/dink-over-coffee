@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { computeStandings } from '../lib/tournament.js'
 import { StandingsTable, MatchRow, BracketView } from './tournament/shared.jsx'
@@ -282,7 +283,17 @@ export default function TournamentTab() {
     return <div className="card text-center text-secondary text-sm">Loading tournament…</div>
   }
   if (notFound) {
-    return <div className="card text-center text-secondary text-sm">No tournament right now. Check back soon.</div>
+    return (
+      <div className="overflow-hidden rounded-[28px] border-[1.5px] border-border bg-surface">
+        <img src="/photos/paddle-hit.jpg" alt="" className="aspect-[16/9] w-full object-cover" />
+        <div className="px-6 py-6 text-center">
+          <p className="hand -rotate-2 text-[1.9rem] text-coffee">warming up for the next one</p>
+          <h2 className="mt-1 heading-md text-primary">No tournament right now</h2>
+          <p className="mt-2 text-[15px] leading-7 text-muted">Scores show up here live on tournament day. Meanwhile, there&apos;s a session this week.</p>
+          <Link to="/events" className="btn-primary mt-5">Book a session</Link>
+        </div>
+      </div>
+    )
   }
 
   const viewingCategory = categories.find(c => c.id === viewingCategoryId)

@@ -10,8 +10,8 @@ Loud where people decide, calm where they fill in forms.
 | Landing (`/`) | Loud | Forest hero block with court lines, hand-lettered notes, countdown, stickers, spinning badge; slow perks ticker under the header. |
 | Shop (`/shop`) | High | Hand note + big heading. Product cards stay plain so the merch is the colour. |
 | Booking (`/events`) | Calm | Plain cards and pill inputs. The one brand moment is the "You're in." confirmation block. |
-| Tournament / live (`/tournament`) | Clarity first | Scores and standings readable at a glance; bigger numerals, no decoration. |
-| Legal, 404 | Typography only | Good type, one hand-lettered line at most. |
+| Tournament / live (`/tournament`) | Clarity first | Scores and standings readable at a glance; bigger numerals, no decoration. The empty state (no tournament) gets one photo and a booking button. |
+| Legal, 404 | Typography only | Good type, one hand-lettered line at most. The 404 may carry one photo that plays on its joke. |
 | Admin, referee | Tokens only | Inherit colours and fonts; no brand decoration. |
 
 ## Colour
@@ -65,3 +65,12 @@ Follows the device (`prefers-color-scheme`); there is no switch. The script in
 - Don't add a theme toggle back.
 - One moving strip only: the slow perks ticker under the header. No big
   scrolling banners in the page body.
+
+## Photos
+
+Stock and session photos live in `frontend/public/` (`session-photo.jpg`,
+`photos/`). Pick shots in the brand palette (green courts, cream, lime ball),
+with no text baked in. Save as JPEG, about 1400–1600px wide, quality ~82.
+Decorative photos get `alt=""`. The share card (`og-image.jpg`, 1200×630) is
+rendered from HTML in the same style; bump the `?v=` on its meta tags in
+`frontend/index.html` whenever it changes so link previews refresh.
