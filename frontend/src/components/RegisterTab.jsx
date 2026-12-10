@@ -116,7 +116,6 @@ export default function RegisterTab() {
   }
 
   function update(k, v) {
-    if (k === 'phone') setWaiverSigned(false)
     setForm(f => ({ ...f, [k]: v }))
   }
 

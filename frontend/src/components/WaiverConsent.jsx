@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react'
+import { useEffect, useRef, useState, useImperativeHandle, forwardRef, useCallback } from 'react'
 import { api } from '../api.js'
 
 const WAIVER_TEXT = `DISCLAIMER & WAIVER
@@ -34,115 +34,50 @@ Privacy Notice
 
 Our full privacy notice — what we collect, why we collect it, how long we keep it, and your rights — is available at our Privacy Policy page. Please read it alongside this disclaimer.`
 
+// Below this much ink (in CSS px of stroke) it's a tap or a smudge, not a signature.
+const MIN_INK = 40
+const INK = '#003D30'
+
 export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) {
   const [checking, setChecking] = useState(true)
   const [alreadySigned, setAlreadySigned] = useState(false)
   const [agreed, setAgreed] = useState(false)
-  const canvasRef = useRef(null)
-  const [isDrawing, setIsDrawing] = useState(false)
-  const [hasSignature, setHasSignature] = useState(false)
-  const canvasReady = useRef(false)
+  const [signature, setSignature] = useState(null) // PNG data URL once accepted
+  const [sheetOpen, setSheetOpen] = useState(false)
+
+  // The parent passes a fresh arrow each render: call the latest one.
+  const onReadyRef = useRef(onReady)
+  onReadyRef.current = onReady
 
   useImperativeHandle(ref, () => ({
-    getSignature: () => {
-      if (alreadySigned) return null
-      if (!canvasRef.current) return null
-      return canvasRef.current.toDataURL('image/png')
-    }
-  }))
+    getSignature: () => (alreadySigned ? null : signature)
+  }), [alreadySigned, signature])
 
   useEffect(() => {
-    if (phone.length === 10) {
-      setChecking(true)
-      api.checkWaiver(phone).then(res => {
-        if (res.signed) {
-          setAlreadySigned(true)
-          onReady(true)
-        } else {
-          setAlreadySigned(false)
-          onReady(false)
-        }
-      }).catch(() => {
-        setAlreadySigned(false)
-        onReady(false)
-      }).finally(() => setChecking(false))
-    } else {
-      setAlreadySigned(false)
-      setChecking(false)
-      onReady(false)
-    }
+    if (phone.length !== 10) { setAlreadySigned(false); setChecking(false); return }
+    let live = true
+    setChecking(true)
+    api.checkWaiver(phone)
+      .then(res => { if (live) setAlreadySigned(!!res.signed) })
+      .catch(() => { if (live) setAlreadySigned(false) })
+      .finally(() => { if (live) setChecking(false) })
+    return () => { live = false }
   }, [phone])
 
+  // The one place readiness is decided, so a late check reply can't undo a signature.
   useEffect(() => {
-    onReady(alreadySigned || (agreed && hasSignature))
-  }, [agreed, hasSignature, alreadySigned])
-
-  useEffect(() => {
-    if (alreadySigned || checking || !agreed) return
-    const timer = setTimeout(() => {
-      const canvas = canvasRef.current
-      if (!canvas || canvasReady.current) return
-      const rect = canvas.getBoundingClientRect()
-      canvas.width = rect.width * 2
-      canvas.height = rect.height * 2
-      const ctx = canvas.getContext('2d')
-      ctx.scale(2, 2)
-      ctx.lineWidth = 2
-      ctx.lineCap = 'round'
-      ctx.strokeStyle = '#003D30'
-      canvasReady.current = true
-    }, 50)
-    return () => clearTimeout(timer)
-  }, [alreadySigned, checking, agreed])
-
-  function getPos(e) {
-    const canvas = canvasRef.current
-    const rect = canvas.getBoundingClientRect()
-    const touch = e.touches ? e.touches[0] : e
-    return { x: touch.clientX - rect.left, y: touch.clientY - rect.top }
-  }
-
-  function startDraw(e) {
-    e.preventDefault()
-    setIsDrawing(true)
-    const ctx = canvasRef.current.getContext('2d')
-    const pos = getPos(e)
-    ctx.beginPath()
-    ctx.moveTo(pos.x, pos.y)
-  }
-
-  function draw(e) {
-    if (!isDrawing) return
-    e.preventDefault()
-    const ctx = canvasRef.current.getContext('2d')
-    const pos = getPos(e)
-    ctx.lineTo(pos.x, pos.y)
-    ctx.stroke()
-    if (!hasSignature) setHasSignature(true)
-  }
-
-  function stopDraw() {
-    setIsDrawing(false)
-  }
-
-  function clearSignature() {
-    const canvas = canvasRef.current
-    const ctx = canvas.getContext('2d')
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    setHasSignature(false)
-    canvasReady.current = false
-    const rect = canvas.getBoundingClientRect()
-    canvas.width = rect.width * 2
-    canvas.height = rect.height * 2
-    ctx.scale(2, 2)
-    ctx.lineWidth = 2
-    ctx.lineCap = 'round'
-    ctx.strokeStyle = '#003D30'
-    canvasReady.current = true
-  }
+    onReadyRef.current(!checking && (alreadySigned || (agreed && !!signature)))
+  }, [checking, alreadySigned, agreed, signature])
+  useEffect(() => () => onReadyRef.current(false), [])
 
   if (checking) return <p role="status" className="text-sm text-muted py-2">Checking your waiver…</p>
   if (alreadySigned) return null
+
+  function openSheet() {
+    // Drop the keyboard first so the sheet gets the whole screen.
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    setSheetOpen(true)
+  }
 
   return (
     <div className="mt-4 pt-4 border-t border-border">
@@ -163,26 +98,153 @@ export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) 
 
       {agreed && (
         <div className="mt-3">
-          <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-semibold text-primary">Signature</label>
-            {hasSignature && (
-              <button type="button" onClick={clearSignature} className="text-xs text-secondary underline">Clear</button>
-            )}
-          </div>
-          <canvas
-            ref={canvasRef}
-            className="w-full h-24 rounded-2xl border border-border bg-white cursor-crosshair touch-none"
-            onMouseDown={startDraw}
-            onMouseMove={draw}
-            onMouseUp={stopDraw}
-            onMouseLeave={stopDraw}
-            onTouchStart={startDraw}
-            onTouchMove={draw}
-            onTouchEnd={stopDraw}
-          />
-          <p className="text-[11px] text-muted mt-1">Draw your signature above</p>
+          <p className="text-xs font-semibold text-primary mb-1">Signature</p>
+          {signature ? (
+            <div className="flex items-center gap-3">
+              <img src={signature} alt="Your signature" className="h-16 flex-1 min-w-0 rounded-2xl border border-border bg-white object-contain" />
+              <button type="button" onClick={openSheet} className="btn-ghost min-h-[44px] px-4 text-sm">Redo</button>
+            </div>
+          ) : (
+            <button type="button" onClick={openSheet}
+              className="w-full min-h-[64px] rounded-2xl border-[1.5px] border-dashed border-border bg-surface-alt text-primary font-semibold">
+              ✍️ Tap to sign
+            </button>
+          )}
         </div>
+      )}
+
+      {sheetOpen && (
+        <SignatureSheet
+          name={name}
+          onClose={() => setSheetOpen(false)}
+          onDone={(png) => { setSignature(png); setSheetOpen(false) }}
+        />
       )}
     </div>
   )
 })
+
+function SignatureSheet({ name, onClose, onDone }) {
+  const canvasRef = useRef(null)
+  const drawing = useRef(false)
+  const last = useRef(null)
+  const ink = useRef(0)
+  const [hasInk, setHasInk] = useState(false)
+
+  const setup = useCallback(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    canvas.width = Math.round(canvas.offsetWidth * dpr)
+    canvas.height = Math.round(canvas.offsetHeight * dpr)
+    const ctx = canvas.getContext('2d')
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    ctx.lineWidth = 2.5
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    ctx.strokeStyle = INK
+    ctx.fillStyle = INK
+    ink.current = 0
+    setHasInk(false)
+  }, [])
+
+  // Lock the page behind, close on Escape.
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [onClose])
+
+  // Native, non-passive pointer listeners: React's touch handlers are passive on
+  // mobile, so the page would scroll instead of drawing.
+  useEffect(() => {
+    const canvas = canvasRef.current
+    setup()
+    const pos = (e) => {
+      const r = canvas.getBoundingClientRect()
+      return { x: e.clientX - r.left, y: e.clientY - r.top }
+    }
+    const down = (e) => {
+      e.preventDefault()
+      canvas.setPointerCapture?.(e.pointerId)
+      drawing.current = true
+      const p = pos(e)
+      last.current = p
+      const ctx = canvas.getContext('2d')
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.25, 0, Math.PI * 2); ctx.fill()
+    }
+    const move = (e) => {
+      if (!drawing.current) return
+      e.preventDefault()
+      const ctx = canvas.getContext('2d')
+      const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]
+      for (const ev of (events.length ? events : [e])) {
+        const p = pos(ev)
+        const l = last.current
+        ctx.beginPath(); ctx.moveTo(l.x, l.y); ctx.lineTo(p.x, p.y); ctx.stroke()
+        ink.current += Math.hypot(p.x - l.x, p.y - l.y)
+        last.current = p
+      }
+      if (ink.current >= MIN_INK) setHasInk(true)
+    }
+    const up = () => { drawing.current = false }
+    const opts = { passive: false }
+    canvas.addEventListener('pointerdown', down, opts)
+    canvas.addEventListener('pointermove', move, opts)
+    canvas.addEventListener('pointerup', up)
+    canvas.addEventListener('pointercancel', up)
+    // Belt and braces for older iOS: stop the touch from scrolling the sheet.
+    const stopTouch = (e) => e.preventDefault()
+    canvas.addEventListener('touchstart', stopTouch, opts)
+    canvas.addEventListener('touchmove', stopTouch, opts)
+    // Rotating the phone resizes the pad: start it fresh at the new size.
+    const onResize = () => setup()
+    window.addEventListener('orientationchange', onResize)
+    return () => {
+      canvas.removeEventListener('pointerdown', down, opts)
+      canvas.removeEventListener('pointermove', move, opts)
+      canvas.removeEventListener('pointerup', up)
+      canvas.removeEventListener('pointercancel', up)
+      canvas.removeEventListener('touchstart', stopTouch, opts)
+      canvas.removeEventListener('touchmove', stopTouch, opts)
+      window.removeEventListener('orientationchange', onResize)
+    }
+  }, [setup])
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="sign-title"
+        className="animate-sheet-up w-full rounded-t-[28px] bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:max-w-md sm:rounded-[28px]"
+        onClick={e => e.stopPropagation()}>
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="eyebrow text-secondary">Waiver</p>
+            <h2 id="sign-title" className="heading-md text-primary truncate">Sign{name ? `, ${name}` : ' here'}</h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-border text-xl text-muted">×</button>
+        </div>
+        <div className="relative">
+          <canvas
+            ref={canvasRef}
+            aria-label="Signature pad: draw your signature with your finger"
+            className="block w-full h-56 rounded-2xl border-[1.5px] border-border bg-white cursor-crosshair touch-none select-none"
+          />
+          <div className="pointer-events-none absolute inset-x-6 bottom-10 border-b border-dashed border-[#003D30]/30" aria-hidden="true" />
+          {!hasInk && (
+            <p className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center text-sm text-[#003D30]/40" aria-hidden="true">Sign with your finger</p>
+          )}
+        </div>
+        <div className="mt-5 grid grid-cols-[auto_1fr] gap-3">
+          <button type="button" className="btn-ghost min-h-[56px] px-5" onClick={setup}>Clear</button>
+          <button type="button" className="btn-primary min-h-[56px] text-lg" disabled={!hasInk}
+            onClick={() => onDone(canvasRef.current.toDataURL('image/png'))}>
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
