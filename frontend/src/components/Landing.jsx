@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api.js'
-import ActivityHeatmap from './ActivityHeatmap.jsx'
 import Gallery from './Gallery.jsx'
 import {
   SiteHeader, PerksStrip, SiteFooter, CourtLines, Scribble, Sticker, SpinBadge, WHATSAPP_URL
@@ -160,9 +159,6 @@ export default function Landing() {
 
         <Gallery />
 
-        <section className="mx-auto max-w-[1360px] px-4 pb-14 sm:px-8">
-          <ActivityHeatmap />
-        </section>
       </main>
 
       <SiteFooter />
