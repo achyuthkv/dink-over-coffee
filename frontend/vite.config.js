@@ -7,11 +7,11 @@ import react from '@vitejs/plugin-react'
 // so /live gets its own copy of index.html with its own title and card.
 // vercel.json rewrites /live to it.
 const LIVE_META = {
-  title: 'Live scores · DUPR ladder | Dink Over Coffee',
-  description: 'King / queen of the court, live: fixtures, results and the points table from tonight’s Dink Over Coffee DUPR ladder.',
+  title: 'King / Queen of the Court · Dink Over Coffee',
+  description: 'DUPR ladder with rotating partners: play with everyone, beat everyone. Who’s on top tonight?',
   url: 'https://www.dinkovercoffee.com/live',
-  image: 'https://www.dinkovercoffee.com/og-live.jpg?v=1',
-  alt: 'Every score, live — a Dink Over Coffee scoreboard showing Court 1, 11–8'
+  image: 'https://www.dinkovercoffee.com/og-live.jpg?v=2',
+  alt: 'King / queen of the court — a pickleball scoreboard reading 11–8 on Court 1'
 }
 
 function livePage() {
