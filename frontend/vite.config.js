@@ -8,9 +8,9 @@ import react from '@vitejs/plugin-react'
 // vercel.json rewrites /live to it.
 const LIVE_META = {
   title: 'King / Queen of the Court · Dink Over Coffee',
-  description: 'DUPR ladder with rotating partners: play with everyone, beat everyone. Who’s on top tonight?',
+  description: 'DUPR ladder with rotating partners: play with everyone, beat everyone. Who’s on top today?',
   url: 'https://www.dinkovercoffee.com/live',
-  image: 'https://www.dinkovercoffee.com/og-live.jpg?v=2',
+  image: 'https://www.dinkovercoffee.com/og-live.jpg?v=3',
   alt: 'King / queen of the court — a pickleball scoreboard reading 11–8 on Court 1'
 }
 
