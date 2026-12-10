@@ -93,15 +93,21 @@ export default function RegisterTab() {
   const beginnerAllowed = !selected || selected.beginnerSlots === null || selected.beginnerSlots === undefined || selected.beginnerSlots > 0
   const skillLevels = beginnerAllowed ? ALL_SKILL_LEVELS : ALL_SKILL_LEVELS.filter(s => s !== 'Beginner')
 
+  // Keep the skill pick valid for whichever session is showing, however it got
+  // picked (tap, link, default, or a refresh that filled the beginner spots).
+  // With no beginner spots, Intermediate is the default.
+  useEffect(() => {
+    if (!selected) return
+    setForm(f => {
+      if (!beginnerAllowed && (f.skill === 'Beginner' || !ALL_SKILL_LEVELS.includes(f.skill))) return { ...f, skill: 'Intermediate' }
+      if (!ALL_SKILL_LEVELS.includes(f.skill) && f.skill !== '') return { ...f, skill: '' }
+      return f
+    })
+  }, [selected?.id, beginnerAllowed])
+
   function handleSelect(session) {
     setSelected(session)
     setHasPartner(null)
-    const noBeginner = session.beginnerSlots !== null && session.beginnerSlots !== undefined && session.beginnerSlots === 0
-    if (noBeginner && form.skill === 'Beginner') {
-      setForm(f => ({ ...f, skill: 'Intermediate' }))
-    } else if (session.event_type !== 'non_pickleball' && !ALL_SKILL_LEVELS.includes(form.skill)) {
-      setForm(f => ({ ...f, skill: '' }))
-    }
     loadPlayers(session.id)
     setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100)
   }
