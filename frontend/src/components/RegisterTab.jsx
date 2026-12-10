@@ -37,6 +37,7 @@ export default function RegisterTab() {
   const [players, setPlayers] = useState([])
   const [loadingPlayers, setLoadingPlayers] = useState(false)
   const formRef = useRef(null)
+  const stripRef = useRef(null)
   const [qrIndex, setQrIndex] = useState(0)
   const [waiverSigned, setWaiverSigned] = useState(false)
   const waiverRef = useRef(null)
@@ -48,19 +49,13 @@ export default function RegisterTab() {
     try {
       const { sessions } = await api.listSessions()
       setSessions(sessions)
+      // Never leave the page blank: keep the current pick, else the one in
+      // the link, else the next session with spots left (or just the next).
+      const fallback = sessions.find(s => Number(s.maxSlots || 0) - Number(s.takenSlots || 0) > 0) || sessions[0] || null
       setSelected(prev => {
-        if (prev) {
-          const found = sessions.find(s => s.id === prev.id)
-          if (found) return found
-          return sessions.length === 1 ? sessions[0] : null
-        }
+        if (prev) return sessions.find(s => s.id === prev.id) || fallback
         const paramId = searchParams.get('session')
-        if (paramId) {
-          const match = sessions.find(s => s.id === paramId)
-          if (match) return match
-        }
-        if (sessions.length === 1) return sessions[0]
-        return prev
+        return (paramId && sessions.find(s => s.id === paramId)) || fallback
       })
     } catch (e) {
       if (!silent) setError(e.message || 'Could not load sessions')
@@ -70,6 +65,17 @@ export default function RegisterTab() {
   }
 
   useEffect(() => { load() }, [])
+
+  // Keep the picked chip in view in the sideways strip (no page scroll).
+  useEffect(() => {
+    const strip = stripRef.current
+    const chip = strip?.querySelector('[aria-pressed="true"]')
+    if (!strip || !chip) return
+    const left = chip.offsetLeft - strip.offsetLeft
+    if (left < strip.scrollLeft || left + chip.offsetWidth > strip.scrollLeft + strip.clientWidth) {
+      strip.scrollTo({ left: Math.max(0, left - 16), behavior: 'smooth' })
+    }
+  }, [selected?.id, loading])
   useEffect(() => { if (PAYMENTS_ENABLED && selected) getCashfree(CASHFREE_MODE) }, [selected])
 
   useEffect(() => {
@@ -425,7 +431,7 @@ export default function RegisterTab() {
           <div className="mt-3 card text-center"><p className="hand text-[1.8rem] text-coffee">courts are resting</p><p className="mt-1 text-[15px] text-muted">No sessions scheduled yet. New ones go up in the WhatsApp group first.</p></div>
         )}
         {!loading && sessions.length > 0 && (
-          <div className="mt-3 flex gap-2 overflow-x-auto py-1 -mx-1 px-1 snap-x">
+          <div ref={stripRef} className="mt-3 flex gap-2 overflow-x-auto py-1 -mx-1 px-1 snap-x">
             {sessions.map(s => {
               const taken = Number(s.takenSlots || 0)
               const max = Number(s.maxSlots || 0)
