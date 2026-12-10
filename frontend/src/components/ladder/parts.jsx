@@ -1,0 +1,194 @@
+import { useCallback, useEffect, useState } from 'react'
+import { supabase } from '../../supabase.js'
+
+// Pieces shared by the public Live page and the admin ladder screen.
+// Live and score views are "clarity first" (docs/design-principles.md):
+// big tabular numbers, plain cards, no decoration.
+
+const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+export function fmtEventDate(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return ''
+  const d = new Date(date + 'T00:00:00')
+  return `${DOW[d.getDay()]} ${d.getDate()} ${MON[d.getMonth()]}`
+}
+
+// Roster and fixtures for one ladder, kept live with Supabase Realtime.
+export function useLadder(eventId) {
+  const [players, setPlayers] = useState([])
+  const [fixtures, setFixtures] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+
+  const reload = useCallback(async () => {
+    if (!eventId) return
+    const [p, f] = await Promise.all([
+      supabase.from('ladder_players').select('*').eq('event_id', eventId).order('sort_order').order('created_at'),
+      supabase.from('ladder_fixtures').select('*').eq('event_id', eventId).order('round').order('court')
+    ])
+    if (p.error || f.error) setError((p.error || f.error).message)
+    else { setPlayers(p.data || []); setFixtures(f.data || []); setError(null) }
+    setLoading(false)
+  }, [eventId])
+
+  useEffect(() => {
+    setLoading(true)
+    reload()
+    if (!eventId) return
+    const channel = supabase
+      .channel(`ladder-${eventId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ladder_fixtures', filter: `event_id=eq.${eventId}` }, reload)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ladder_players', filter: `event_id=eq.${eventId}` }, reload)
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, [eventId, reload])
+
+  return { players, fixtures, loading, error, reload }
+}
+
+export function namesOf(players) {
+  return new Map(players.map(p => [p.id, p.name]))
+}
+
+function Side({ names, score, won, dim, highlight }) {
+  return (
+    <div className={`flex items-center justify-between gap-3 ${dim ? 'opacity-60' : ''}`}>
+      <p className={`min-w-0 text-[15px] leading-snug ${won ? 'font-extrabold text-primary' : 'font-semibold text-primary'}`}>
+        {names.map((n, i) => (
+          <span key={i}>
+            {i > 0 && <span className="text-muted font-normal"> &amp; </span>}
+            <span className={highlight === n ? 'rounded-md bg-lime px-1 text-on-lime' : ''}>{n}</span>
+          </span>
+        ))}
+      </p>
+      {score != null && (
+        <span className={`shrink-0 text-[1.75rem] font-black leading-none tabular-nums ${won ? 'text-primary' : 'text-muted'}`}>
+          {score}
+        </span>
+      )}
+    </div>
+  )
+}
+
+// One doubles game: court, the two pairs, and the score once it's in.
+export function GameCard({ fixture: f, names, highlight, live = false }) {
+  const n = (id) => names.get(id) || 'Player'
+  const done = f.status === 'completed'
+  const aWon = done && f.score_a > f.score_b
+  return (
+    <div className={`rounded-[24px] border-[1.5px] px-5 py-4 ${live ? 'border-border-strong bg-surface' : 'border-border bg-surface'}`}>
+      <div className="mb-2.5 flex items-center justify-between">
+        <span className="eyebrow text-secondary">Court {f.court}</span>
+        {done
+          ? <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Final</span>
+          : live && <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />On court</span>}
+      </div>
+      <Side names={[n(f.a1), n(f.a2)]} score={done ? f.score_a : null} won={aWon} dim={done && !aWon} highlight={highlight} />
+      <div className="my-2 flex items-center gap-3" aria-hidden="true">
+        <span className="h-px flex-1 bg-border" />
+        <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">vs</span>
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <Side names={[n(f.b1), n(f.b2)]} score={done ? f.score_b : null} won={done && !aWon} dim={done && aWon} highlight={highlight} />
+    </div>
+  )
+}
+
+// Games grouped under "Round N" headings.
+export function RoundList({ fixtures, names, highlight, liveRound, newestFirst = false, empty, sitOuts }) {
+  const rounds = [...new Set(fixtures.map(f => f.round))].sort((a, b) => newestFirst ? b - a : a - b)
+  if (!rounds.length) return <p className="card text-center text-[15px] text-muted">{empty}</p>
+  return (
+    <div className="space-y-6">
+      {rounds.map(r => (
+        <section key={r} aria-label={`Round ${r}`}>
+          <h3 className="mb-2.5 flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">
+            Round {r}
+            {r === liveRound && <span className="text-[11px] tracking-[0.08em] text-secondary">· now</span>}
+          </h3>
+          {sitOuts?.get(r)?.length > 0 && (
+            <p className="-mt-1 mb-2.5 text-sm text-muted">
+              Sitting out: {sitOuts.get(r).map((n, i) => (
+                <span key={n}>{i > 0 && ', '}<span className={highlight === n ? 'rounded-md bg-lime px-1 font-bold text-on-lime' : ''}>{n}</span></span>
+              ))}
+            </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {fixtures.filter(f => f.round === r).map(f => (
+              <GameCard key={f.id} fixture={f} names={names} highlight={highlight} live={r === liveRound && f.status !== 'completed'} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+// The points table. Highlights a followed player.
+export function StandingsTable({ rows, highlight }) {
+  return (
+    <div className="overflow-hidden rounded-[28px] border-[1.5px] border-border bg-surface">
+      <table className="w-full text-left tabular-nums">
+        <caption className="sr-only">Points table: games played, won, lost and point difference</caption>
+        <thead>
+          <tr className="border-b-[1.5px] border-border text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
+            <th scope="col" className="py-3 pl-5 pr-2 w-10">#</th>
+            <th scope="col" className="py-3 pr-2">Player</th>
+            <th scope="col" className="py-3 px-2 text-center"><abbr title="Played" className="no-underline">P</abbr></th>
+            <th scope="col" className="py-3 px-2 text-center"><abbr title="Won" className="no-underline">W</abbr></th>
+            <th scope="col" className="py-3 px-2 text-center"><abbr title="Lost" className="no-underline">L</abbr></th>
+            <th scope="col" className="py-3 pl-2 pr-5 text-right"><abbr title="Point difference" className="no-underline">+/−</abbr></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(r => {
+            const me = highlight && r.name === highlight
+            return (
+              <tr key={r.id} className={`border-b border-border last:border-0 ${me ? 'bg-lime/40 dark:bg-lime/10' : ''}`}>
+                <td className="py-3 pl-5 pr-2 text-sm font-bold text-muted">{r.rank}</td>
+                <th scope="row" className="py-3 pr-2 text-[15px] font-bold text-primary">{r.name}</th>
+                <td className="py-3 px-2 text-center text-sm text-muted">{r.played}</td>
+                <td className="py-3 px-2 text-center text-[15px] font-extrabold text-primary">{r.won}</td>
+                <td className="py-3 px-2 text-center text-sm text-muted">{r.lost}</td>
+                <td className={`py-3 pl-2 pr-5 text-right text-sm font-bold ${r.pd > 0 ? 'text-secondary' : r.pd < 0 ? 'text-error' : 'text-muted'}`}>
+                  {r.pd > 0 ? `+${r.pd}` : r.pd < 0 ? `−${Math.abs(r.pd)}` : '0'}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+// Top three as a podium: 2nd · 1st · 3rd, 1st standing tallest.
+export function Podium({ rows, final }) {
+  const top = rows.filter(r => r.played > 0).slice(0, 3)
+  if (!top.length) return null
+  const place = ['1st', '2nd', '3rd']
+  const step = [
+    'order-2 bg-block text-on-block on-block shadow-[var(--block-edge)] pt-5 pb-8 dark:bg-lime dark:text-on-lime',
+    'order-1 bg-mint text-on-mint mt-5',
+    'order-3 bg-surface-alt text-primary mt-9'
+  ]
+  return (
+    <section aria-label={final ? 'Podium' : 'Leaders so far'}>
+      <h2 className="heading-md text-primary">{final ? 'The podium' : 'Leading so far'}</h2>
+      {final && <p className="hand -rotate-2 text-[1.7rem] text-coffee">long live the court</p>}
+      {final && top[0] && <p className="mt-1 text-[15px] text-muted"><strong className="text-primary">{top[0].name}</strong> is king / queen of the court.</p>}
+      <ol className="mt-3 grid grid-cols-3 items-start gap-2 sm:gap-3">
+        {top.map((r, i) => (
+          <li key={r.id} className={`min-w-0 rounded-[24px] px-3 py-4 text-center sm:rounded-[28px] sm:px-5 ${step[i]}`}>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] opacity-80">{place[i]}</p>
+            <p className={`mt-1 break-words font-black leading-tight [overflow-wrap:anywhere] ${i === 0 ? 'text-base sm:text-[1.6rem]' : 'text-sm sm:text-xl'}`}>{r.name}</p>
+            <p className="mt-1.5 text-xs font-semibold tabular-nums opacity-85 sm:text-sm">
+              {r.won}–{r.lost} · {r.pd > 0 ? `+${r.pd}` : r.pd}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}

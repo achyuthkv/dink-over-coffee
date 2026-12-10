@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
+import { LoadingNote, Skeleton } from './brand.jsx'
 
 function fmtDate(d) {
   if (!d) return ''
@@ -64,7 +65,7 @@ export default function PlayersTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-text font-bold">Who's playing</h2>
+        <h2 className="heading-md text-primary">Who&apos;s playing</h2>
         <button
           onClick={() => { loadSessions(); if (activeId) loadPlayers(activeId) }}
           className="btn-ghost"
@@ -75,7 +76,7 @@ export default function PlayersTab() {
         </button>
       </div>
 
-      {loadingS && <div className="card text-center text-secondary text-sm">Loading…</div>}
+      {loadingS && <div className="flex gap-2 overflow-hidden">{[0, 1, 2].map(i => <Skeleton key={i} className="h-11 w-[170px] shrink-0 rounded-full" />)}</div>}
 
       {!loadingS && sessions.length > 0 && (
         <div className="-mx-5 px-5 overflow-x-auto">
@@ -84,7 +85,7 @@ export default function PlayersTab() {
               <button
                 key={s.id}
                 onClick={() => setActiveId(s.id)}
-                className={`rounded-2xl px-4 py-2 text-sm font-semibold whitespace-nowrap transition ${activeId === s.id ? 'bg-interactive text-inverse' : 'bg-surface border border-border-muted text-primary'}`}
+                className={`rounded-full min-h-[44px] px-5 py-2 text-sm font-bold whitespace-nowrap transition ${activeId === s.id ? 'bg-interactive text-inverse' : 'bg-surface border-[1.5px] border-border text-primary'}`}
               >
                 {fmtDate(s.date)} · {s.time}
               </button>
@@ -105,7 +106,7 @@ export default function PlayersTab() {
           </div>
 
           <div className="mt-4 divide-y divide-border">
-            {loadingP && <div className="text-sm text-secondary py-3">Loading players…</div>}
+            {loadingP && <LoadingNote className="py-4">counting heads…</LoadingNote>}
             {!loadingP && players.length === 0 && (
               <div className="text-sm text-secondary py-3">No one's signed up yet — be the first!</div>
             )}

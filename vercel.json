@@ -4,6 +4,9 @@
   "buildCommand": "cd frontend && npm run build",
   "outputDirectory": "frontend/dist",
   "framework": null,
+  "functions": {
+    "api/live.js": { "includeFiles": "api/_lib/og/**" }
+  },
   "headers": [
     {
       "source": "/sitemap.xml",
@@ -28,16 +31,16 @@
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
-    },
-    {
-      "source": "/referee/:path*",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
     }
   ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
+    {
+      "source": "/live",
+      "has": [{ "type": "header", "key": "user-agent", "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*" }],
+      "destination": "/api/live"
+    },
+    { "source": "/live", "destination": "/live.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

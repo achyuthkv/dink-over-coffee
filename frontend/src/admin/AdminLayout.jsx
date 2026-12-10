@@ -20,10 +20,10 @@ export default function AdminLayout() {
     return () => subscription.unsubscribe()
   }, [])
 
-  // A referee login is a real Supabase session too, but /admin is
-  // organizer-only -- everything a referee needs lives at /referee instead.
-  // The role lives in the session's JWT (app_metadata, not user-editable),
-  // so this is a plain read, no extra query needed.
+  // Old referee logins (from the retired tournament module) are real
+  // Supabase sessions too, but /admin is organizer-only. The role lives in
+  // the session's JWT (app_metadata, not user-editable), so this is a plain
+  // read, no extra query needed.
   const isReferee = session?.user?.app_metadata?.role === 'referee'
 
   const { locked, unlock } = useAppLock({
@@ -37,8 +37,8 @@ export default function AdminLayout() {
     return (
       <div className="min-h-screen bg-pattern flex items-center justify-center p-5">
         <div className="w-full max-w-sm bg-surface rounded-3xl p-6 shadow-sm text-center space-y-3">
-          <h1 className="text-primary font-bold text-lg">This login is for referees</h1>
-          <p className="text-sm text-muted">Head to <a href="/referee" className="text-interactive font-semibold">/referee</a> to score your assigned matches.</p>
+          <h1 className="text-primary font-bold text-lg">This login can&apos;t open the dashboard</h1>
+          <p className="text-sm text-muted">It was a referee account for the old tournament module, which has been retired. Sign in with an organizer account instead.</p>
           <button onClick={() => supabase.auth.signOut()} className="text-sm text-secondary font-medium">Sign out</button>
         </div>
       </div>

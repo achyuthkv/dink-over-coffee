@@ -15,7 +15,7 @@ envContent.split('\n').forEach(line => {
 
 const routes = {};
 async function loadRoutes() {
-  const files = ['sessions', 'players', 'register', 'waitlist', 'create-order', 'confirm-payment', 'send-email', 'session-history', 'waiver', 'shop', 'tournament'];
+  const files = ['sessions', 'players', 'register', 'waitlist', 'create-order', 'confirm-payment', 'send-email', 'waiver', 'shop', 'live'];
   for (const f of files) {
     const mod = await import(`./${f}.js`);
     routes[f] = mod.default;
@@ -43,7 +43,7 @@ const server = createServer(async (req, rawRes) => {
   let body = '';
   for await (const chunk of req) body += chunk;
 
-  const reqObj = { method: req.method, headers: req.headers, socket: req.socket, body: body ? JSON.parse(body) : {} };
+  const reqObj = { method: req.method, url: req.url, headers: req.headers, socket: req.socket, body: body ? JSON.parse(body) : {} };
   const resObj = {
     statusCode: 200,
     headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
@@ -51,6 +51,11 @@ const server = createServer(async (req, rawRes) => {
     json(data) {
       rawRes.writeHead(this.statusCode, this.headers);
       rawRes.end(JSON.stringify(data));
+    },
+    setHeader(k, v) { this.headers[k] = v; },
+    end(data) {
+      rawRes.writeHead(this.statusCode, this.headers);
+      rawRes.end(data);
     }
   };
 

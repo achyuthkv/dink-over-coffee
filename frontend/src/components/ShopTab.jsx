@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { api, CASHFREE_MODE, PAYMENTS_ENABLED } from '../api.js'
 import { getCashfree } from '../lib/loadCashfree.js'
 import HoldTimer from './HoldTimer.jsx'
+import { LoadingNote, Skeleton } from './brand.jsx'
 
 function ProductImageCarousel({ images, name }) {
   const [index, setIndex] = useState(0)
@@ -203,8 +204,8 @@ export default function ShopTab() {
   if (success) {
     return (
       <div className="card text-center">
-        <div className="mx-auto h-14 w-14 rounded-full bg-secondary/10 grid place-items-center text-secondary-dark text-2xl">✓</div>
-        <h2 className="mt-3 text-primary text-xl font-extrabold">{success.pending ? 'Order received!' : 'Order confirmed!'}</h2>
+        <p className="hand -rotate-2 text-[2.2rem] text-coffee">nice pick!</p>
+        <h2 className="heading-md mt-1 text-primary">{success.pending ? 'Order received!' : 'Order confirmed!'}</h2>
         <p className="mt-1 text-primary text-sm">Order #{String(success.orderId).slice(0, 8)} · ₹{success.amount}</p>
         <div className="mt-4 text-left space-y-1.5">
           {success.items.map((item, i) => (
@@ -229,60 +230,77 @@ export default function ShopTab() {
           </div>
         )}
 
-        <button className="text-sm text-secondary underline mt-5" onClick={() => setSuccess(null)}>Continue shopping</button>
+        <button className="btn-ghost mt-6" onClick={() => setSuccess(null)}>Continue shopping</button>
       </div>
     )
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-8">
       <section>
-        <h2 className="text-primary font-bold md:text-lg">Merchandise</h2>
-        {loading && <div className="mt-3 card text-center text-secondary text-sm">Loading products…</div>}
+        <p className="hand -rotate-2 text-[1.9rem] text-coffee">wear it to the next session</p>
+        <h1 className="heading-lg mt-1 text-primary">The merch</h1>
+        <p className="mt-2 text-[15px] leading-7 text-muted">Made for the court and the coffee after. Shipped across India.</p>
+        {loading && (
+          <div className="mt-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+              {[0, 1].map(i => (
+                <div key={i} className="card p-3 sm:p-4">
+                  <Skeleton className="aspect-square w-full rounded-2xl" />
+                  <Skeleton className="mt-3 h-4 w-2/3 rounded-full" />
+                  <Skeleton className="mt-2 h-5 w-1/3 rounded-full" />
+                  <Skeleton className="mt-4 h-[52px] w-full rounded-full" />
+                </div>
+              ))}
+            </div>
+            <LoadingNote className="mt-4">folding the tees…</LoadingNote>
+          </div>
+        )}
         {loadError && <div className="mt-3 card text-center text-error text-sm">{loadError}</div>}
         {!loading && !loadError && products.length === 0 && (
           <div className="mt-3 card text-center text-secondary text-sm">No products available right now. Check back soon.</div>
         )}
         {!loading && products.length > 0 && (
-          <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-3">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
             {products.map(product => {
               const sel = selectionFor(product)
               const outOfStock = product.stock !== null && product.stock <= 0
               return (
-                <div key={product.id} className="card p-3 last:odd:col-span-full md:last:odd:col-span-1">
+                <div key={product.id} className="card flex flex-col p-3 sm:p-4 last:odd:col-span-full">
                   <ProductImageCarousel images={product.images} name={product.name} />
-                  <p className="text-primary text-sm font-medium mt-2 truncate">{product.name}</p>
+                  <p className="mt-3 truncate text-[15px] font-bold text-primary">{product.name}</p>
                   {product.description && <p className="text-muted text-xs mt-0.5 line-clamp-2">{product.description}</p>}
                   {product.mrp ? (
                     <div className="flex items-baseline flex-wrap gap-x-1.5 gap-y-0.5 mt-1">
-                      <span className="text-primary text-base font-extrabold">₹{product.price}</span>
+                      <span className="text-primary text-lg font-black">₹{product.price}</span>
                       <span className="text-muted text-xs line-through">₹{product.mrp}</span>
                       <span className="badge-success">
                         {product.discountPercent}% off
                       </span>
                     </div>
                   ) : (
-                    <p className="text-primary text-base font-extrabold mt-1">₹{product.price}</p>
+                    <p className="text-primary text-lg font-black mt-1">₹{product.price}</p>
                   )}
 
                   {product.sizes?.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2">
+                    <div className="flex flex-wrap gap-1.5 mt-3">
                       {product.sizes.map(size => (
                         <button
                           key={size}
                           type="button"
                           onClick={() => updateSelection(product.id, { size })}
-                          className={`rounded-lg border px-2 py-1 text-2xs font-medium transition ease-spring ${sel.size === size ? 'border-interactive bg-interactive/10 text-interactive' : 'border-border-muted text-secondary'}`}
+                          aria-pressed={sel.size === size}
+                          className={`min-h-[36px] min-w-[40px] rounded-full border-[1.5px] px-3 text-xs font-bold transition ease-spring ${sel.size === size ? 'border-interactive bg-interactive text-inverse' : 'border-border text-primary hover:border-border-strong'}`}
                         >{size}</button>
                       ))}
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between mt-2.5">
+                  <div className="mt-auto flex items-center justify-between pt-3">
                     <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => updateSelection(product.id, { quantity: Math.max(1, sel.quantity - 1) })} className="w-6 h-6 rounded-full border border-border-muted text-secondary grid place-items-center text-xs">−</button>
-                      <span className="text-xs font-semibold text-primary w-4 text-center">{sel.quantity}</span>
-                      <button type="button" onClick={() => updateSelection(product.id, { quantity: sel.quantity + 1 })} className="w-6 h-6 rounded-full border border-border-muted text-secondary grid place-items-center text-xs">+</button>
+                      <button type="button" aria-label="One less" onClick={() => updateSelection(product.id, { quantity: Math.max(1, sel.quantity - 1) })} className="w-9 h-9 rounded-full border-[1.5px] border-border text-primary grid place-items-center text-base font-bold hover:border-border-strong">−</button>
+                      <span className="text-sm font-bold text-primary w-5 text-center tabular-nums">{sel.quantity}</span>
+                      <button type="button" aria-label="One more" onClick={() => updateSelection(product.id, { quantity: sel.quantity + 1 })} className="w-9 h-9 rounded-full border-[1.5px] border-border text-primary grid place-items-center text-base font-bold hover:border-border-strong">+</button>
                     </div>
                   </div>
 
@@ -290,9 +308,9 @@ export default function ShopTab() {
                     type="button"
                     onClick={() => addToOrder(product)}
                     disabled={outOfStock}
-                    className="w-full mt-2.5 rounded-xl bg-interactive text-inverse text-xs font-semibold py-2 disabled:opacity-50 active:scale-[.98] transition ease-spring"
+                    className="btn-primary mt-3 min-h-[44px] w-full text-xs"
                   >
-                    {outOfStock ? 'Out of stock' : 'Add'}
+                    {outOfStock ? 'Out of stock' : 'Add to order'}
                   </button>
                 </div>
               )
@@ -301,9 +319,10 @@ export default function ShopTab() {
         )}
       </section>
 
+
       {orderItems.length > 0 && (
         <section className="card">
-          <h2 className="text-primary font-bold">Your order</h2>
+          <h2 className="heading-md text-primary">Your order</h2>
           <div className="mt-3 space-y-2.5">
             {orderItems.map((item, i) => (
               <div key={i} className="flex items-center justify-between gap-2">
@@ -312,50 +331,50 @@ export default function ShopTab() {
                   <p className="text-xs text-secondary">₹{item.price} each</p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <button type="button" onClick={() => updateItemQty(i, -1)} className="w-6 h-6 rounded-full border border-border-muted text-secondary grid place-items-center text-xs">−</button>
-                  <span className="text-xs font-semibold text-primary w-4 text-center">{item.quantity}</span>
-                  <button type="button" onClick={() => updateItemQty(i, 1)} className="w-6 h-6 rounded-full border border-border-muted text-secondary grid place-items-center text-xs">+</button>
-                  <button type="button" onClick={() => removeItem(i)} className="text-error text-xs font-medium ml-1">Remove</button>
+                  <button type="button" aria-label="One less" onClick={() => updateItemQty(i, -1)} className="w-9 h-9 rounded-full border-[1.5px] border-border text-primary grid place-items-center text-base font-bold hover:border-border-strong">−</button>
+                  <span className="text-sm font-bold text-primary w-5 text-center tabular-nums">{item.quantity}</span>
+                  <button type="button" aria-label="One more" onClick={() => updateItemQty(i, 1)} className="w-9 h-9 rounded-full border-[1.5px] border-border text-primary grid place-items-center text-base font-bold hover:border-border-strong">+</button>
+                  <button type="button" onClick={() => removeItem(i)} className="ml-1 min-h-[36px] px-1 text-xs font-bold text-error underline underline-offset-2">Remove</button>
                 </div>
               </div>
             ))}
           </div>
           <div className="flex items-center justify-between mt-3 pt-3 border-t border-border">
-            <span className="text-sm font-bold text-primary">Total</span>
-            <span className="text-sm font-bold text-primary">₹{total}</span>
+            <span className="text-base font-extrabold text-primary">Total</span>
+            <span className="text-lg font-black text-primary">₹{total}</span>
           </div>
         </section>
       )}
 
       {orderItems.length > 0 && (
         <section className="card">
-          <h2 className="text-primary font-bold">Shipping details</h2>
+          <h2 className="heading-md text-primary">Shipping details</h2>
           <div className="mt-3 space-y-3">
             <div className="md:grid md:grid-cols-2 md:gap-3 space-y-3 md:space-y-0">
               <div>
-                <label className="text-xs font-semibold text-primary">Name <span className="text-error">*</span></label>
+                <label className="ml-4 text-xs font-bold uppercase tracking-[0.08em] text-muted">Name <span className="text-error">*</span></label>
                 <input className="input mt-1" autoComplete="name" value={customer.name} onChange={e => updateCustomer('name', e.target.value)} placeholder="Akhil K" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-primary">Phone <span className="text-error">*</span></label>
+                <label className="ml-4 text-xs font-bold uppercase tracking-[0.08em] text-muted">Phone <span className="text-error">*</span></label>
                 <input className="input mt-1" autoComplete="tel" inputMode="numeric" value={customer.phone} onChange={e => updateCustomer('phone', e.target.value.replace(/[^0-9]/g, '').slice(0, 10))} placeholder="98xxxxxxxx" maxLength={10} />
               </div>
             </div>
             <div>
-              <label className="text-xs font-semibold text-primary">Email <span className="text-error">*</span></label>
+              <label className="ml-4 text-xs font-bold uppercase tracking-[0.08em] text-muted">Email <span className="text-error">*</span></label>
               <input className="input mt-1" autoComplete="email" type="email" value={customer.email} onChange={e => updateCustomer('email', e.target.value)} placeholder="you@example.com" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-primary">Address <span className="text-error">*</span></label>
+              <label className="ml-4 text-xs font-bold uppercase tracking-[0.08em] text-muted">Address <span className="text-error">*</span></label>
               <input className="input mt-1" autoComplete="street-address" value={customer.address} onChange={e => updateCustomer('address', e.target.value)} placeholder="House no., street, area" />
             </div>
             <div className="md:grid md:grid-cols-2 md:gap-3 space-y-3 md:space-y-0">
               <div>
-                <label className="text-xs font-semibold text-primary">City <span className="text-error">*</span></label>
+                <label className="ml-4 text-xs font-bold uppercase tracking-[0.08em] text-muted">City <span className="text-error">*</span></label>
                 <input className="input mt-1" autoComplete="address-level2" value={customer.city} onChange={e => updateCustomer('city', e.target.value)} placeholder="Bengaluru" />
               </div>
               <div>
-                <label className="text-xs font-semibold text-primary">Pincode <span className="text-error">*</span></label>
+                <label className="ml-4 text-xs font-bold uppercase tracking-[0.08em] text-muted">Pincode <span className="text-error">*</span></label>
                 <input className="input mt-1" inputMode="numeric" value={customer.pincode} onChange={e => updateCustomer('pincode', e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="560041" maxLength={6} />
               </div>
             </div>

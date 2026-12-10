@@ -8,9 +8,7 @@ import Finances from './Finances.jsx'
 import Venues from './Venues.jsx'
 import ShopOrders from './ShopOrders.jsx'
 import Security from './Security.jsx'
-import Tournaments from './Tournaments.jsx'
-import Referees from './Referees.jsx'
-import ThemeToggle from '../components/ThemeToggle.jsx'
+import Ladders from './Ladders.jsx'
 import ShareSessionModal from './ShareSessionModal.jsx'
 
 function DateStrip({ selectedDate, onSelect, sessionDates }) {
@@ -289,8 +287,7 @@ export default function Dashboard() {
   const [showAllSessions, setShowAllSessions] = useState(false)
   const [showShopOrders, setShowShopOrders] = useState(false)
   const [showSecurity, setShowSecurity] = useState(false)
-  const [showTournaments, setShowTournaments] = useState(false)
-  const [showReferees, setShowReferees] = useState(false)
+  const [showLadders, setShowLadders] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sharing, setSharing] = useState(null)
 
@@ -430,12 +427,8 @@ export default function Dashboard() {
     return <Security onBack={() => setShowSecurity(false)} />
   }
 
-  if (showTournaments) {
-    return <Tournaments onBack={() => setShowTournaments(false)} />
-  }
-
-  if (showReferees) {
-    return <Referees onBack={() => setShowReferees(false)} />
+  if (showLadders) {
+    return <Ladders onBack={() => setShowLadders(false)} />
   }
 
   if (viewPlayers) {
@@ -490,7 +483,6 @@ export default function Dashboard() {
 
         {/* Toolbar */}
         <div className="flex items-center justify-end gap-2 mb-4 relative">
-          <ThemeToggle />
           <button
             onClick={() => setMenuOpen(v => !v)}
             aria-label="Manage"
@@ -509,12 +501,8 @@ export default function Dashboard() {
                 icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
               },
               {
-                label: 'Tournaments', hint: 'Categories, registrations, fixtures, scoring', onClick: () => setShowTournaments(true),
+                label: 'DUPR Ladder', hint: 'Rotating-partner fixtures and live scores', onClick: () => setShowLadders(true),
                 icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>
-              },
-              {
-                label: 'Referees', hint: 'Accounts for court-side scoring', onClick: () => setShowReferees(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               },
               {
                 label: 'All Sessions', hint: 'Every session, past and upcoming', onClick: () => setShowAllSessions(true),
@@ -648,7 +636,7 @@ export default function Dashboard() {
               <p className="text-xs text-muted text-center">Session will be deactivated. Player data is preserved.</p>
               <div className="flex gap-3">
                 <button onClick={() => setDeleteConfirm(null)} className="flex-1 py-2.5 rounded-full border border-border text-sm font-medium text-muted active:bg-bg transition">Cancel</button>
-                <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-full bg-error text-inverse text-sm font-medium active:scale-[.98] transition ease-spring">Deactivate</button>
+                <button onClick={confirmDelete} className="flex-1 py-2.5 rounded-full bg-error text-white text-sm font-medium active:scale-[.98] transition ease-spring">Deactivate</button>
               </div>
             </div>
           </div>

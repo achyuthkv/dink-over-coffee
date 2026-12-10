@@ -141,13 +141,13 @@ export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) 
     canvasReady.current = true
   }
 
-  if (checking) return <p className="text-xs text-muted py-2">Checking waiver...</p>
+  if (checking) return <p role="status" className="text-sm text-muted py-2">Checking your waiver…</p>
   if (alreadySigned) return null
 
   return (
     <div className="mt-4 pt-4 border-t border-border">
-      <h3 className="text-primary font-bold text-sm">Disclaimer & Waiver</h3>
-      <div className="mt-2 bg-surface-alt rounded-lg px-3 py-3 max-h-36 overflow-y-auto border border-border">
+      <h3 className="text-primary font-extrabold text-base">Disclaimer & Waiver</h3>
+      <div className="mt-2 bg-surface-alt rounded-2xl px-4 py-3 max-h-36 overflow-y-auto border border-border">
         <p className="text-xs text-secondary leading-relaxed whitespace-pre-line">{WAIVER_TEXT}</p>
       </div>
 
@@ -156,9 +156,9 @@ export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) 
           type="checkbox"
           checked={agreed}
           onChange={e => setAgreed(e.target.checked)}
-          className="accent-interactive mt-0.5 shrink-0"
+          className="accent-interactive mt-0.5 h-4 w-4 shrink-0"
         />
-        <span className="text-xs text-primary">I have read and agree to the above waiver and consent to participate at my own risk.</span>
+        <span className="text-sm text-primary">I have read and agree to the above waiver and consent to participate at my own risk.</span>
       </label>
 
       {agreed && (
@@ -166,12 +166,12 @@ export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) 
           <div className="flex items-center justify-between mb-1">
             <label className="text-xs font-semibold text-primary">Signature</label>
             {hasSignature && (
-              <button type="button" onClick={clearSignature} className="text-2xs text-secondary underline">Clear</button>
+              <button type="button" onClick={clearSignature} className="text-xs text-secondary underline">Clear</button>
             )}
           </div>
           <canvas
             ref={canvasRef}
-            className="w-full h-24 rounded-lg border border-border bg-white cursor-crosshair touch-none"
+            className="w-full h-24 rounded-2xl border border-border bg-white cursor-crosshair touch-none"
             onMouseDown={startDraw}
             onMouseMove={draw}
             onMouseUp={stopDraw}
@@ -180,7 +180,7 @@ export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) 
             onTouchMove={draw}
             onTouchEnd={stopDraw}
           />
-          <p className="text-3xs text-muted mt-1">Draw your signature above</p>
+          <p className="text-[11px] text-muted mt-1">Draw your signature above</p>
         </div>
       )}
     </div>
