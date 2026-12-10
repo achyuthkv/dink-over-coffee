@@ -23,8 +23,7 @@ export function SiteHeader({ tagline = 'show up solo, leave with a crew' }) {
     <header className="bg-header pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2 sm:px-8 sm:py-3">
         <Link to="/" className="flex shrink-0 items-center" aria-label="Dink Over Coffee — home">
-          <span className="sm:hidden"><Logo variant="mark" className="h-9 w-auto" /></span>
-          <span className="hidden sm:block"><Logo className="h-[52px] w-auto" /></span>
+          <Logo variant="mark" className="h-9 w-auto sm:h-11" />
         </Link>
         {tagline && (
           <p className="hand hidden text-[2.1rem] text-primary dark:text-lime lg:block">{tagline}</p>
