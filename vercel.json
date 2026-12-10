@@ -32,6 +32,7 @@
   ],
   "rewrites": [
     { "source": "/api/:path*", "destination": "/api/:path*" },
+    { "source": "/live", "destination": "/live.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

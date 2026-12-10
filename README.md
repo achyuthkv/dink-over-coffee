@@ -158,7 +158,9 @@ A single screen for browsing merchandise and checking out — no login or persis
 
 King / queen of the court with rotating partners: everyone plays with and against everyone else, and standings are per player. Players need no login; `/live` updates in real time (Supabase Realtime on the three `ladder_*` tables). The old `/tournament` URL redirects here.
 
-**Public page.** Shows the live (or recently finished) ladder: the games on court now, a "leading so far" podium (the final podium once it's over), and tabs for the points table, upcoming fixtures, and results. A "Follow a player" picker highlights one person's games and table row and is remembered on that device. Ranking: wins, then point difference, then points scored; exact ties share a rank.
+**Public page.** Shows the live (or recently finished) ladder: the games on court now, a "leading so far" podium (the final podium once it's over), and tabs for the points table, upcoming fixtures, and results. A "Follow a player" picker highlights one person's games and table row and is remembered on that device. Ranking: wins, then point difference, then points scored; exact ties share a rank. *Share standings* / *Share results* draws a 4:5 results card on the phone (`frontend/src/lib/shareImage.js`: podium plus points table, always in the light brand palette) and offers Share image (the phone's share menu), Save image, or Copy link.
+
+**Link preview.** Pasting `/live` into WhatsApp/Instagram shows its own card (`frontend/public/og-live.jpg`) and title instead of the site-wide one: a small Vite plugin in `frontend/vite.config.js` writes `dist/live.html` (a copy of `index.html` with the `/live` meta tags) and `vercel.json` rewrites `/live` to it. Bump the `?v=` on the image URL there after changing the image, since WhatsApp caches previews.
 
 **Admin flow** (`/admin` → Manage → DUPR Ladder):
 1. **New ladder from a session** — pick the session (DUPR sessions first), name it, choose courts (default 2). Confirmed entries and their partners are imported, deduplicated by name.

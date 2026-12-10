@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { computeLadderStandings, currentRound } from '../lib/ladder.js'
 import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium, GameCard } from './ladder/parts.jsx'
 import { LoadingNote, Skeleton } from './brand.jsx'
+import { renderLadderCard } from '../lib/shareImage.js'
 
 // Finished ladders stay on the Live page for a few days so people can
 // look up their results.
@@ -96,6 +97,7 @@ const TABS = [['table', 'Table'], ['fixtures', 'Fixtures'], ['results', 'Results
 function LadderLive({ event }) {
   const { players, fixtures, loading, error } = useLadder(event.id)
   const [tab, setTab] = useState('table')
+  const [sharing, setSharing] = useState(false)
   const [follow, setFollow] = useState(() => { try { return localStorage.getItem(FOLLOW_KEY) || '' } catch { return '' } })
 
   const names = useMemo(() => namesOf(players), [players])
@@ -138,7 +140,16 @@ function LadderLive({ event }) {
         </div>
         <p className="mt-2 text-[15px] text-muted">{meta}</p>
         <p className="mt-1 text-sm text-muted">DUPR · rotating partners — everyone plays with and against everyone.</p>
+        {!loading && anyScores && (
+          <button type="button" onClick={() => setSharing(true)} className="btn-ghost mt-4 inline-flex min-h-[44px] items-center gap-2">
+            <ShareIcon /> {final ? 'Share results' : 'Share standings'}
+          </button>
+        )}
       </header>
+      {sharing && (
+        <ShareSheet onClose={() => setSharing(false)} event={event} rows={rows} final={final}
+          progress={nowRound ? `Round ${nowRound} of ${totalRounds}` : null} />
+      )}
 
       {loading && <LoadingNote>checking the scoreboard…</LoadingNote>}
       {error && <p className="card text-center text-[15px] text-error">Couldn&apos;t load the scores just now. Pull to refresh in a moment.</p>}
@@ -207,6 +218,98 @@ function LadderLive({ event }) {
           )}
         </>
       )}
+    </div>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" />
+    </svg>
+  )
+}
+
+const LIVE_URL = 'https://www.dinkovercoffee.com/live'
+
+// Makes the results card, shows it, then shares on a second tap — iOS only
+// allows the share menu straight after a tap, not after async work.
+function ShareSheet({ event, rows, final, progress, onClose }) {
+  const [img, setImg] = useState(null) // { url, file }
+  const [err, setErr] = useState(null)
+  const [copied, setCopied] = useState(false)
+  const closeRef = useRef(null)
+
+  useEffect(() => {
+    let url
+    let cancelled = false
+    renderLadderCard({ event, rows, final, progress, dateLabel: fmtEventDate(event.event_date) })
+      .then(blob => {
+        if (cancelled) return
+        const slug = event.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ladder'
+        const file = new File([blob], `${slug}-${final ? 'results' : 'standings'}.png`, { type: 'image/png' })
+        url = URL.createObjectURL(blob)
+        setImg({ url, file })
+      })
+      .catch(() => { if (!cancelled) setErr('Couldn’t make the image on this device.') })
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url) }
+    // Snapshot when the sheet opens; live updates don't redraw it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    closeRef.current?.focus()
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [onClose])
+
+  const text = `${event.name} — ${final ? 'final results' : 'live standings'} 🏓 ${LIVE_URL}`
+  const canShareFile = !!img && typeof navigator.canShare === 'function' && navigator.canShare({ files: [img.file] })
+
+  async function share() {
+    try {
+      await navigator.share({ files: [img.file], text })
+    } catch (e) {
+      if (e?.name !== 'AbortError') setErr('Sharing didn’t work here. Save the image and post it instead.')
+    }
+  }
+  async function copy() {
+    try { await navigator.clipboard.writeText(LIVE_URL); setCopied(true); setTimeout(() => setCopied(false), 2000) }
+    catch { setErr(`Copy didn’t work. The link is ${LIVE_URL}`) }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="share-title"
+        className="animate-sheet-up max-h-[94vh] w-full overflow-y-auto rounded-t-[28px] bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:max-w-md sm:rounded-[28px]"
+        onClick={e => e.stopPropagation()}>
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="eyebrow text-secondary">{final ? 'Final results' : 'Standings so far'}</p>
+            <h2 id="share-title" className="heading-md text-primary">Share the table</h2>
+          </div>
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-border text-xl text-muted">×</button>
+        </div>
+        <div className="mx-auto aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-2xl border-[1.5px] border-border bg-bg">
+          {img
+            ? <img src={img.url} alt={`${event.name} ${final ? 'results' : 'standings'} card`} className="h-full w-full object-cover" />
+            : !err && <Skeleton className="h-full w-full" />}
+        </div>
+        {err && <p role="alert" className="mt-3 text-center text-sm font-semibold text-error">{err}</p>}
+        <div className="mt-5 grid gap-3">
+          {canShareFile && (
+            <button type="button" className="btn-primary min-h-[56px] w-full text-lg" onClick={share}>Share image</button>
+          )}
+          {img && (
+            <a href={img.url} download={img.file.name} className={`${canShareFile ? 'btn-ghost' : 'btn-primary'} min-h-[52px] w-full text-center`}>Save image</a>
+          )}
+          <button type="button" className="btn-ghost min-h-[52px] w-full" onClick={copy}>{copied ? 'Link copied ✓' : 'Copy link to live page'}</button>
+        </div>
+      </div>
     </div>
   )
 }
