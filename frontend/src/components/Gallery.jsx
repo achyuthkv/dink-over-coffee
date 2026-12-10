@@ -10,8 +10,8 @@ function caption(p) {
   return [when, p.place].filter(Boolean).join(' · ')
 }
 
-// On wide screens: one big photo and four small ones. On phones: a
-// swipeable row. Photos are just photos: no click, no zoom.
+// On wide screens: the first five, one big and four small. On phones: a
+// swipeable row of all of them. Photos are just photos: no click, no zoom.
 export default function Gallery({ photos = GALLERY }) {
   if (!photos.length) return null
   const shown = photos.slice(0, 5)
@@ -30,7 +30,7 @@ export default function Gallery({ photos = GALLERY }) {
 
       {/* Phones: swipe */}
       <ul className="scrollbar-hide -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:hidden">
-        {shown.map(p => (
+        {photos.map(p => (
           <li key={p.src} className="w-[82%] shrink-0 snap-center">
             <Tile photo={p} className="aspect-[4/3]" />
           </li>
