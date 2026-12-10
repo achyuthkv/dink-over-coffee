@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase.js'
 import {
   generateFixtures, scheduleStats, suggestRounds, roundsForFullRotation, gamesPerRound,
@@ -353,6 +353,9 @@ function Scores({ n, fixtures, names, locked }) {
   const now = currentRound(fixtures)
   const [round, setRound] = useState(null)
   const shown = round ?? now ?? rounds[rounds.length - 1]
+  const [openId, setOpenId] = useState(null)
+  const closeSheet = useCallback(() => setOpenId(null), [])
+  const open = locked ? fixtures.find(f => f.id === openId) : null
 
   if (!fixtures.length) return <Step n={n} title="Scores"><p className="text-[15px] text-muted">Generate and lock the fixtures first.</p></Step>
   if (!locked) return <Step n={n} title="Scores"><p className="text-[15px] text-muted">Lock the fixtures to start entering scores.</p></Step>
@@ -372,8 +375,9 @@ function Scores({ n, fixtures, names, locked }) {
         ))}
       </div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        {games.map(f => <ScoreRow key={`${f.id}-${f.updated_at}`} fixture={f} names={names} />)}
+        {games.map(f => <GameTile key={f.id} fixture={f} names={names} onOpen={setOpenId} />)}
       </div>
+      {open && <ScoreSheet key={`${open.id}-${open.updated_at}`} fixture={open} names={names} onClose={closeSheet} />}
       {roundDone(shown) && next && (
         <button className="btn-primary mt-4 w-full" onClick={() => setRound(next)}>Round {shown} done — on to round {next} →</button>
       )}
@@ -382,65 +386,118 @@ function Scores({ n, fixtures, names, locked }) {
   )
 }
 
-function ScoreRow({ fixture: f, names }) {
+// One tappable tile per game; scoring happens in a bottom sheet so the
+// person on court gets big targets and the keyboard never covers the list.
+function GameTile({ fixture: f, names, onOpen }) {
   const done = f.status === 'completed'
-  const [editing, setEditing] = useState(!done)
-  const [a, setA] = useState(done ? String(f.score_a) : '')
-  const [b, setB] = useState(done ? String(f.score_b) : '')
+  const n = (id) => names.get(id) || 'Player'
+  const line = (p1, p2, score, won) => (
+    <div className="flex items-center justify-between gap-3">
+      <span className={`min-w-0 text-[15px] leading-snug text-primary ${won ? 'font-extrabold' : 'font-semibold'}`}>{n(p1)} <span className="font-normal text-muted">&amp;</span> {n(p2)}</span>
+      {done && <span className={`shrink-0 text-[1.75rem] font-black leading-none tabular-nums ${won ? 'text-primary' : 'text-muted'}`}>{score}</span>}
+    </div>
+  )
+  return (
+    <button type="button" onClick={() => onOpen(f.id)}
+      aria-label={`Court ${f.court}: ${n(f.a1)} and ${n(f.a2)} versus ${n(f.b1)} and ${n(f.b2)}. ${done ? `Final ${f.score_a} to ${f.score_b}. Tap to edit.` : 'Tap to enter the score.'}`}
+      className={`block w-full rounded-[24px] border-[1.5px] px-5 py-4 text-left transition active:scale-[0.99] ${done ? 'border-border bg-bg' : 'border-border-strong bg-surface hover:border-primary'}`}>
+      <div className="mb-2 flex items-center justify-between">
+        <span className="eyebrow text-secondary">Court {f.court}</span>
+        {done
+          ? <span className="text-xs font-bold text-secondary underline underline-offset-4">Edit</span>
+          : <span className="rounded-full bg-lime px-3 py-1 text-xs font-extrabold text-on-lime">Tap to score</span>}
+      </div>
+      {line(f.a1, f.a2, f.score_a, done && f.score_a > f.score_b)}
+      <div className="my-2 h-px bg-border" aria-hidden="true" />
+      {line(f.b1, f.b2, f.score_b, done && f.score_b > f.score_a)}
+    </button>
+  )
+}
+
+function ScoreSheet({ fixture: f, names, onClose }) {
+  const done = f.status === 'completed'
+  const [a, setA] = useState(done ? f.score_a : 0)
+  const [b, setB] = useState(done ? f.score_b : 0)
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
   const n = (id) => names.get(id) || 'Player'
-  const clean = (v) => v.replace(/\D/g, '').slice(0, 2)
+  const problem = scoreError(a, b)
 
-  async function save() {
-    const sa = a === '' ? NaN : Number(a); const sb = b === '' ? NaN : Number(b)
-    const problem = scoreError(sa, sb)
-    if (problem) { setErr(problem); return }
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
+  }, [onClose])
+
+  async function write(patch) {
     setBusy(true)
-    const { error } = await supabase.from('ladder_fixtures').update({ score_a: sa, score_b: sb, status: 'completed' }).eq('id', f.id)
+    const { error } = await supabase.from('ladder_fixtures').update(patch).eq('id', f.id)
     setBusy(false)
-    if (error) setErr(error.message); else { setErr(null); setEditing(false) }
+    if (error) setErr(error.message); else onClose()
   }
+  const save = () => { if (!problem) write({ score_a: a, score_b: b, status: 'completed' }) }
+  const clear = () => { if (window.confirm('Clear this score? The game goes back to not played.')) write({ score_a: null, score_b: null, status: 'scheduled' }) }
 
-  async function clear() {
-    if (!window.confirm('Clear this score?')) return
-    setBusy(true)
-    const { error } = await supabase.from('ladder_fixtures').update({ score_a: null, score_b: null, status: 'scheduled' }).eq('id', f.id)
-    setBusy(false)
-    if (error) setErr(error.message)
+  // "Won": 11, or two clear of the other side once it's past 9 (win by 2).
+  const winTo = (other) => Math.max(11, other + 2)
+  const clamp = (v) => Math.max(0, Math.min(99, v))
+
+  const side = (label, p1, p2, value, set, other, id) => {
+    const leading = value > other
+    return (
+      <div className={`rounded-[22px] border-[1.5px] p-4 ${leading ? 'border-transparent bg-block on-block text-on-block' : 'border-border bg-bg'}`}>
+        <div className="flex items-start justify-between gap-3">
+          <p id={`${id}-l`} className={`min-h-[40px] min-w-0 text-base font-extrabold leading-snug ${leading ? '' : 'text-primary'}`}>
+            <span className="sr-only">{label}: </span>{n(p1)} <span className="font-normal opacity-70">&amp;</span> {n(p2)}
+          </p>
+          {Math.max(value, other) < 11 && <button type="button" onClick={() => set(winTo(other))}
+            className={`min-h-[40px] shrink-0 rounded-full px-3 text-sm font-extrabold ${leading ? 'bg-lime text-on-lime' : 'border-[1.5px] border-border-strong text-primary'}`}>
+            Won {winTo(other)}
+          </button>}
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <button type="button" aria-label={`${label} minus one`} disabled={value <= 0} onClick={() => set(clamp(value - 1))}
+            className={`grid h-16 w-16 shrink-0 place-items-center rounded-full text-3xl font-black disabled:opacity-30 ${leading ? 'bg-white/15' : 'border-[1.5px] border-border-strong text-primary'}`}>−</button>
+          <input aria-labelledby={`${id}-l`} inputMode="numeric" pattern="[0-9]*" autoComplete="off"
+            value={value} onFocus={e => e.target.select()}
+            onChange={e => set(clamp(Number(e.target.value.replace(/\D/g, '').slice(0, 2)) || 0))}
+            className={`h-16 w-full min-w-0 bg-transparent text-center text-[3.5rem] font-black leading-none tabular-nums outline-none ${leading ? '' : 'text-primary'}`} />
+          <button type="button" aria-label={`${label} plus one`} disabled={value >= 99} onClick={() => set(clamp(value + 1))}
+            className={`grid h-16 w-16 shrink-0 place-items-center rounded-full text-3xl font-black ${leading ? 'bg-lime text-on-lime' : 'bg-interactive text-inverse'}`}>+</button>
+        </div>
+      </div>
+    )
   }
-
-  const side = (p1, p2, value, set, id, won) => (
-    <div className="flex items-center justify-between gap-3">
-      <label htmlFor={id} className={`min-w-0 text-[15px] leading-snug text-primary ${won ? 'font-extrabold' : 'font-semibold'}`}>{n(p1)} <span className="font-normal text-muted">&amp;</span> {n(p2)}</label>
-      {editing
-        ? <input id={id} inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={value} onChange={e => set(clean(e.target.value))}
-            className="h-14 w-16 shrink-0 rounded-2xl border-[1.5px] border-border-strong bg-bg text-center text-2xl font-black tabular-nums text-primary" />
-        : <span className={`shrink-0 text-[1.75rem] font-black tabular-nums ${won ? 'text-primary' : 'text-muted'}`}>{value}</span>}
-    </div>
-  )
 
   return (
-    <div className={`rounded-[24px] border-[1.5px] px-5 py-4 ${done && !editing ? 'border-border bg-bg' : 'border-border-strong bg-surface'}`}>
-      <div className="mb-2 flex items-center justify-between">
-        <span className="eyebrow text-secondary">Court {f.court}</span>
-        {done && !editing && (
-          <span className="flex gap-3">
-            <button className="text-xs font-bold text-secondary underline underline-offset-4" onClick={() => setEditing(true)}>Edit</button>
-            <button className="text-xs font-bold text-error underline underline-offset-4" disabled={busy} onClick={clear}>Clear</button>
-          </span>
-        )}
-      </div>
-      {side(f.a1, f.a2, a, setA, `${f.id}-a`, done && !editing && f.score_a > f.score_b)}
-      <div className="my-2 h-px bg-border" aria-hidden="true" />
-      {side(f.b1, f.b2, b, setB, `${f.id}-b`, done && !editing && f.score_b > f.score_a)}
-      {editing && (
-        <div className="mt-3 flex items-center gap-3">
-          <button className="btn-primary min-h-[48px] flex-1" disabled={busy || a === '' || b === ''} onClick={save}>{busy ? 'Saving…' : done ? 'Update score' : 'Save score'}</button>
-          {done && <button className="text-sm font-bold text-muted underline underline-offset-4" onClick={() => { setEditing(false); setA(String(f.score_a)); setB(String(f.score_b)); setErr(null) }}>Cancel</button>}
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="score-title"
+        className="animate-sheet-up max-h-[94vh] w-full overflow-y-auto rounded-t-[28px] bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:max-w-md sm:rounded-[28px]"
+        onClick={e => e.stopPropagation()}>
+        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div>
+            <p className="eyebrow text-secondary">Round {f.round} · Court {f.court}</p>
+            <h2 id="score-title" className="heading-md text-primary">{done ? 'Edit score' : 'Enter score'}</h2>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-border text-xl text-muted">×</button>
         </div>
-      )}
-      {err && <p role="alert" className="mt-2 text-sm font-semibold text-error">{err}</p>}
+        {side('Team 1', f.a1, f.a2, a, setA, b, `${f.id}-a`)}
+        <p className="my-2 text-center text-xs font-extrabold uppercase tracking-[0.2em] text-muted" aria-hidden="true">vs</p>
+        {side('Team 2', f.b1, f.b2, b, setB, a, `${f.id}-b`)}
+        <p role={err ? 'alert' : undefined} className={`mt-3 min-h-[1.25rem] text-center text-sm font-semibold ${err ? 'text-error' : 'text-muted'}`}>
+          {err || (a === 0 && b === 0 ? 'Tap Won on the winners, then set the other score.' : problem || '')}
+        </p>
+        <button type="button" className="btn-primary mt-2 min-h-[56px] w-full text-lg" disabled={busy || !!problem} onClick={save}>
+          {busy ? 'Saving…' : problem ? 'Save score' : `Save ${a}–${b}`}
+        </button>
+        <div className="mt-3 flex items-center justify-center gap-6">
+          <button type="button" className="min-h-[44px] text-sm font-bold text-muted underline underline-offset-4" onClick={onClose}>Cancel</button>
+          {done && <button type="button" className="min-h-[44px] text-sm font-bold text-error underline underline-offset-4" disabled={busy} onClick={clear}>Clear score</button>}
+        </div>
+      </div>
     </div>
   )
 }

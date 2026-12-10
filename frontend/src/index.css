@@ -195,11 +195,16 @@ body {
   from { opacity: 0; transform: scale(0.96) translateY(-4px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
+@keyframes doc-sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
 .animate-ticker { animation: doc-marquee 90s linear infinite; }
+.animate-sheet-up { animation: doc-sheet-up 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .animate-spin-slow { animation: doc-spin 14s linear infinite; }
 .animate-bob { animation: doc-bob 4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-ticker, .animate-spin-slow, .animate-bob { animation: none; }
+  .animate-ticker, .animate-spin-slow, .animate-bob, .animate-sheet-up { animation: none; }
   html { scroll-behavior: auto; }
 }
 
