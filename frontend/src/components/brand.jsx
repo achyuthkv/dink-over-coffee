@@ -11,7 +11,7 @@ export const EMAIL = 'connect@dinkovercoffee.com'
 const NAV = [
   { to: '/events', label: 'Sessions' },
   { to: '/shop', label: 'Shop' },
-  { to: '/tournament', label: 'Live' }
+  { to: '/live', label: 'Live' }
 ]
 
 // ─── Top bar ────────────────────────────────────────────────────────────
@@ -106,7 +106,7 @@ export function SiteFooter({ className = '' }) {
           <p className="eyebrow mb-2 text-[#A8EDD0]">Explore</p>
           <Link to="/events" className="py-2 font-bold hover:text-lime">Sessions</Link>
           <Link to="/shop" className="py-2 font-bold hover:text-lime">Shop merch</Link>
-          <Link to="/tournament" className="py-2 font-bold hover:text-lime">Live scores</Link>
+          <Link to="/live" className="py-2 font-bold hover:text-lime">Live scores</Link>
         </nav>
         <div className="flex flex-col gap-4">
           <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-black leading-none text-[#A8EDD0]">Let&apos;s be friends</p>

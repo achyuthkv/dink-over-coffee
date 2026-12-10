@@ -10,9 +10,9 @@ Loud where people decide, calm where they fill in forms.
 | Landing (`/`) | Loud | Forest hero block with court lines, hand-lettered notes, countdown, stickers, spinning badge; slow perks ticker under the header. |
 | Shop (`/shop`) | High | Hand note + big heading. Product cards stay plain so the merch is the colour. |
 | Booking (`/events`) | Calm | Plain cards and pill inputs. The one brand moment is the "You're in." confirmation block. |
-| Tournament / live (`/tournament`) | Clarity first | Scores and standings readable at a glance; bigger numerals, no decoration. The empty state (no tournament) gets one photo and a booking button. |
+| Live DUPR ladder (`/live`) | Clarity first | Scores and standings readable at a glance: big tabular numerals, one lime "On court" pill, the podium as the only flourish (1st on the forest block, lime in dark). One hand note in the header. The empty state gets one photo and a booking button. |
 | Legal, 404 | Typography only | Good type, one hand-lettered line at most. The 404 may carry one photo that plays on its joke. |
-| Admin, referee | Tokens only | Inherit colours and fonts; no brand decoration. |
+| Admin | Tokens only | Inherit colours and fonts and reuse the shared classes (`card`, `btn-*`, `input`, `heading-*`); no brand decoration. On match day the screen leads with scoring: big score inputs, the lock bar on the forest block. |
 
 ## Colour
 

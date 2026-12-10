@@ -1,0 +1,490 @@
+import { useEffect, useMemo, useState } from 'react'
+import { supabase } from '../supabase.js'
+import {
+  generateFixtures, scheduleStats, suggestRounds, roundsForFullRotation, gamesPerRound,
+  computeLadderStandings, currentRound, scoreError
+} from '../lib/ladder.js'
+import { useLadder, namesOf, fmtEventDate, StandingsTable } from '../components/ladder/parts.jsx'
+import { AdminShell, STATUS, importEntries } from './Ladders.jsx'
+
+const MINUTES_PER_ROUND = 15
+const label = 'mb-1.5 ml-4 block text-xs font-bold uppercase tracking-[0.08em] text-muted'
+
+function Step({ n, title, done, children, right }) {
+  return (
+    <section className="card">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-3 text-lg font-extrabold tracking-tight text-primary">
+          {n != null && (
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-black ${done ? 'bg-lime text-on-lime' : 'border-[1.5px] border-border-strong text-primary'}`}>
+              {done ? '✓' : n}
+            </span>
+          )}
+          {title}
+        </h2>
+        {right}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+export default function LadderDetail({ eventId, onBack }) {
+  const [event, setEvent] = useState(null)
+  const { players, fixtures, loading, reload } = useLadder(eventId)
+  const [msg, setMsg] = useState(null) // { kind: 'error' | 'ok', text }
+
+  async function loadEvent() {
+    const { data } = await supabase.from('ladder_events').select('*').eq('id', eventId).single()
+    setEvent(data)
+  }
+  useEffect(() => { loadEvent() }, [eventId])
+
+  async function patchEvent(patch) {
+    const { data, error } = await supabase.from('ladder_events').update(patch).eq('id', eventId).select('*').single()
+    if (error) { setMsg({ kind: 'error', text: error.message }); return false }
+    setEvent(data); setMsg(null); return true
+  }
+
+  const names = useMemo(() => namesOf(players), [players])
+  const rows = useMemo(() => computeLadderStandings(players, fixtures), [players, fixtures])
+
+  if (!event || loading) {
+    return <AdminShell title="Ladder" onBack={onBack}><p className="text-center text-sm text-muted">Loading…</p></AdminShell>
+  }
+
+  const locked = event.fixtures_locked
+  const hasFixtures = fixtures.length > 0
+  const scored = fixtures.filter(f => f.status === 'completed').length
+
+  return (
+    <AdminShell title={event.name} onBack={onBack} wide>
+      <p className="-mt-4 mb-5 ml-14 text-sm text-muted">
+        {[fmtEventDate(event.event_date), event.venue].filter(Boolean).join(' · ')}
+      </p>
+
+      {msg && (
+        <div role={msg.kind === 'error' ? 'alert' : 'status'} className={`mb-4 rounded-3xl px-5 py-3 text-sm font-semibold ${msg.kind === 'error' ? 'bg-error/10 text-error' : 'bg-mint text-on-mint'}`}>
+          {msg.text}
+        </div>
+      )}
+
+      {/* Visibility */}
+      <div className="mb-4 grid grid-cols-3 gap-2" role="group" aria-label="Who can see this ladder">
+        {Object.entries(STATUS).map(([id, s]) => (
+          <button key={id} type="button" aria-pressed={event.status === id} onClick={() => patchEvent({ status: id })}
+            className={`rounded-3xl border-[1.5px] px-3 py-3 text-left transition ${event.status === id ? 'border-transparent bg-interactive text-inverse' : 'border-border text-primary hover:border-border-strong'}`}>
+            <span className="block text-sm font-extrabold uppercase tracking-[0.08em]">{s.label}</span>
+            <span className={`mt-0.5 block text-xs ${event.status === id ? 'opacity-80' : 'text-muted'}`}>{s.hint}</span>
+          </button>
+        ))}
+      </div>
+
+      {locked ? (
+        // Match day: scores first, setup folded away.
+        <div className="space-y-4">
+          <LockBar event={event} hasFixtures={hasFixtures} scored={scored} patchEvent={patchEvent} />
+          <Scores fixtures={fixtures} names={names} locked />
+          {scored > 0 && (
+            <section>
+              <h2 className="mb-3 mt-8 heading-md text-primary">Points table</h2>
+              <StandingsTable rows={rows} />
+            </section>
+          )}
+          <details className="group mt-6">
+            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between rounded-full border-[1.5px] border-border px-5 text-sm font-extrabold uppercase tracking-[0.08em] text-primary">
+              Roster &amp; draw <span aria-hidden="true" className="transition group-open:rotate-180">⌄</span>
+            </summary>
+            <div className="mt-4 space-y-4">
+              <Roster event={event} players={players} fixtures={fixtures} locked reload={reload} setMsg={setMsg} />
+              <Draw event={event} players={players} fixtures={fixtures} locked reload={reload} setMsg={setMsg} patchEvent={patchEvent} />
+            </div>
+          </details>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <Roster n={1} event={event} players={players} fixtures={fixtures} locked={false} reload={reload} setMsg={setMsg} />
+          <Draw n={2} event={event} players={players} fixtures={fixtures} locked={false} reload={reload} setMsg={setMsg} patchEvent={patchEvent} />
+          <Step n={3} title="Lock fixtures" done={false}>
+            <LockBar event={event} hasFixtures={hasFixtures} scored={scored} patchEvent={patchEvent} />
+          </Step>
+          <Scores n={4} fixtures={fixtures} names={names} locked={false} />
+          {scored > 0 && (
+            <section>
+              <h2 className="mb-3 mt-8 heading-md text-primary">Points table</h2>
+              <StandingsTable rows={rows} />
+            </section>
+          )}
+        </div>
+      )}
+      <div>
+        <Extras event={event} players={players} fixtures={fixtures} locked={locked} setMsg={setMsg} onDeleted={onBack} />
+      </div>
+    </AdminShell>
+  )
+}
+
+// ── 1. Roster ───────────────────────────────────────────────────────────
+function Roster({ n, event, players, fixtures, locked, reload, setMsg }) {
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const inFixtures = useMemo(() => new Set(fixtures.flatMap(f => [f.a1, f.a2, f.b1, f.b2])), [fixtures])
+
+  async function run(fn, ok) {
+    setBusy(true)
+    try { const r = await fn(); setMsg(ok ? { kind: 'ok', text: typeof ok === 'function' ? ok(r) : ok } : null); await reload() }
+    catch (e) { setMsg({ kind: 'error', text: e.message }) }
+    setBusy(false)
+  }
+
+  const add = () => run(async () => {
+    const clean = name.trim().replace(/\s+/g, ' ')
+    if (players.some(p => p.name.toLowerCase() === clean.toLowerCase())) throw new Error(`${clean} is already on the roster.`)
+    const { error } = await supabase.from('ladder_players').insert({ event_id: event.id, name: clean, sort_order: players.length + 1 })
+    if (error) throw error
+    setName('')
+  })
+
+  const remove = (p) => run(async () => {
+    if (inFixtures.has(p.id)) throw new Error(`${p.name} is in the fixtures. Regenerate the fixtures without them, or delete the fixtures first.`)
+    const { error } = await supabase.from('ladder_players').delete().eq('id', p.id)
+    if (error) throw error
+  })
+
+  const rename = (p) => {
+    const next = window.prompt('Fix the spelling of this name', p.name)
+    if (!next || next.trim() === p.name) return
+    run(async () => {
+      const { error } = await supabase.from('ladder_players').update({ name: next.trim().replace(/\s+/g, ' ') }).eq('id', p.id)
+      if (error) throw error
+    })
+  }
+
+  return (
+    <Step n={n} title={`Roster · ${players.length}`} done={players.length >= 4}
+      right={event.session_id && !locked && (
+        <button disabled={busy} onClick={() => run(() => importEntries(event, players), (n) => n ? `Added ${n} from the session entries.` : 'Everyone from the session is already here.')}
+          className="btn-ghost min-h-[40px] px-4 text-xs font-bold uppercase tracking-[0.08em]">Sync entries</button>
+      )}>
+      {players.length === 0 && <p className="text-[15px] text-muted">No one yet. Sync the session entries or add names below.</p>}
+      <ul className="flex flex-wrap gap-2">
+        {players.map(p => (
+          <li key={p.id} className="inline-flex items-center rounded-full border-[1.5px] border-border bg-bg pl-4 text-sm font-semibold text-primary">
+            <button type="button" onClick={() => rename(p)} className="py-2 hover:underline" title="Fix spelling">
+              {p.name}{p.is_partner && <span className="ml-1 text-xs font-normal text-muted">(partner)</span>}
+            </button>
+            {!locked
+              ? <button type="button" aria-label={`Remove ${p.name}`} onClick={() => remove(p)} className="ml-1 grid h-9 w-9 place-items-center rounded-full text-muted hover:text-error">✕</button>
+              : <span className="w-4" />}
+          </li>
+        ))}
+      </ul>
+      {!locked ? (
+        <form className="mt-4 flex gap-2" onSubmit={e => { e.preventDefault(); if (name.trim()) add() }}>
+          <label htmlFor="add-player" className="sr-only">Add a player</label>
+          <input id="add-player" className="input flex-1" placeholder="Add a walk-in player" value={name} onChange={e => setName(e.target.value)} />
+          <button className="btn-primary shrink-0 px-6" disabled={busy || !name.trim()}>Add</button>
+        </form>
+      ) : (
+        <p className="mt-4 text-sm text-muted">The roster is locked with the fixtures. Tap a name to fix its spelling.</p>
+      )}
+    </Step>
+  )
+}
+
+// ── 2. Draw ─────────────────────────────────────────────────────────────
+function Draw({ n: step, event, players, fixtures, locked, reload, setMsg, patchEvent }) {
+  const n = players.length
+  const [rounds, setRounds] = useState(() => suggestRounds(n, event.courts) || 1)
+  const [seed, setSeed] = useState(1)
+  const [preview, setPreview] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const names = namesOf(players)
+  const full = roundsForFullRotation(n, event.courts)
+  const perRound = gamesPerRound(n, event.courts)
+  const hasFixtures = fixtures.length > 0
+  const savedRounds = fixtures.reduce((m, f) => Math.max(m, f.round), 0)
+
+  useEffect(() => { setRounds(suggestRounds(n, event.courts) || 1); setPreview(null) }, [n, event.courts])
+
+  function make(s = seed) {
+    try {
+      const f = generateFixtures(players.map(p => p.id), { courts: event.courts, rounds, seed: s })
+      setPreview({ fixtures: f, stats: scheduleStats(players.map(p => p.id), f) })
+      setMsg(null)
+    } catch (e) { setMsg({ kind: 'error', text: e.message }) }
+  }
+
+  async function save() {
+    const scored = fixtures.filter(f => f.status === 'completed').length
+    if (hasFixtures && !window.confirm(`Replace the ${fixtures.length} saved fixtures${scored ? ` and the ${scored} scores already entered` : ''}?`)) return
+    setSaving(true)
+    try {
+      if (hasFixtures) {
+        const { error } = await supabase.from('ladder_fixtures').delete().eq('event_id', event.id)
+        if (error) throw error
+      }
+      const { error } = await supabase.from('ladder_fixtures').insert(preview.fixtures.map(f => ({ ...f, event_id: event.id })))
+      if (error) throw error
+      setPreview(null)
+      setMsg({ kind: 'ok', text: 'Fixtures saved. Lock them before you start entering scores.' })
+      await reload()
+    } catch (e) { setMsg({ kind: 'error', text: e.message }) }
+    setSaving(false)
+  }
+
+  async function clearAll() {
+    if (!window.confirm(`Delete all ${fixtures.length} fixtures and any scores?`)) return
+    const { error } = await supabase.from('ladder_fixtures').delete().eq('event_id', event.id)
+    if (error) setMsg({ kind: 'error', text: error.message })
+    else { setMsg({ kind: 'ok', text: 'Fixtures deleted.' }); await reload() }
+  }
+
+  const s = preview?.stats
+  return (
+    <Step n={step} title="Fixtures" done={hasFixtures}>
+      {hasFixtures && !preview && (
+        <p className="mb-4 text-[15px] text-primary">
+          <strong>{fixtures.length} games</strong> over {savedRounds} rounds on {event.courts} court{event.courts === 1 ? '' : 's'}.
+          {locked && <span className="text-muted"> Locked — unlock below to change them.</span>}
+        </p>
+      )}
+
+      {!locked && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className={label} id="draw-courts">Courts</p>
+              <div className="flex gap-2" role="group" aria-labelledby="draw-courts">
+                {[1, 2, 3, 4].map(c => (
+                  <button key={c} type="button" aria-pressed={event.courts === c} onClick={() => patchEvent({ courts: c })}
+                    className={`min-h-[48px] flex-1 rounded-full border-[1.5px] text-base font-extrabold transition ${event.courts === c ? 'border-transparent bg-interactive text-inverse' : 'border-border text-primary hover:border-border-strong'}`}>{c}</button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label htmlFor="draw-rounds" className={label}>Rounds</label>
+              <div className="flex items-center gap-2">
+                <button type="button" aria-label="One round fewer" onClick={() => setRounds(r => Math.max(1, r - 1))} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-border text-xl font-bold text-primary">−</button>
+                <input id="draw-rounds" inputMode="numeric" className="input text-center text-lg font-extrabold tabular-nums" value={rounds}
+                  onChange={e => setRounds(Math.max(1, Math.min(60, parseInt(e.target.value || '1', 10) || 1)))} />
+                <button type="button" aria-label="One round more" onClick={() => setRounds(r => Math.min(60, r + 1))} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[1.5px] border-border text-xl font-bold text-primary">+</button>
+              </div>
+            </div>
+          </div>
+          <p className="ml-4 mt-2 text-xs leading-relaxed text-muted">
+            {n < 4 ? 'Needs at least 4 players.' : <>
+              {perRound} game{perRound === 1 ? '' : 's'} a round · about {Math.round(rounds * MINUTES_PER_ROUND / 60 * 10) / 10} h at {MINUTES_PER_ROUND} min a round.
+              {' '}Everyone partners everyone once in {full} rounds.
+            </>}
+          </p>
+
+          {!preview ? (
+            <button className="btn-primary mt-5 w-full" disabled={n < 4} onClick={() => make()}>
+              {hasFixtures ? 'Make a new draw' : 'Generate fixtures'}
+            </button>
+          ) : (
+            <div className="mt-5 rounded-3xl bg-surface-alt p-5">
+              <p className="eyebrow text-secondary">Preview — not saved yet</p>
+              <ul className="mt-3 grid gap-1.5 text-sm text-primary sm:grid-cols-2">
+                <li><strong>{s.gamesMin === s.gamesMax ? s.gamesMin : `${s.gamesMin}–${s.gamesMax}`}</strong> games each</li>
+                <li><strong>{s.repeatPartners === 0 ? 'No' : s.repeatPartners}</strong> repeat partner{s.repeatPartners === 1 ? '' : 's'}</li>
+                <li><strong>{s.distinctPartners}</strong> of {s.possiblePartners} possible pairs play together</li>
+                <li><strong>{preview.fixtures.length}</strong> games over {rounds} rounds</li>
+              </ul>
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm font-bold text-secondary">See every game</summary>
+                <ol className="mt-2 space-y-1 text-sm text-primary">
+                  {preview.fixtures.map(f => (
+                    <li key={`${f.round}-${f.court}`} className="tabular-nums">
+                      <span className="text-muted">R{f.round} · C{f.court}</span>{'  '}
+                      {names.get(f.a1)} &amp; {names.get(f.a2)} <span className="text-muted">vs</span> {names.get(f.b1)} &amp; {names.get(f.b2)}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+              <div className="mt-4 space-y-2">
+                <button className="btn-primary w-full" disabled={saving} onClick={save}>{saving ? 'Saving…' : 'Save fixtures'}</button>
+                <div className="flex gap-2">
+                  <button className="btn-ghost min-h-[48px] flex-1 font-bold uppercase tracking-[0.08em]" onClick={() => { const next = seed + 1; setSeed(next); make(next) }}>Shuffle</button>
+                  <button className="min-h-[48px] flex-1 text-sm font-bold text-muted underline underline-offset-4" onClick={() => setPreview(null)}>Cancel</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {hasFixtures && !preview && (
+            <button onClick={clearAll} className="mt-3 w-full text-sm font-bold text-error underline underline-offset-4">Delete fixtures</button>
+          )}
+        </>
+      )}
+    </Step>
+  )
+}
+
+// ── 3. Lock ─────────────────────────────────────────────────────────────
+function LockBar({ event, hasFixtures, scored, patchEvent }) {
+  const locked = event.fixtures_locked
+  async function toggle() {
+    if (locked && !window.confirm(`Unlock fixtures? They can then be regenerated or deleted${scored ? ` — and the ${scored} scores with them` : ''}. Scores stay unless you change the draw.`)) return
+    await patchEvent({ fixtures_locked: !locked })
+  }
+  return (
+      <div className={`flex flex-col gap-4 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between ${locked ? 'on-block bg-block text-on-block shadow-[var(--block-edge)]' : 'bg-surface-alt text-primary'}`}>
+        <div className="min-w-0 flex-1">
+          <p className="text-base font-extrabold">{locked ? '🔒 Locked — only scores can change' : 'Unlocked'}</p>
+          <p className={`mt-1 text-sm ${locked ? 'text-on-block-muted' : 'text-muted'}`}>
+            {locked
+              ? 'Nobody can add, delete or rearrange fixtures or players until you unlock. The database enforces it.'
+              : 'Lock before entering scores, so a slip can’t delete or reshuffle the draw.'}
+          </p>
+        </div>
+        <button disabled={!hasFixtures && !locked} onClick={toggle}
+          className={locked ? 'btn-lime shrink-0' : 'btn-primary shrink-0'}>
+          {locked ? 'Unlock' : 'Lock fixtures'}
+        </button>
+      </div>
+  )
+}
+
+// ── 4. Scores ───────────────────────────────────────────────────────────
+function Scores({ n, fixtures, names, locked }) {
+  const rounds = [...new Set(fixtures.map(f => f.round))].sort((a, b) => a - b)
+  const now = currentRound(fixtures)
+  const [round, setRound] = useState(null)
+  const shown = round ?? now ?? rounds[rounds.length - 1]
+
+  if (!fixtures.length) return <Step n={n} title="Scores"><p className="text-[15px] text-muted">Generate and lock the fixtures first.</p></Step>
+  if (!locked) return <Step n={n} title="Scores"><p className="text-[15px] text-muted">Lock the fixtures to start entering scores.</p></Step>
+
+  const roundDone = (r) => fixtures.filter(f => f.round === r).every(f => f.status === 'completed')
+  const games = fixtures.filter(f => f.round === shown)
+  const next = rounds.find(r => r > shown)
+
+  return (
+    <Step n={n} title="Scores" done={now === null}>
+      <div className="scrollbar-hide -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="group" aria-label="Round">
+        {rounds.map(r => (
+          <button key={r} type="button" aria-pressed={r === shown} onClick={() => setRound(r)}
+            className={`min-h-[44px] min-w-[52px] shrink-0 rounded-full border-[1.5px] px-3 text-sm font-extrabold tabular-nums transition ${r === shown ? 'border-transparent bg-interactive text-inverse' : roundDone(r) ? 'border-transparent bg-mint text-on-mint' : 'border-border text-primary'}`}>
+            {roundDone(r) ? '✓ ' : ''}R{r}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {games.map(f => <ScoreRow key={`${f.id}-${f.updated_at}`} fixture={f} names={names} />)}
+      </div>
+      {roundDone(shown) && next && (
+        <button className="btn-primary mt-4 w-full" onClick={() => setRound(next)}>Round {shown} done — on to round {next} →</button>
+      )}
+      {now === null && <p className="hand mt-4 text-center text-[1.8rem] text-coffee">every score is in. set the ladder to Final!</p>}
+    </Step>
+  )
+}
+
+function ScoreRow({ fixture: f, names }) {
+  const done = f.status === 'completed'
+  const [editing, setEditing] = useState(!done)
+  const [a, setA] = useState(done ? String(f.score_a) : '')
+  const [b, setB] = useState(done ? String(f.score_b) : '')
+  const [err, setErr] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const n = (id) => names.get(id) || 'Player'
+  const clean = (v) => v.replace(/\D/g, '').slice(0, 2)
+
+  async function save() {
+    const sa = a === '' ? NaN : Number(a); const sb = b === '' ? NaN : Number(b)
+    const problem = scoreError(sa, sb)
+    if (problem) { setErr(problem); return }
+    setBusy(true)
+    const { error } = await supabase.from('ladder_fixtures').update({ score_a: sa, score_b: sb, status: 'completed' }).eq('id', f.id)
+    setBusy(false)
+    if (error) setErr(error.message); else { setErr(null); setEditing(false) }
+  }
+
+  async function clear() {
+    if (!window.confirm('Clear this score?')) return
+    setBusy(true)
+    const { error } = await supabase.from('ladder_fixtures').update({ score_a: null, score_b: null, status: 'scheduled' }).eq('id', f.id)
+    setBusy(false)
+    if (error) setErr(error.message)
+  }
+
+  const side = (p1, p2, value, set, id, won) => (
+    <div className="flex items-center justify-between gap-3">
+      <label htmlFor={id} className={`min-w-0 text-[15px] leading-snug text-primary ${won ? 'font-extrabold' : 'font-semibold'}`}>{n(p1)} <span className="font-normal text-muted">&amp;</span> {n(p2)}</label>
+      {editing
+        ? <input id={id} inputMode="numeric" pattern="[0-9]*" autoComplete="off" value={value} onChange={e => set(clean(e.target.value))}
+            className="h-14 w-16 shrink-0 rounded-2xl border-[1.5px] border-border-strong bg-bg text-center text-2xl font-black tabular-nums text-primary" />
+        : <span className={`shrink-0 text-[1.75rem] font-black tabular-nums ${won ? 'text-primary' : 'text-muted'}`}>{value}</span>}
+    </div>
+  )
+
+  return (
+    <div className={`rounded-[24px] border-[1.5px] px-5 py-4 ${done && !editing ? 'border-border bg-bg' : 'border-border-strong bg-surface'}`}>
+      <div className="mb-2 flex items-center justify-between">
+        <span className="eyebrow text-secondary">Court {f.court}</span>
+        {done && !editing && (
+          <span className="flex gap-3">
+            <button className="text-xs font-bold text-secondary underline underline-offset-4" onClick={() => setEditing(true)}>Edit</button>
+            <button className="text-xs font-bold text-error underline underline-offset-4" disabled={busy} onClick={clear}>Clear</button>
+          </span>
+        )}
+      </div>
+      {side(f.a1, f.a2, a, setA, `${f.id}-a`, done && !editing && f.score_a > f.score_b)}
+      <div className="my-2 h-px bg-border" aria-hidden="true" />
+      {side(f.b1, f.b2, b, setB, `${f.id}-b`, done && !editing && f.score_b > f.score_a)}
+      {editing && (
+        <div className="mt-3 flex items-center gap-3">
+          <button className="btn-primary min-h-[48px] flex-1" disabled={busy || a === '' || b === ''} onClick={save}>{busy ? 'Saving…' : done ? 'Update score' : 'Save score'}</button>
+          {done && <button className="text-sm font-bold text-muted underline underline-offset-4" onClick={() => { setEditing(false); setA(String(f.score_a)); setB(String(f.score_b)); setErr(null) }}>Cancel</button>}
+        </div>
+      )}
+      {err && <p role="alert" className="mt-2 text-sm font-semibold text-error">{err}</p>}
+    </div>
+  )
+}
+
+// ── Export and delete ───────────────────────────────────────────────────
+function Extras({ event, players, fixtures, locked, setMsg, onDeleted }) {
+  const done = fixtures.filter(f => f.status === 'completed')
+
+  async function download() {
+    let dupr = new Map()
+    if (event.session_id) {
+      const { data } = await supabase.from('players').select('id, dupr_id, partner_dupr_id').eq('session_id', event.session_id)
+      for (const p of data || []) dupr.set(p.id, p)
+    }
+    const byId = new Map(players.map(p => [p.id, p]))
+    const id = (pid) => {
+      const p = byId.get(pid); const src = p && dupr.get(p.source_player_id)
+      return (src && (p.is_partner ? src.partner_dupr_id : src.dupr_id)) || ''
+    }
+    const nm = (pid) => byId.get(pid)?.name || ''
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const head = ['Date', 'Round', 'Court', 'Team A player 1', 'DUPR ID', 'Team A player 2', 'DUPR ID', 'Team B player 1', 'DUPR ID', 'Team B player 2', 'DUPR ID', 'Team A score', 'Team B score']
+    const lines = done.map(f => [event.event_date, f.round, f.court, nm(f.a1), id(f.a1), nm(f.a2), id(f.a2), nm(f.b1), id(f.b1), nm(f.b2), id(f.b2), f.score_a, f.score_b])
+    const csv = [head, ...lines].map(r => r.map(q).join(',')).join('\n')
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
+    a.download = `${event.name.replace(/[^\w-]+/g, '_')}_${event.event_date || 'results'}.csv`
+    a.click()
+  }
+
+  async function remove() {
+    if (!window.confirm(`Delete “${event.name}” with its roster, fixtures and scores? This can’t be undone.`)) return
+    const { error } = await supabase.from('ladder_events').delete().eq('id', event.id)
+    if (error) setMsg({ kind: 'error', text: error.message }); else onDeleted()
+  }
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
+      <button className="btn-ghost min-h-[48px] px-5 text-sm font-bold uppercase tracking-[0.08em]" disabled={!done.length} onClick={download}>
+        Results CSV for DUPR
+      </button>
+      <button className="text-sm font-bold text-error underline underline-offset-4 disabled:opacity-40" disabled={locked} title={locked ? 'Unlock the fixtures first' : ''} onClick={remove}>
+        Delete ladder
+      </button>
+    </div>
+  )
+}

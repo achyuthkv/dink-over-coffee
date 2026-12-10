@@ -1,8 +1,8 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import Landing from './components/Landing.jsx'
 import RegisterTab from './components/RegisterTab.jsx'
 import ShopTab from './components/ShopTab.jsx'
-import TournamentTab from './components/TournamentTab.jsx'
+import LiveTab from './components/LiveTab.jsx'
 import Terms from './components/Terms.jsx'
 import Privacy from './components/Privacy.jsx'
 import NotFound from './components/NotFound.jsx'
@@ -29,7 +29,8 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/events" element={<PageLayout><RegisterTab /></PageLayout>} />
       <Route path="/shop" element={<PageLayout><ShopTab /></PageLayout>} />
-      <Route path="/tournament" element={<PageLayout><TournamentTab /></PageLayout>} />
+      <Route path="/live" element={<PageLayout><LiveTab /></PageLayout>} />
+      <Route path="/tournament" element={<Navigate to="/live" replace />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="*" element={<NotFound />} />

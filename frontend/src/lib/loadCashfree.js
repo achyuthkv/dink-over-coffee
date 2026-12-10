@@ -17,7 +17,7 @@ export function loadCashfree() {
 
 // Cashfree's own guidance: initialize `Cashfree({ mode })` once and reuse it
 // across checkouts, not per click -- memoized here so every caller (session,
-// shop, tournament checkout) shares one instance instead of re-instantiating.
+// shop checkout) shares one instance instead of re-instantiating.
 export async function getCashfree(mode) {
   await loadCashfree()
   if (!cashfreeInstance || instanceMode !== mode) {

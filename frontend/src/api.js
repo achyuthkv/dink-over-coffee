@@ -27,13 +27,7 @@ export const api = {
   listProducts: () => call('shop', { action: 'products' }),
   shopCreateOrder: (items, customer) => call('shop', { action: 'create-order', items, customer }),
   shopConfirmPayment: (payload) => call('shop', { action: 'confirm-payment', ...payload }),
-  shopPlaceOrder: (items, customer) => call('shop', { action: 'order', items, customer }),
-  tournamentBulkImport: (categoryId, rows, token) => call('tournament', { action: 'bulk-import', categoryId, rows }, token),
-  tournamentRegister: (categoryId, team) => call('tournament', { action: 'register', categoryId, team }),
-  tournamentCreateOrder: (categoryId, team) => call('tournament', { action: 'create-order', categoryId, team }),
-  tournamentConfirmPayment: (payload) => call('tournament', { action: 'confirm-payment', ...payload }),
-  createReferee: (referee, token) => call('tournament', { action: 'create-referee', ...referee }, token),
-  deleteReferee: (refereeId, token) => call('tournament', { action: 'delete-referee', refereeId }, token)
+  shopPlaceOrder: (items, customer) => call('shop', { action: 'order', items, customer })
 }
 
 // Cashfree's web SDK needs no public key client-side (unlike Razorpay's
