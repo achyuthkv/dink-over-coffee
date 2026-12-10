@@ -143,8 +143,8 @@ export default function Landing() {
         {/* Photo + the vibe */}
         <section className="mx-auto flex max-w-[1360px] flex-wrap gap-8 px-4 pb-12 pt-4 sm:px-8">
           <div className="relative min-h-[300px] min-w-0 flex-[1_1_520px] overflow-hidden rounded-[36px] bg-block sm:min-h-[420px]">
-            <img src="/session-photo.jpg" alt="Players mid-rally at a Dink Over Coffee session" className="absolute inset-0 h-full w-full object-cover object-[52%_center]" loading="lazy" />
-            <SpinBadge className="absolute right-5 top-5 h-[96px] w-[96px] sm:h-[110px] sm:w-[110px]" />
+            <img src="/photos/crew-rooftop.jpg" alt="Around fifty players gathered on a rooftop court after a Dink Over Coffee event, many in the Dink Sip Network Repeat tee" className="absolute inset-0 h-full w-full object-cover object-[50%_64%]" loading="lazy" decoding="async" />
+            <SpinBadge className="absolute left-5 top-5 h-[96px] w-[96px] sm:h-[110px] sm:w-[110px]" />
           </div>
           <div className="relative flex min-h-[420px] min-w-0 flex-[1_1_520px] flex-col justify-center gap-4 rounded-[36px] bg-mint px-8 pb-10 pt-28 text-on-mint shadow-[var(--block-edge)] sm:px-14">
             <Sticker className="absolute right-6 top-7">same time next week?</Sticker>
