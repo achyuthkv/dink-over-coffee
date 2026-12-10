@@ -57,7 +57,7 @@ Create a Supabase project and set up (at minimum) these tables — inferred from
 
 The old tournament tables (`tournaments`, `tournament_*`, `referees`) are still in the database from earlier migrations but nothing in the app reads them any more; they can be dropped whenever convenient.
 
-The full schema (tables, indexes, and RLS policies) is spread across `supabase/migrations/*.sql` — run them in order against a Supabase project's SQL editor. `0008_dupr_ladder.sql` adds the three ladder tables, their lock triggers, RLS, and Realtime publication.
+The full schema (tables, indexes, and RLS policies) is spread across `supabase/migrations/*.sql` — run them in order against a Supabase project's SQL editor. `0011_dupr_ladder.sql` adds the three ladder tables, their lock triggers, RLS, and Realtime publication. (Production also has 0008–0010 member-RSVP migrations that were applied directly and have no files here.)
 
 Optional: a Postgres function `atomic_register(p_session_id, p_name, p_phone, p_email, p_skill, p_amount, p_status, p_dupr_id, p_partner_name, p_partner_phone, p_partner_dupr_id, p_needs_partner)` for a fully atomic insert-and-capacity-check. If it doesn't exist, `api/_lib/atomicRegister.js` falls back to an insert-then-verify approach automatically.
 
