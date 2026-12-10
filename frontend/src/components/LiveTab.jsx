@@ -254,7 +254,6 @@ function ShareSheet({ event, rows, final, progress, onClose }) {
       .catch(() => { if (!cancelled) setErr('Couldn’t make the image on this device.') })
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url) }
     // Snapshot when the sheet opens; live updates don't redraw it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {

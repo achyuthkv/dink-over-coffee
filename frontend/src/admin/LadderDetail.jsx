@@ -257,7 +257,7 @@ function Draw({ n: step, event, players, fixtures, locked, reload, setMsg, patch
               <p className={label} id="draw-courts">Courts</p>
               <div className="flex gap-2" role="group" aria-labelledby="draw-courts">
                 {[1, 2, 3, 4].map(c => (
-                  <button key={c} type="button" aria-label={count == null ? label : count === '✓' ? `${label}, all scored` : `${label}, ${count} left`} aria-pressed={event.courts === c} onClick={() => patchEvent({ courts: c })}
+                  <button key={c} type="button" aria-label={`${c} court${c === 1 ? '' : 's'}`} aria-pressed={event.courts === c} onClick={() => patchEvent({ courts: c })}
                     className={`min-h-[48px] flex-1 rounded-full border-[1.5px] text-base font-extrabold transition ${event.courts === c ? 'border-transparent bg-interactive text-inverse' : 'border-border text-primary hover:border-border-strong'}`}>{c}</button>
                 ))}
               </div>
