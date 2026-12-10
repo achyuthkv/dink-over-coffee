@@ -82,42 +82,28 @@ export default forwardRef(function WaiverConsent({ phone, name, onReady }, ref) 
   return (
     <div className="mt-4 pt-4 border-t border-border">
       <h3 className="text-primary font-extrabold text-base">Disclaimer & Waiver</h3>
-      <div className="mt-2 bg-surface-alt rounded-2xl px-4 py-3 max-h-36 overflow-y-auto border border-border">
-        <p className="text-xs text-secondary leading-relaxed whitespace-pre-line">{WAIVER_TEXT}</p>
-      </div>
-
-      <label className="flex items-start gap-2 mt-3 cursor-pointer">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={e => setAgreed(e.target.checked)}
-          className="accent-interactive mt-0.5 h-4 w-4 shrink-0"
-        />
-        <span className="text-sm text-primary">I have read and agree to the above waiver and consent to participate at my own risk.</span>
-      </label>
-
-      {agreed && (
-        <div className="mt-3">
-          <p className="text-xs font-semibold text-primary mb-1">Signature</p>
-          {signature ? (
-            <div className="flex items-center gap-3">
-              <img src={signature} alt="Your signature" className="h-16 flex-1 min-w-0 rounded-2xl border border-border bg-white object-contain" />
-              <button type="button" onClick={openSheet} className="btn-ghost min-h-[44px] px-4 text-sm">Redo</button>
-            </div>
-          ) : (
-            <button type="button" onClick={openSheet}
-              className="w-full min-h-[64px] rounded-2xl border-[1.5px] border-dashed border-border bg-surface-alt text-primary font-semibold">
-              ✍️ Tap to sign
-            </button>
-          )}
+      {signature ? (
+        <div className="mt-2 flex items-center gap-3">
+          <img src={signature} alt="Your signature" className="h-16 flex-1 min-w-0 rounded-2xl border border-border bg-white object-contain" />
+          <button type="button" onClick={openSheet} className="btn-ghost min-h-[44px] px-4 text-sm">Redo</button>
         </div>
+      ) : (
+        <button type="button" onClick={openSheet}
+          className="mt-2 w-full min-h-[64px] rounded-2xl border-[1.5px] border-dashed border-border bg-surface-alt px-4 text-left flex items-center justify-between gap-3">
+          <span>
+            <span className="block text-primary font-semibold">Read & sign the waiver</span>
+            <span className="block text-xs text-muted">Needed once, takes a few seconds</span>
+          </span>
+          <span className="text-2xl" aria-hidden="true">✍️</span>
+        </button>
       )}
+      {signature && <p className="mt-1 text-xs text-muted">Signed ✓ You agreed to the waiver.</p>}
 
       {sheetOpen && (
         <SignatureSheet
           name={name}
           onClose={() => setSheetOpen(false)}
-          onDone={(png) => { setSignature(png); setSheetOpen(false) }}
+          onDone={(png) => { setAgreed(true); setSignature(png); setSheetOpen(false) }}
         />
       )}
     </div>
@@ -130,6 +116,7 @@ function SignatureSheet({ name, onClose, onDone }) {
   const last = useRef(null)
   const ink = useRef(0)
   const [hasInk, setHasInk] = useState(false)
+  const [agreed, setAgreed] = useState(false)
 
   const setup = useCallback(() => {
     const canvas = canvasRef.current
@@ -216,21 +203,30 @@ function SignatureSheet({ name, onClose, onDone }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-labelledby="sign-title"
-        className="animate-sheet-up w-full rounded-t-[28px] bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:max-w-md sm:rounded-[28px]"
+        className="animate-sheet-up max-h-[94vh] w-full overflow-y-auto overscroll-contain rounded-t-[28px] bg-surface p-5 pb-[calc(env(safe-area-inset-bottom)+20px)] sm:max-w-md sm:rounded-[28px]"
         onClick={e => e.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border sm:hidden" aria-hidden="true" />
         <div className="mb-4 flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="eyebrow text-secondary">Waiver</p>
-            <h2 id="sign-title" className="heading-md text-primary truncate">Sign{name ? `, ${name}` : ' here'}</h2>
+            <h2 id="sign-title" className="heading-md text-primary truncate">Read, then sign</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-border text-xl text-muted">×</button>
         </div>
+        <div className="max-h-[28vh] overflow-y-auto rounded-2xl border border-border bg-surface-alt px-4 py-3" tabIndex={0} aria-label="Waiver text">
+          <p className="text-xs text-secondary leading-relaxed whitespace-pre-line">{WAIVER_TEXT}</p>
+        </div>
+        <label className="mt-3 flex items-start gap-3 cursor-pointer">
+          <input type="checkbox" checked={agreed} onChange={e => setAgreed(e.target.checked)}
+            className="accent-interactive mt-0.5 h-5 w-5 shrink-0" />
+          <span className="text-sm text-primary">I have read and agree to the above waiver and consent to participate at my own risk.</span>
+        </label>
+        <p className="mt-4 mb-1 text-xs font-semibold text-primary">Signature{name ? ` · ${name}` : ''}</p>
         <div className="relative">
           <canvas
             ref={canvasRef}
             aria-label="Signature pad: draw your signature with your finger"
-            className="block w-full h-56 rounded-2xl border-[1.5px] border-border bg-white cursor-crosshair touch-none select-none"
+            className="block w-full h-44 rounded-2xl border-[1.5px] border-border bg-white cursor-crosshair touch-none select-none"
           />
           <div className="pointer-events-none absolute inset-x-6 bottom-10 border-b border-dashed border-[#003D30]/30" aria-hidden="true" />
           {!hasInk && (
@@ -239,7 +235,7 @@ function SignatureSheet({ name, onClose, onDone }) {
         </div>
         <div className="mt-5 grid grid-cols-[auto_1fr] gap-3">
           <button type="button" className="btn-ghost min-h-[56px] px-5" onClick={setup}>Clear</button>
-          <button type="button" className="btn-primary min-h-[56px] text-lg" disabled={!hasInk}
+          <button type="button" className="btn-primary min-h-[56px] text-lg" disabled={!hasInk || !agreed}
             onClick={() => onDone(canvasRef.current.toDataURL('image/png'))}>
             Done
           </button>
