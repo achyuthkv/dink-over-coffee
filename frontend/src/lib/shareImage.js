@@ -49,6 +49,9 @@ export function roundRect(ctx, x, y, w, h, r, fill, stroke) {
 export function loadImage(src) {
   return new Promise((resolve) => {
     const img = new Image()
+    // Photos come from Supabase Storage: ask for CORS so the canvas can
+    // still be exported after drawing them.
+    if (/^https?:/.test(src)) img.crossOrigin = 'anonymous'
     img.onload = () => resolve(img)
     img.onerror = () => resolve(null)
     img.src = src

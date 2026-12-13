@@ -166,12 +166,7 @@ function LadderLive({ event }) {
             </div>
           )}
 
-          {final && anyScores && (
-            <div>
-              <Podium rows={rows} final />
-              <Link to="/fame" className="mt-3 inline-block text-sm font-bold text-primary underline underline-offset-4">See every week on the wall of fame</Link>
-            </div>
-          )}
+          {final && anyScores && <Podium rows={rows} final />}
 
           {nowRound && (
             <section aria-labelledby="on-court">
