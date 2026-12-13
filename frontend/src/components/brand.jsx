@@ -11,12 +11,12 @@ export const EMAIL = 'connect@dinkovercoffee.com'
 const NAV = [
   { to: '/events', label: 'Sessions' },
   { to: '/shop', label: 'Shop' },
-  { to: '/live', label: 'Live' }
-  // /fame (Wall of Fame) is live but kept out of the menu for now: open it by URL.
+  { to: '/live', label: 'Live' },
+  { to: '/fame', label: 'Fame' }
 ]
 
 // ─── Top bar ────────────────────────────────────────────────────────────
-// Lime in light, deep green in dark. On phones: the logo mark and the three
+// Lime in light, deep green in dark. On phones: the logo mark and the nav
 // links on one row; the handwritten tagline only shows on wide screens.
 export function SiteHeader({ tagline = 'show up solo, leave with a crew' }) {
   const { pathname } = useLocation()
@@ -107,6 +107,7 @@ export function SiteFooter({ className = '' }) {
           <Link to="/events" className="py-2 font-bold hover:text-lime">Sessions</Link>
           <Link to="/shop" className="py-2 font-bold hover:text-lime">Shop merch</Link>
           <Link to="/live" className="py-2 font-bold hover:text-lime">Live scores</Link>
+          <Link to="/fame" className="py-2 font-bold hover:text-lime">Wall of fame</Link>
         </nav>
         <div className="flex flex-col gap-4">
           <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-black leading-none text-[#A8EDD0]">Let&apos;s be friends</p>

@@ -75,12 +75,12 @@ function Latest({ entry, onStory }) {
           className="aspect-[6/5] w-full object-cover sm:aspect-[16/9]" style={{ objectPosition: `50% ${focus * 100}%` }} />
       )}
       <div className="px-6 py-7 sm:px-9 sm:py-9">
-      <p className="eyebrow text-mint">{[fmtEventDate(event.event_date), event.venue].filter(Boolean).join(' · ') || 'Latest'}</p>
+      <p className="eyebrow text-[#A8EDD0]">{[fmtEventDate(event.event_date), event.venue].filter(Boolean).join(' · ') || 'Latest'}</p>
       <p className="hand -rotate-2 mt-1 text-[1.9rem] text-lime">{champs.length > 1 ? 'joint kings / queens of the court' : 'king / queen of the court'}</p>
       <h2 id="latest" className="mt-1 break-words text-[clamp(2.25rem,8vw,4rem)] font-black uppercase leading-[0.95] [overflow-wrap:anywhere]">
         <span aria-hidden="true" className="mr-2 text-lime">♛</span>{champs.map(r => r.name).join(' & ')}
       </h2>
-      {champs[0] && <p className="mt-2 text-lg font-semibold tabular-nums text-mint">{champs[0].won} wins · {champs[0].lost} {champs[0].lost === 1 ? 'loss' : 'losses'} · {signed(champs[0].pd)} points</p>}
+      {champs[0] && <p className="mt-2 text-lg font-semibold tabular-nums text-[#A8EDD0]">{champs[0].won} wins · {champs[0].lost} {champs[0].lost === 1 ? 'loss' : 'losses'} · {signed(champs[0].pd)} points</p>}
       {rest.length > 0 && (
         <ol className="mt-5 grid grid-cols-2 gap-3">
           {rest.map((r, i) => (
@@ -93,8 +93,8 @@ function Latest({ entry, onStory }) {
         </ol>
       )}
       <p className="mt-4 text-sm text-on-block-muted">{event.name}{games ? ` · ${games} games` : ''}</p>
-      <button type="button" onClick={onStory} className="mt-5 inline-flex min-h-[52px] items-center justify-center rounded-full bg-lime px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-on-lime transition active:scale-[.98]">
-        Share on Instagram
+      <button type="button" onClick={onStory} className="hand mt-3 inline-flex min-h-[44px] -rotate-2 items-center gap-1 text-[1.8rem] leading-none text-lime underline decoration-2 underline-offset-[6px] transition hover:opacity-80 active:scale-[.98]">
+        share it on instagram <span aria-hidden="true">→</span>
       </button>
       </div>
     </section>
@@ -121,7 +121,9 @@ function WeekCard({ entry, onStory }) {
           {rest.map((r, i) => <span key={r.id}>{i > 0 && ' · '}<span className="font-bold text-primary">{ORD[r.rank - 1]}</span> {r.name}</span>)}
         </p>
       )}
-      <button type="button" onClick={onStory} className="btn-ghost mt-4 min-h-[44px] self-start px-5 text-xs">Share on Instagram</button>
+      <button type="button" onClick={onStory} className="hand mt-2 inline-flex min-h-[44px] -rotate-1 items-center gap-1 self-start text-[1.5rem] leading-none text-coffee underline decoration-[1.5px] underline-offset-[5px] transition hover:opacity-80">
+        share it on instagram <span aria-hidden="true">→</span>
+      </button>
     </li>
   )
 }
