@@ -3,6 +3,7 @@ import Landing from './components/Landing.jsx'
 import RegisterTab from './components/RegisterTab.jsx'
 import ShopTab from './components/ShopTab.jsx'
 import LiveTab from './components/LiveTab.jsx'
+import FameTab from './components/FameTab.jsx'
 import Terms from './components/Terms.jsx'
 import Privacy from './components/Privacy.jsx'
 import NotFound from './components/NotFound.jsx'
@@ -30,6 +31,7 @@ export default function App() {
       <Route path="/events" element={<PageLayout><RegisterTab /></PageLayout>} />
       <Route path="/shop" element={<PageLayout><ShopTab /></PageLayout>} />
       <Route path="/live" element={<PageLayout><LiveTab /></PageLayout>} />
+      <Route path="/fame" element={<PageLayout><FameTab /></PageLayout>} />
       <Route path="/tournament" element={<Navigate to="/live" replace />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />

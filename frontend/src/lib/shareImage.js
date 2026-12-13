@@ -2,7 +2,7 @@
 // the brand's light palette, so it looks the same whatever theme the phone
 // is in. Returns a PNG Blob.
 
-const C = {
+export const C = {
   cream: '#F3EEDF',
   surface: '#FBF8EF',
   surfaceAlt: '#EFE9D8',
@@ -21,12 +21,12 @@ const W = 1080
 const H = 1350
 const PAD = 56
 
-function font(weight, size, family = 'Lexend') {
+export function font(weight, size, family = 'Lexend') {
   return `${weight} ${size}px ${family}, system-ui, sans-serif`
 }
 
 // Shrinks text until it fits, then ellipsises as a last resort.
-function fit(ctx, text, maxWidth, weight, size, min = Math.round(size * 0.6), family) {
+export function fit(ctx, text, maxWidth, weight, size, min = Math.round(size * 0.6), family) {
   let s = size
   ctx.font = font(weight, s, family)
   while (ctx.measureText(text).width > maxWidth && s > min) {
@@ -39,14 +39,14 @@ function fit(ctx, text, maxWidth, weight, size, min = Math.round(size * 0.6), fa
   return t + '…'
 }
 
-function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+export function roundRect(ctx, x, y, w, h, r, fill, stroke) {
   ctx.beginPath()
   ctx.roundRect(x, y, w, h, r)
   if (fill) { ctx.fillStyle = fill; ctx.fill() }
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 3; ctx.stroke() }
 }
 
-function loadImage(src) {
+export function loadImage(src) {
   return new Promise((resolve) => {
     const img = new Image()
     img.onload = () => resolve(img)
@@ -55,7 +55,7 @@ function loadImage(src) {
   })
 }
 
-async function ensureFonts() {
+export async function ensureFonts() {
   if (!document.fonts?.load) return
   try {
     await Promise.all([
