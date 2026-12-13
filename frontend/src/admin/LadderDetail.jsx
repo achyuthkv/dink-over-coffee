@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
 import {
   generateFixtures, scheduleStats, suggestRounds, roundsForFullRotation, gamesPerRound,
@@ -6,6 +6,7 @@ import {
 } from '../lib/ladder.js'
 import { useLadder, namesOf, fmtEventDate, StandingsTable } from '../components/ladder/parts.jsx'
 import { AdminShell, STATUS, importEntries } from './Ladders.jsx'
+import { FAME_BUCKET, famePhotoUrl, shrinkPhoto } from '../lib/photo.js'
 
 const MINUTES_PER_ROUND = 15
 const label = 'mb-1.5 ml-4 block text-xs font-bold uppercase tracking-[0.08em] text-muted'
@@ -117,6 +118,7 @@ export default function LadderDetail({ eventId, onBack }) {
           )}
         </div>
       )}
+      {event.status === 'completed' && <PodiumPhoto event={event} patchEvent={patchEvent} setMsg={setMsg} />}
       <div>
         <Extras event={event} players={players} fixtures={fixtures} locked={locked} setMsg={setMsg} onDeleted={onBack} />
       </div>
@@ -601,5 +603,82 @@ function Extras({ event, players, fixtures, locked, setMsg, onDeleted }) {
         Delete ladder
       </button>
     </div>
+  )
+}
+
+// ── Podium photo (Wall of Fame) ─────────────────────────────────────────
+// One photo per finished ladder. Shown on /fame and drawn into the
+// Instagram story players share. Shrunk on the phone before upload, which
+// also drops EXIF (location). The framing slider picks which part stays in
+// view when the photo is cropped, same as the story does.
+function PodiumPhoto({ event, patchEvent, setMsg }) {
+  const fileRef = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const [focus, setFocus] = useState(event.podium_photo_focus ?? 0.35)
+  const url = famePhotoUrl(event.podium_photo_path)
+  const dirty = Math.abs(focus - (event.podium_photo_focus ?? 0.35)) > 0.001
+
+  useEffect(() => { setFocus(event.podium_photo_focus ?? 0.35) }, [event.podium_photo_path, event.podium_photo_focus])
+
+  async function upload(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setMsg({ kind: 'error', text: 'That isn’t a photo. Pick a JPEG or PNG.' }); return }
+    setBusy(true)
+    try {
+      const blob = await shrinkPhoto(file)
+      const path = `${event.id}/${Date.now()}.jpg`
+      const { error } = await supabase.storage.from(FAME_BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' })
+      if (error) throw error
+      const old = event.podium_photo_path
+      if (await patchEvent({ podium_photo_path: path, podium_photo_focus: 0.35 })) {
+        if (old) await supabase.storage.from(FAME_BUCKET).remove([old])
+        setMsg({ kind: 'ok', text: 'Photo added to the wall of fame.' })
+      } else {
+        await supabase.storage.from(FAME_BUCKET).remove([path])
+      }
+    } catch (err) {
+      setMsg({ kind: 'error', text: err.message || 'Couldn’t upload that photo.' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function remove() {
+    const old = event.podium_photo_path
+    setBusy(true)
+    if (await patchEvent({ podium_photo_path: null, podium_photo_focus: 0.35 }) && old) {
+      await supabase.storage.from(FAME_BUCKET).remove([old])
+    }
+    setBusy(false)
+  }
+
+  return (
+    <Step title="Podium photo" right={url ? <span className="text-xs font-bold text-secondary">On the wall</span> : null}>
+      <p className="-mt-2 mb-4 text-sm text-muted">Shows on the wall of fame and in the Instagram story players share.</p>
+      <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={upload} tabIndex={-1} aria-hidden="true" />
+      {url ? (
+        <>
+          <img src={url} alt="Podium photo" className="aspect-[6/5] w-full rounded-[20px] border-[1.5px] border-border object-cover"
+            style={{ objectPosition: `50% ${focus * 100}%` }} />
+          <label className="mt-3 block">
+            <span className={label}>Framing: drag to keep faces in view</span>
+            <input type="range" min="0" max="1" step="0.05" value={focus} onChange={e => setFocus(Number(e.target.value))}
+              className="w-full accent-interactive" />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {dirty && <button type="button" className="btn-primary min-h-[44px] px-5 text-xs" disabled={busy} onClick={() => patchEvent({ podium_photo_focus: focus })}>Save framing</button>}
+            <button type="button" className="btn-ghost min-h-[44px] px-5 text-xs" disabled={busy} onClick={() => fileRef.current?.click()}>{busy ? 'Working…' : 'Replace photo'}</button>
+            <button type="button" className="btn-ghost min-h-[44px] px-5 text-xs" disabled={busy} onClick={remove}>Remove</button>
+          </div>
+        </>
+      ) : (
+        <button type="button" disabled={busy} onClick={() => fileRef.current?.click()}
+          className="flex min-h-[96px] w-full items-center justify-center rounded-[20px] border-[1.5px] border-dashed border-border bg-surface-alt text-sm font-bold text-primary">
+          {busy ? 'Uploading…' : '+ Add the podium photo'}
+        </button>
+      )}
+    </Step>
   )
 }

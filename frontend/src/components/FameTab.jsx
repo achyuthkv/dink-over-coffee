@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { buildWall, signed } from '../lib/fame.js'
 import { renderStoryCard } from '../lib/storyImage.js'
+import { famePhotoUrl } from '../lib/photo.js'
 import { fmtEventDate } from './ladder/parts.jsx'
 import { LoadingNote, Skeleton } from './brand.jsx'
 
 // Wall of Fame: every finished DUPR ladder's podium, newest first, with a
-// ready-made Instagram story for each week. Celebration page, so it can be
+// ready-made Instagram story for each week, using the podium photo the
+// organizer uploaded in admin. Celebration page, so it can be
 // louder than Live (docs/design-principles.md), but names and records stay
 // the clearest thing on it.
 
@@ -62,10 +64,17 @@ export default function FameTab() {
 
 function Latest({ entry, onStory }) {
   const { event, podium, games } = entry
+  const photo = famePhotoUrl(event.podium_photo_path)
+  const focus = event.podium_photo_focus ?? 0.35
   const champs = podium.filter(r => r.rank === 1)
   const rest = podium.filter(r => r.rank > 1).slice(0, 2)
   return (
-    <section aria-labelledby="latest" className="on-block overflow-hidden rounded-[28px] bg-block px-6 py-7 text-on-block shadow-[var(--block-edge)] sm:px-9 sm:py-9">
+    <section aria-labelledby="latest" className="on-block overflow-hidden rounded-[28px] bg-block text-on-block shadow-[var(--block-edge)]">
+      {photo && (
+        <img src={photo} alt={`${champs.map(r => r.name).join(' and ')} on the podium`} loading="lazy"
+          className="aspect-[6/5] w-full object-cover sm:aspect-[16/9]" style={{ objectPosition: `50% ${focus * 100}%` }} />
+      )}
+      <div className="px-6 py-7 sm:px-9 sm:py-9">
       <p className="eyebrow text-mint">{[fmtEventDate(event.event_date), event.venue].filter(Boolean).join(' · ') || 'Latest'}</p>
       <p className="hand -rotate-2 mt-1 text-[1.9rem] text-lime">{champs.length > 1 ? 'joint kings / queens of the court' : 'king / queen of the court'}</p>
       <h2 id="latest" className="mt-1 break-words text-[clamp(2.25rem,8vw,4rem)] font-black uppercase leading-[0.95] [overflow-wrap:anywhere]">
@@ -85,8 +94,9 @@ function Latest({ entry, onStory }) {
       )}
       <p className="mt-4 text-sm text-on-block-muted">{event.name}{games ? ` · ${games} games` : ''}</p>
       <button type="button" onClick={onStory} className="mt-5 inline-flex min-h-[52px] items-center justify-center rounded-full bg-lime px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-on-lime transition active:scale-[.98]">
-        Make an Instagram story
+        Share on Instagram
       </button>
+      </div>
     </section>
   )
 }
@@ -95,8 +105,14 @@ function WeekCard({ entry, onStory }) {
   const { event, podium } = entry
   const champs = podium.filter(r => r.rank === 1)
   const rest = podium.filter(r => r.rank > 1).slice(0, 2)
+  const photo = famePhotoUrl(event.podium_photo_path)
   return (
     <li className="card flex flex-col">
+      {photo && (
+        <img src={photo} alt={`${champs.map(r => r.name).join(' and ')} on the podium`} loading="lazy"
+          className="-mx-1 -mt-1 mb-4 aspect-[6/5] w-[calc(100%+0.5rem)] rounded-[20px] object-cover"
+          style={{ objectPosition: `50% ${(event.podium_photo_focus ?? 0.35) * 100}%` }} />
+      )}
       <p className="eyebrow text-secondary">{[fmtEventDate(event.event_date), event.venue].filter(Boolean).join(' · ') || event.name}</p>
       <p className="mt-1 break-words text-2xl font-black text-primary [overflow-wrap:anywhere]"><span aria-hidden="true" className="mr-1.5 text-coffee">♛</span>{champs.map(r => r.name).join(' & ')}</p>
       {champs[0] && <p className="text-sm font-semibold tabular-nums text-muted">{record(champs[0])}</p>}
@@ -105,7 +121,7 @@ function WeekCard({ entry, onStory }) {
           {rest.map((r, i) => <span key={r.id}>{i > 0 && ' · '}<span className="font-bold text-primary">{ORD[r.rank - 1]}</span> {r.name}</span>)}
         </p>
       )}
-      <button type="button" onClick={onStory} className="btn-ghost mt-4 min-h-[44px] self-start px-5 text-xs">Instagram story</button>
+      <button type="button" onClick={onStory} className="btn-ghost mt-4 min-h-[44px] self-start px-5 text-xs">Share on Instagram</button>
     </li>
   )
 }
@@ -137,18 +153,14 @@ function useWallOfFame() {
   return { wall, loading, error }
 }
 
-// Builds the story image; a photo picked here is only drawn into it, never
-// uploaded. The image is ready before Share is tapped, so the share menu
-// opens straight from the tap.
+// Builds the story from the stored podium photo (or a court drawing when
+// there isn't one yet). The image is ready before Share is tapped, so the
+// share menu opens straight from the tap.
 function StorySheet({ entry, onClose }) {
   const { event, podium } = entry
-  const [photoUrl, setPhotoUrl] = useState(null)
-  const [focusY, setFocusY] = useState(0.35)
   const [img, setImg] = useState(null) // { url, file }
-  const [busy, setBusy] = useState(true)
   const [err, setErr] = useState(null)
   const closeRef = useRef(null)
-  const fileRef = useRef(null)
 
   useEffect(() => {
     closeRef.current?.focus()
@@ -159,36 +171,24 @@ function StorySheet({ entry, onClose }) {
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
   }, [onClose])
 
-  useEffect(() => () => { if (photoUrl) URL.revokeObjectURL(photoUrl) }, [photoUrl])
-
   useEffect(() => {
     let url
     let cancelled = false
-    setBusy(true)
-    const t = setTimeout(() => {
-      renderStoryCard({ event, podium, dateLabel: fmtEventDate(event.event_date), photoUrl, focusY })
-        .then(blob => {
-          if (cancelled) return
-          const slug = event.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ladder'
-          url = URL.createObjectURL(blob)
-          setImg({ url, file: new File([blob], `${slug}-wall-of-fame.png`, { type: 'image/png' }) })
-          setErr(null)
-        })
-        .catch(() => { if (!cancelled) setErr('Couldn’t make the image on this device.') })
-        .finally(() => { if (!cancelled) setBusy(false) })
-    }, 120)
-    return () => { cancelled = true; clearTimeout(t); if (url) URL.revokeObjectURL(url) }
-  }, [event, podium, photoUrl, focusY])
+    renderStoryCard({
+      event, podium, dateLabel: fmtEventDate(event.event_date),
+      photoUrl: famePhotoUrl(event.podium_photo_path), focusY: event.podium_photo_focus ?? 0.35
+    })
+      .then(blob => {
+        if (cancelled) return
+        const slug = event.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ladder'
+        url = URL.createObjectURL(blob)
+        setImg({ url, file: new File([blob], `${slug}-wall-of-fame.png`, { type: 'image/png' }) })
+      })
+      .catch(() => { if (!cancelled) setErr('Couldn’t make the image on this device.') })
+    return () => { cancelled = true; if (url) URL.revokeObjectURL(url) }
+  }, [event, podium])
 
-  function pick(e) {
-    const f = e.target.files?.[0]
-    e.target.value = ''
-    if (!f || !f.type.startsWith('image/')) return
-    setPhotoUrl(URL.createObjectURL(f))
-    setFocusY(0.35)
-  }
-
-  const canShare = !!img && !busy && typeof navigator.canShare === 'function' && navigator.canShare({ files: [img.file] })
+  const canShare = !!img && typeof navigator.canShare === 'function' && navigator.canShare({ files: [img.file] })
   async function share() {
     try { await navigator.share({ files: [img.file] }) }
     catch (e) { if (e?.name !== 'AbortError') setErr('Sharing didn’t work here. Save the image and add it to your story instead.') }
@@ -208,29 +208,10 @@ function StorySheet({ entry, onClose }) {
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-[1.5px] border-border text-xl text-muted">×</button>
         </div>
 
-        <div className="relative mx-auto aspect-[9/16] w-full max-w-[230px] overflow-hidden rounded-2xl border-[1.5px] border-border bg-block">
+        <div className="mx-auto aspect-[9/16] w-full max-w-[250px] overflow-hidden rounded-2xl border-[1.5px] border-border bg-block">
           {img
-            ? <img src={img.url} alt={`Wall of fame story for ${event.name}`} className={`h-full w-full object-cover transition-opacity ${busy ? 'opacity-60' : ''}`} />
+            ? <img src={img.url} alt={`Wall of fame story for ${event.name}`} className="h-full w-full object-cover" />
             : !err && <Skeleton className="h-full w-full" />}
-        </div>
-
-        <div className="mt-4 space-y-3">
-          <input ref={fileRef} type="file" accept="image/*" className="sr-only" onChange={pick} tabIndex={-1} aria-hidden="true" />
-          <div className="flex gap-2">
-            <button type="button" className="btn-ghost min-h-[48px] flex-1" onClick={() => fileRef.current?.click()}>
-              {photoUrl ? 'Change photo' : 'Add a podium photo'}
-            </button>
-            {photoUrl && <button type="button" className="btn-ghost min-h-[48px] px-5" onClick={() => setPhotoUrl(null)}>Remove</button>}
-          </div>
-          {photoUrl ? (
-            <label className="block">
-              <span className="text-xs font-semibold text-primary">Photo position</span>
-              <input type="range" min="0" max="1" step="0.05" value={focusY} onChange={e => setFocusY(Number(e.target.value))}
-                className="mt-1 w-full accent-interactive" aria-label="Move the photo up or down" />
-            </label>
-          ) : (
-            <p className="text-xs text-muted">Optional. The photo stays on your phone and is only drawn into the image.</p>
-          )}
         </div>
 
         {err && <p role="alert" className="mt-3 text-center text-sm font-semibold text-error">{err}</p>}
@@ -240,7 +221,7 @@ function StorySheet({ entry, onClose }) {
             <a href={img.url} download={img.file.name} className={`${canShare ? 'btn-ghost' : 'btn-primary'} min-h-[52px] w-full text-center`}>Save image</a>
           )}
         </div>
-        <p className="mt-3 text-center text-xs text-muted">In Instagram, add to your story and tag @dinkovercoffee.</p>
+        <p className="mt-3 text-center text-xs text-muted">Pick Instagram, add it to your story and tag @dinkovercoffee.</p>
       </div>
     </div>
   )
