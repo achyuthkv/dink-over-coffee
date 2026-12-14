@@ -1,6 +1,9 @@
-// Builds the public brand book page (frontend/public/brand/index.html) from
-// the sources in docs/brand/. Run `npm run brand` after editing any of them
-// and commit the output; the page is a plain static file, not part of the app.
+// Builds the brand book page (frontend/public/brand/index.html) from the
+// sources in docs/brand/. Run `npm run brand` after editing any of them and
+// commit the output; the page is a plain static file, not part of the app.
+//
+// The page is a neutral reference viewer (sidebar, tables, previews), not a
+// site page: brand colour and type appear only inside the previews.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,12 +16,17 @@ const out = join(root, 'frontend', 'public', 'brand', 'index.html')
 const read = (...p) => readFileSync(join(src, ...p), 'utf8')
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
-// Markdown sections start with "# Title"; the page supplies its own h2.
-const body = (md) => marked.parse(md.replace(/^# .*\n+/, ''))
+const words = (s) => s.replace(/([a-z])([A-Z])/g, '$1 $2')
+// Markdown sections start with "# Title"; the page supplies its own heading.
+const md = (text) => marked.parse(text.replace(/^# .*\n+/, ''))
 
 const tokens = JSON.parse(read('tokens.json'))
 
-// ── Templates and interface pieces ──────────────────────────────────────
+// Fixed-size art is drawn at its real size and scaled to the frame's width.
+const scaled = (html, w, h, max, bg = '') =>
+  `<div class="stage" style="aspect-ratio:${w}/${h};max-width:${max}px;${bg}"><div class="scaled" data-w="${w}" style="width:${w}px;height:${h}px">${html}</div></div>`
+
+// ── Components ──────────────────────────────────────────────────────────
 const order = ['Logo', 'ColourCombinations', 'Motifs', 'ResultsPost', 'FameStory', 'SessionPost', 'SessionStory', 'QuotePost', 'WhatsAppBanner', 'OgCard', 'ProfileAvatar', 'HighlightCovers', 'Buttons', 'Cards', 'Chips']
 const names = readdirSync(join(src, 'templates')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5))
 const pieces = [...order.filter(n => names.includes(n)), ...names.filter(n => !order.includes(n))].map(name => {
@@ -26,77 +34,95 @@ const pieces = [...order.filter(n => names.includes(n)), ...names.filter(n => !o
   const meta = html.split('\n', 1)[0]
   const attr = (k) => (meta.match(new RegExp(`${k}="([^"]+)"`)) || [])[1]
   const num = (k) => Number((meta.match(new RegExp(`${k}=(\\d+)`)) || [])[1]) || null
-  return { name, group: attr('group'), title: attr('title'), width: num('width'), height: num('height'), html: html.slice(meta.length + 1), notes: read('templates', `${name}.md`) }
+  const notes = read('templates', `${name}.md`).replace(/^# .*\n+/, '')
+  const summary = notes.split('\n')[0]
+  return { name, group: attr('group'), title: attr('title'), width: num('width'), height: num('height'), html: html.slice(meta.length + 1), summary, rest: notes.slice(summary.length) }
 })
-
-const piece = (p) => {
-  const stage = p.width
-    ? `<div class="stage" style="aspect-ratio:${p.width}/${p.height};max-width:${p.height > p.width ? 420 : 720}px"><div class="scaled" data-w="${p.width}" style="width:${p.width}px;height:${p.height}px">${p.html}</div></div>`
-    : `<div class="inline">${p.html}</div>`
-  return `<article class="piece" id="${slug(p.name)}">
-  <header><h3>${esc(p.name.replace(/([a-z])([A-Z])/g, '$1 $2'))}</h3><p>${esc(p.title)}</p></header>
-  ${stage}
-  <div class="notes">${body(p.notes)}</div>
-</article>`
-}
-const group = (g) => pieces.filter(p => p.group === g).map(piece).join('\n')
+const groups = [...new Set(pieces.map(p => p.group))]
+const componentRows = groups.map(g => `<tr class="group-row"><td colspan="2">${esc(g)}</td></tr>` + pieces.filter(p => p.group === g).map(p => `
+<tr id="c-${slug(p.name)}">
+  <td class="name-cell"><b>${esc(words(p.name))}</b><span class="sub">${esc(p.title)}</span>
+    <div class="desc">${marked.parseInline(p.summary)}</div>
+    <details><summary>Guidelines</summary><div class="doc small">${md(p.rest)}</div></details></td>
+  <td class="preview-cell">${p.width
+    ? scaled(p.html, p.width, p.height, p.height > p.width ? 360 : 640)
+    : `<div class="inline">${p.html}</div>`}</td>
+</tr>`).join('')).join('')
 
 // ── Colours ─────────────────────────────────────────────────────────────
-const swatch = (t) => {
-  const { light, dark } = t.value
-  return `<li class="sw"><span class="chip" style="background:${light}"></span>${dark !== light ? `<span class="chip" style="background:${dark}"></span>` : ''}
-  <div><code>${esc(t.name)}</code><span class="hex">${esc(light)}${dark !== light ? ` / ${esc(dark)}` : ''}</span><p>${esc(t.usage || '')}</p></div></li>`
-}
 const colourGroups = [
-  ['Fixed brand art (social, print, logo)', (n) => n.startsWith('art-') || n.startsWith('logo-')],
-  ['Brand surfaces', (n) => ['lime', 'on-lime', 'mint', 'on-mint', 'block', 'on-block', 'on-block-muted', 'coffee', 'header', 'strip'].includes(n)],
-  ['Text and backgrounds', (n) => n.startsWith('text-') || n.startsWith('bg-')],
-  ['Interactive and borders', (n) => n.startsWith('interactive') || n.startsWith('border')],
-  ['Status and skill', (n) => /^(success|warning|error|info|skill)/.test(n)],
-  ['Green scale', (n) => n.startsWith('brand-')]
+  ['Brand art', 'Fixed colours for social posts, print and the logo. Same in both themes.', (n) => n.startsWith('art-') || n.startsWith('logo-')],
+  ['Brand surfaces', 'The site’s signature fills and the text that goes on them.', (n) => ['lime', 'on-lime', 'mint', 'on-mint', 'block', 'on-block', 'on-block-muted', 'coffee', 'header', 'strip'].includes(n)],
+  ['Text and backgrounds', '', (n) => n.startsWith('text-') || n.startsWith('bg-')],
+  ['Interactive and borders', '', (n) => n.startsWith('interactive') || n.startsWith('border')],
+  ['Status and skill', '', (n) => /^(success|warning|error|info|skill)/.test(n)],
+  ['Green scale', '', (n) => n.startsWith('brand-')]
 ]
-const colours = colourGroups.map(([title, test]) => `<h3>${esc(title)}</h3><ul class="swatches">${tokens.color.tokens.filter(t => test(t.name)).map(swatch).join('')}</ul>`).join('\n')
+const chip = (v) => `<span class="sw" style="background:${v}" title="${esc(v)}"></span>`
+const colours = colourGroups.map(([title, note, test]) => `<h3>${esc(title)}</h3>${note ? `<p class="muted">${esc(note)}</p>` : ''}
+<table class="list"><thead><tr><th>Name</th><th>Light</th><th>Dark</th><th>Usage</th></tr></thead><tbody>
+${tokens.color.tokens.filter(t => test(t.name)).map(t => `<tr><td><code>${esc(t.name)}</code></td><td class="val">${chip(t.value.light)}<span>${esc(t.value.light)}</span></td><td class="val">${chip(t.value.dark)}<span>${esc(t.value.dark)}</span></td><td class="usage">${esc(t.usage || '')}</td></tr>`).join('')}
+</tbody></table>`).join('\n')
 
 // ── Type ────────────────────────────────────────────────────────────────
-const type = tokens.type.groups.map(g => `<h3>${esc(g.name)}</h3>` + g.styles.map(s => {
+const type = `<p class="muted">Lexend and Caveat, both from Google Fonts. Samples above 64px are shown at 64px.</p>` + tokens.type.groups.map(g => `<h3>${esc(g.name)}</h3>
+<table class="list"><thead><tr><th>Style</th><th>Sample</th><th>Spec</th></tr></thead><tbody>
+${g.styles.map(s => {
   const fam = s.family || g.family
   const size = parseInt(s.fontSize, 10)
-  const shown = Math.min(size, 64)
-  return `<div class="spec"><div class="spec-sample" style="font-family:var(--font-${fam});font-size:${shown}px;font-weight:${s.fontWeight};line-height:${s.lineHeight};${s.letterSpacing ? `letter-spacing:${s.letterSpacing};` : ''}${/display-xl|eyebrow|button|text-2xs/.test(s.name) ? 'text-transform:uppercase;' : ''}">${esc(s.sample || s.name)}</div>
-  <div class="spec-meta"><code>${esc(s.name)}</code> ${esc(fam === 'hand' ? 'Caveat' : 'Lexend')} ${s.fontWeight} · ${esc(s.fontSize)}${shown < size ? ` (shown at ${shown}px)` : ''} · ${esc(String(s.lineHeight))}<p>${esc(s.usage || '')}</p></div></div>`
-}).join('')).join('\n')
+  const upper = /display-xl|eyebrow|button|text-2xs|social-label/.test(s.name)
+  return `<tr><td><code>${esc(s.name)}</code></td>
+  <td class="sample" style="font-family:var(--font-${fam});font-size:${Math.min(size, 64)}px;font-weight:${s.fontWeight};line-height:${s.lineHeight};${s.letterSpacing ? `letter-spacing:${s.letterSpacing};` : ''}${upper ? 'text-transform:uppercase;' : ''}">${esc(s.sample || s.name)}</td>
+  <td class="usage"><span class="spec">${fam === 'hand' ? 'Caveat' : 'Lexend'} ${s.fontWeight} · ${esc(s.fontSize)} / ${esc(String(s.lineHeight))}${s.letterSpacing ? ` · ${esc(s.letterSpacing)}` : ''}</span>${esc(s.usage || '')}</td></tr>`
+}).join('')}</tbody></table>`).join('\n')
 
-const scale = (fam) => tokens[fam].tokens.map(t => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(String(t.value))}</td><td>${esc(t.usage || '')}</td></tr>`).join('')
+// ── Spacing, radius, borders ────────────────────────────────────────────
+const px = (v) => parseFloat(v) || 0
+const spacing = `<table class="list"><thead><tr><th>Name</th><th>Value</th><th></th><th>Usage</th></tr></thead><tbody>${tokens.spacing.tokens.map(t => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.value)}</td><td><span class="bar" style="width:${Math.min(px(t.value), 260)}px"></span></td><td class="usage">${esc(t.usage || '')}</td></tr>`).join('')}</tbody></table>`
+const radius = `<table class="list"><thead><tr><th>Name</th><th>Value</th><th></th><th>Usage</th></tr></thead><tbody>${tokens.radius.tokens.map(t => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.value)}</td><td><span class="corner" style="border-top-left-radius:${Math.min(px(t.value), 48)}px"></span></td><td class="usage">${esc(t.usage || '')}</td></tr>`).join('')}</tbody></table>`
+const borders = `<table class="list"><thead><tr><th>Name</th><th>Value</th><th></th><th>Usage</th></tr></thead><tbody>${[...tokens.borderWidth.tokens, ...tokens.shadow.tokens.map(t => ({ ...t, value: `${t.value.light} / ${t.value.dark}` }))].map(t => `<tr><td><code>${esc(t.name)}</code></td><td>${esc(t.value)}</td><td></td><td class="usage">${esc(t.usage || '')}</td></tr>`).join('')}</tbody></table>`
 
-// ── Downloads ───────────────────────────────────────────────────────────
-const dl = [
-  ['/logo-full.svg', 'Full logo', 'For cream, mint, lime and white grounds'],
-  ['/logo-outline-full.svg', 'Full logo, outline', 'For forest, dark mode and photos'],
-  ['/logo.svg', 'Mark', 'Light grounds, avatars, stickers'],
-  ['/logo-outline.svg', 'Mark, outline', 'Dark grounds'],
-  ['/brand/diamond-lime.svg', 'Diamond, lime', 'Separators and bullets'],
-  ['/brand/diamond-forest.svg', 'Diamond, forest', 'Separators on light grounds'],
-  ['/brand/spin-badge.svg', 'Spin badge', 'Merch tags, stickers'],
-  ['/brand/court-lines-wide.svg', 'Court lines, wide', 'Crop, never stretch'],
-  ['/brand/court-lines-tall.svg', 'Court lines, tall', 'Stories and posters'],
-  ['/session-photo.jpg', 'Session photo', '1600 × 900'],
-  ['/photos/crew-rooftop.jpg', 'Crew on the rooftop', '1400 × 1400'],
-  ['/og-image.jpg', 'Link preview', '1200 × 630']
+// ── Assets ──────────────────────────────────────────────────────────────
+const assetGroups = [
+  ['Logos', [
+    ['/logo-full.svg', 'logo-full.svg', 'Cream, mint, lime and white grounds'],
+    ['/logo-outline-full.svg', 'logo-outline-full.svg', 'Forest, dark mode and photos'],
+    ['/logo.svg', 'logo.svg', 'Mark for light grounds'],
+    ['/logo-outline.svg', 'logo-outline.svg', 'Mark for dark grounds'],
+    ['/favicon.svg', 'favicon.svg', 'Browser tab icon']]],
+  ['Motifs', [
+    ['/brand/diamond-lime.svg', 'diamond-lime.svg', 'Separators and bullets'],
+    ['/brand/diamond-forest.svg', 'diamond-forest.svg', 'On light grounds'],
+    ['/brand/spin-badge.svg', 'spin-badge.svg', 'Merch tags, stickers'],
+    ['/brand/court-lines-wide.svg', 'court-lines-wide.svg', 'Crop, never stretch'],
+    ['/brand/court-lines-tall.svg', 'court-lines-tall.svg', 'Stories and posters']]],
+  ['Photography', [
+    ['/session-photo.jpg', 'session-photo.jpg', '1600 × 900'],
+    ['/photos/crew-rooftop.jpg', 'crew-rooftop.jpg', '1400 × 1400'],
+    ['/photos/ball-on-line.jpg', 'ball-on-line.jpg', '1400 × 788'],
+    ['/photos/paddle-hit.jpg', 'paddle-hit.jpg', '1400 × 788'],
+    ['/og-image.jpg', 'og-image.jpg', 'Link preview, 1200 × 630']]]
 ]
-const downloads = dl.map(([href, name, note]) => `<li><a class="dl" href="${href}" download><span class="thumb ${/outline/.test(href) ? 'dark' : ''}"><img src="${href}" alt="" loading="lazy"></span><b>${esc(name)}</b><span>${esc(note)}</span></a></li>`).join('')
+const assets = assetGroups.map(([g, files]) => `<h3>${esc(g)}</h3><ul class="tiles">${files.map(([href, name, note]) => `<li><a href="${href}" download><span class="tile${/outline/.test(name) ? ' dark' : ''}"><img src="${href}" alt="" loading="lazy"></span><code>${esc(name)}</code><span class="muted">${esc(note)}</span></a></li>`).join('')}</ul>`).join('')
 
-const sections = [
-  ['overview', 'Overview', body(read('README.md'))],
-  ['colour', 'Colour', colours],
-  ['type', 'Typography', type],
-  ['space', 'Spacing and corners', `<table><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody>${scale('spacing')}${scale('radius')}${scale('borderWidth')}</tbody></table>`],
-  ['brand', 'Logo and motifs', group('Brand')],
-  ['templates', 'Templates', group('Templates')],
-  ['social', 'Social media', body(read('social-media.md'))],
-  ['copy', 'Copy bank', body(read('copy-bank.md'))],
-  ['interface', 'Interface pieces', group('Interface')],
-  ['downloads', 'Downloads', `<ul class="downloads">${downloads}</ul>`]
+// ── Page ────────────────────────────────────────────────────────────────
+const nav = [
+  ['overview', 'Overview'], ['colors', 'Colors'], ['typography', 'Typography'], ['spacing', 'Spacing'],
+  ['radius', 'Corner radius'], ['borders', 'Borders and shadows'], ['components', 'Components'], ['assets', 'Assets'],
+  ['-'], ['social-media', 'Social media'], ['copy-bank', 'Copy bank']
 ]
+const sections = {
+  overview: `<div class="cover-frame">${scaled(read('cover.html'), 960, 340, 2000, 'background:var(--bg-primary);border:0;border-radius:0')}</div><div class="doc">${md(read('README.md'))}</div>`,
+  colors: colours,
+  typography: type,
+  spacing,
+  radius,
+  borders,
+  components: `<table class="components"><thead><tr><th>Name</th><th>Preview</th></tr></thead><tbody>${componentRows}</tbody></table>`,
+  assets,
+  'social-media': `<div class="doc">${md(read('social-media.md'))}</div>`,
+  'copy-bank': `<div class="doc">${md(read('copy-bank.md'))}</div>`
+}
 
 const page = `<!DOCTYPE html>
 <!-- Generated by frontend/scripts/build-brand.mjs from docs/brand/. Do not edit by hand. -->
@@ -105,113 +131,150 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brand book · Dink Over Coffee</title>
-<meta name="description" content="Colours, logos, type, templates and copy for Dink Over Coffee.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
 ${read('brand.css')}
-/* Page layout */
+/* ── Viewer chrome: neutral, independent of the brand theme ── */
+:root { --ui-bg: #F4F3F0; --ui-panel: #FFFFFF; --ui-ink: #1F1E1D; --ui-muted: #6B6A66; --ui-line: #E4E2DD; --ui-hover: #ECEAE5; --ui-code: #F1EFEA;
+  --ui-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; --ui-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+html.ui-dark { --ui-bg: #1B1A18; --ui-panel: #262522; --ui-ink: #ECEAE4; --ui-muted: #A3A19B; --ui-line: #3A3935; --ui-hover: #312F2C; --ui-code: #33312D; }
 html { scroll-behavior: smooth; }
-body { line-height: 1.7; font-size: 15px; }
-.top { position: sticky; top: 0; z-index: 10; background: var(--header); color: var(--on-lime); border-bottom: 1.5px solid var(--border); }
-[data-theme="dark"] .top { color: var(--text-primary); }
-.top-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
-.top img { height: 34px; }
-.top b { font-weight: 900; letter-spacing: -.01em; white-space: nowrap; }
-.top nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
-.top nav a { color: inherit; text-decoration: none; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 9999px; white-space: nowrap; }
-.top nav a:hover { background: rgba(0, 61, 48, .1); }
-main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
-.hero { border-radius: 36px; background: var(--block); color: var(--on-block); box-shadow: var(--block-edge); padding: 48px 40px; margin-bottom: 48px; position: relative; overflow: hidden; isolation: isolate; }
-.hero h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; line-height: .95; letter-spacing: -.02em; text-transform: uppercase; }
-.hero p { margin: 16px 0 0; color: var(--on-block-muted); max-width: 560px; }
-.hero .hand { color: var(--lime); font-size: 30px; transform: rotate(-3deg); display: inline-block; margin-bottom: 12px; }
-section { scroll-margin-top: 80px; margin-top: 72px; }
-section > h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 900; letter-spacing: -.01em; margin: 0 0 20px; line-height: 1.05; }
-h3 { font-size: 20px; font-weight: 800; margin: 32px 0 12px; }
-.prose { max-width: 760px; }
-.prose h2 { font-size: 24px; font-weight: 800; margin: 40px 0 8px; }
-.prose h3 { font-size: 18px; }
-.prose li { margin: 4px 0; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; background: var(--bg-surface-alt); border-radius: 6px; padding: 1px 6px; }
-pre { background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 16px 20px; overflow-x: auto; }
-pre code { background: none; padding: 0; font-size: 14px; }
-blockquote { margin: 12px 0; padding: 14px 20px; border-radius: 20px; background: var(--bg-surface); border: 1.5px solid var(--border); }
-blockquote p { margin: 0; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
-th { text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); padding: 8px 10px; }
-td { padding: 9px 10px; border-top: 1.5px solid var(--border-subtle); vertical-align: top; }
-a { color: var(--text-primary); }
-.swatches { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.sw { display: flex; gap: 12px; align-items: flex-start; background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 12px; }
-.sw .chip { flex: none; width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid var(--border); }
-.sw .chip + .chip { margin-left: -20px; }
-.sw div { min-width: 0; }
-.sw .hex { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); }
-.sw p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
-.spec { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 1.5px solid var(--border-subtle); align-items: center; }
-.spec-sample { overflow-wrap: anywhere; }
-.spec-meta { font-size: 13px; color: var(--text-muted); }
-.spec-meta p { margin: 4px 0 0; }
-.piece { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; padding: 28px 0; border-top: 1.5px solid var(--border-subtle); }
-.piece > header { grid-column: 1 / -1; }
-.piece > header h3 { margin: 0; }
-.piece > header p { margin: 2px 0 0; color: var(--text-muted); font-size: 14px; }
-.stage { position: relative; width: 100%; overflow: hidden; border-radius: 20px; border: 1.5px solid var(--border); }
+body { margin: 0; background: var(--ui-bg); color: var(--ui-ink); font-family: var(--ui-sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px 12px; box-sizing: border-box; }
+.brand { text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px; font-weight: 600; font-size: 14px; }
+.brand img { width: 26px; height: auto; }
+.side nav a { display: block; padding: 6px 10px; border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ui-ink); }
+.side nav a:hover { background: var(--ui-hover); }
+.side nav a.on { background: var(--ui-hover); font-weight: 600; }
+.side nav hr { border: 0; border-top: 1px solid var(--ui-line); margin: 10px 6px; }
+.side .theme { margin: 18px 10px 0; display: inline-flex; border: 1px solid var(--ui-line); border-radius: 8px; overflow: hidden; }
+.side .theme button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--ui-muted); padding: 5px 10px; cursor: pointer; }
+.side .theme button[aria-pressed="true"] { background: var(--ui-hover); color: var(--ui-ink); font-weight: 600; }
+.side .hint { margin: 6px 10px 0; font-size: 11px; color: var(--ui-muted); }
+main { padding: 16px 16px 16px 0; min-width: 0; }
+.panel { background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: 16px; overflow: hidden; }
+section { scroll-margin-top: 16px; border-top: 1px solid var(--ui-line); padding: 36px 40px 44px; }
+section:first-child { border-top: 0; padding-top: 0; }
+section > h2 { font-family: var(--ui-serif); font-weight: 400; font-size: 34px; letter-spacing: -.01em; margin: 0 0 20px; line-height: 1.15; }
+section:first-child > h2 { display: none; }
+h3 { font-size: 15px; font-weight: 600; margin: 32px 0 6px; }
+.muted { color: var(--ui-muted); font-size: 13px; margin: 0 0 10px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--ui-code); border-radius: 5px; padding: 1px 5px; }
+.cover-frame { margin: 0 -40px 32px; border-bottom: 1px solid var(--ui-line); }
+.cover-frame .stage { max-width: none !important; }
+.cover-frame .cover h1 { font-family: var(--font-display); }
+.doc { max-width: 720px; }
+.doc h2 { font-family: var(--ui-serif); font-weight: 400; font-size: 24px; margin: 36px 0 8px; }
+.doc h3 { margin-top: 24px; }
+.doc li { margin: 3px 0; }
+.doc pre { background: var(--ui-code); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.doc pre code { background: none; padding: 0; }
+.doc blockquote { margin: 10px 0; padding: 2px 16px; border-left: 2px solid var(--ui-line); color: var(--ui-muted); }
+.doc table, table.list { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
+.doc th, table.list > thead > tr > th, .components > thead > tr > th { text-align: left; font-weight: 500; color: var(--ui-muted); font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--ui-line); }
+.doc td, table.list > tbody > tr > td { padding: 10px 12px; border-bottom: 1px solid var(--ui-line); vertical-align: top; }
+.doc.small { font-size: 13px; }
+.doc.small ul { padding-left: 18px; }
+table.list td.val { white-space: nowrap; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+table.list td.val span:last-child { vertical-align: middle; }
+.sw { display: inline-block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .12); vertical-align: middle; margin-right: 8px; }
+table.list code { white-space: nowrap; }
+td.usage { color: var(--ui-muted); font-size: 13px; }
+td.sample { color: var(--ui-ink); overflow-wrap: anywhere; }
+.spec { display: block; color: var(--ui-ink); font-size: 12px; margin-bottom: 2px; }
+.bar { display: inline-block; height: 12px; background: #A8EDD0; border-radius: 3px; vertical-align: middle; }
+.corner { display: inline-block; width: 48px; height: 48px; border-top: 2px solid var(--ui-ink); border-left: 2px solid var(--ui-ink); }
+.components { width: calc(100% + 80px); margin: 0 -40px; border-collapse: collapse; table-layout: fixed; }
+.components > thead > tr > th:first-child, .components > tbody > tr > td:first-child { padding-left: 40px; }
+.components > tbody > tr > td { border-top: 1px solid var(--ui-line); padding: 24px 20px; vertical-align: top; }
+.components > tbody > .group-row > td { padding: 18px 40px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ui-muted); background: var(--ui-bg); }
+.name-cell { width: 30%; font-size: 14px; }
+.name-cell b { display: block; font-weight: 600; }
+.name-cell .sub { display: block; color: var(--ui-muted); font-size: 12.5px; }
+.name-cell .desc { margin-top: 10px; font-size: 13px; }
+.name-cell details { margin-top: 10px; }
+.name-cell summary { cursor: pointer; font-size: 12.5px; color: var(--ui-muted); }
+.preview-cell { padding-right: 40px !important; }
+.stage { position: relative; width: 100%; overflow: hidden; border-radius: 10px; border: 1px solid var(--ui-line); }
 .scaled { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.inline { border-radius: 20px; border: 1.5px solid var(--border); background: var(--bg-primary); overflow-x: auto; }
-.notes { font-size: 14px; }
-.notes p:first-child { margin-top: 0; }
-.downloads { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-.dl { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text-primary); background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 12px; font-size: 13px; }
-.dl span:last-child { color: var(--text-muted); }
-.dl:hover { border-color: var(--border-strong); }
-.thumb { display: grid; place-items: center; height: 110px; border-radius: 14px; background: #F3EEDF; margin-bottom: 8px; overflow: hidden; }
-.thumb.dark { background: #003D30; }
-.thumb img { max-width: 80%; max-height: 80%; object-fit: contain; }
-footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
-@media (max-width: 760px) {
-  .piece, .spec { grid-template-columns: 1fr; }
-  .top b { display: none; }
-  .hero { padding: 36px 24px; }
+.stage, .inline { font-family: var(--font-display); color: var(--text-primary); }
+.inline { border-radius: 10px; border: 1px solid var(--ui-line); background: var(--bg-primary); overflow-x: auto; }
+.tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.tiles a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; font-size: 12.5px; }
+.tiles .muted { margin: 0; font-size: 12px; }
+.tile { display: grid; place-items: center; height: 130px; border-radius: 10px; border: 1px solid var(--ui-line); background: #FAF9F6; overflow: hidden; margin-bottom: 4px; }
+.tile.dark { background: #003D30; }
+.tile img { max-width: 78%; max-height: 78%; object-fit: contain; }
+.tiles a:hover .tile { border-color: var(--ui-muted); }
+@media (max-width: 860px) {
+  .app { display: block; }
+  .side { position: sticky; z-index: 5; height: auto; padding: 8px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-line); display: flex; align-items: center; gap: 8px; }
+  .brand { padding: 4px; } .brand span, .side .hint { display: none; }
+  .side nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .side nav a { white-space: nowrap; }
+  .side nav hr { display: none; }
+  .side .theme { margin: 0; flex: none; }
+  main { padding: 8px; }
+  section { padding: 28px 18px 32px; }
+  .cover-frame { margin: 0 -18px 24px; }
+  .components, .components > tbody, .components > tbody > tr, .components > tbody > tr > td { display: block; width: auto; margin: 0; }
+  .components > thead { display: none; }
+  .components > tbody > tr > td { padding: 16px 18px !important; }
+  .components .name-cell { border-top: 1px solid var(--ui-line); padding-bottom: 0 !important; }
+  .components .preview-cell { border-top: 0; }
+  table.list > thead { display: none; }
+  table.list > tbody > tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--ui-line); padding: 6px 0; }
+  table.list > tbody > tr > td { border: 0; padding: 4px 6px; }
+  table.list td:first-child, table.list td.usage, table.list td.sample { grid-column: 1 / -1; }
   .inline > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 12px !important; gap: 10px !important; }
   .inline figure { padding: 16px !important; height: 130px !important; gap: 12px !important; }
   .inline img { max-width: 100%; object-fit: contain; }
   .inline figure:has(img + img) img { max-width: 28%; }
 }
 </style>
-<script>
-  // Follow the device theme, like the site.
-  const mq = matchMedia('(prefers-color-scheme: dark)')
-  const set = () => document.documentElement.dataset.theme = mq.matches ? 'dark' : 'light'
-  set(); mq.addEventListener('change', set)
-</script>
 </head>
 <body>
-<div class="top"><div class="top-in">
-  <a href="/" aria-label="Dink Over Coffee home"><picture><source srcset="/logo-outline.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" alt=""></picture></a>
-  <b>Brand book</b>
-  <nav aria-label="Sections">${sections.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>
-</div></div>
-<main>
-<div class="hero on-block">
-  <span class="hand">show up solo, leave with a crew</span>
-  <h1>Dink Over Coffee<br>brand book</h1>
-  <p>Colours, logos, type, templates and copy for anything we put out: the site, Instagram, WhatsApp and print.</p>
+<div class="app">
+<aside class="side">
+  <a class="brand" href="/"><img src="/logo.svg" alt="Dink Over Coffee"><span>Dink Over Coffee brand book</span></a>
+  <nav aria-label="Sections">${nav.map(([id, t]) => id === '-' ? '<hr>' : `<a href="#${id}">${esc(t)}</a>`).join('')}</nav>
+  <div class="theme" role="group" aria-label="Preview theme"><button type="button" data-t="light" aria-pressed="true">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div>
+  <p class="hint">Switches the site colours in the previews. Social art stays fixed.</p>
+</aside>
+<main><div class="panel">
+${nav.filter(([id]) => id !== '-').map(([id, t]) => `<section id="${id}"><h2>${esc(t)}</h2>${sections[id]}</section>`).join('\n')}
+</div></main>
 </div>
-${sections.map(([id, t, html]) => `<section id="${id}"><h2>${esc(t)}</h2>${['overview', 'social', 'copy'].includes(id) ? `<div class="prose">${html}</div>` : html}</section>`).join('\n')}
-<footer class="foot">Source: <code>docs/brand/</code> in the repository. Questions: <a href="mailto:connect@dinkovercoffee.com">connect@dinkovercoffee.com</a></footer>
-</main>
 <script>
-  // Scale the fixed-size templates to their frames.
+  // Scale fixed-size art to its frame.
   const fit = () => document.querySelectorAll('.scaled').forEach(el => {
     el.style.transform = 'scale(' + el.parentElement.clientWidth / Number(el.dataset.w) + ')'
   })
   fit(); addEventListener('resize', fit)
+  document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', fit))
+
+  // Light / dark for the previews (and the viewer with them).
+  const btns = document.querySelectorAll('.theme button')
+  const setTheme = (t) => {
+    document.documentElement.dataset.theme = t
+    document.documentElement.classList.toggle('ui-dark', t === 'dark')
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)))
+  }
+  btns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)))
+
+  // Highlight the section in view.
+  const links = new Map([...document.querySelectorAll('.side nav a')].map(a => [a.hash.slice(1), a]))
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { links.forEach(a => a.classList.remove('on')); links.get(e.target.id)?.classList.add('on') }
+  }), { rootMargin: '-20% 0px -70% 0px' })
+  document.querySelectorAll('main section').forEach(s => io.observe(s))
 </script>
 </body>
 </html>
 `
 
 writeFileSync(out, page)
-console.log(`brand book: ${pieces.length} pieces, ${tokens.color.tokens.length} colours → ${out}`)
+console.log(`brand book: ${pieces.length} components, ${tokens.color.tokens.length} colours → ${out}`)
