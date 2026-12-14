@@ -102,6 +102,8 @@ const assetGroups = [
     ['/logo-outline-full.svg', 'logo-outline-full.svg', 'Forest, dark mode and photos'],
     ['/logo.svg', 'logo.svg', 'Mark for light grounds'],
     ['/logo-outline.svg', 'logo-outline.svg', 'Mark for dark grounds'],
+    ['/logo-horizontal.svg', 'logo-horizontal.svg', 'Mark and name side by side, light grounds'],
+    ['/logo-horizontal-outline.svg', 'logo-horizontal-outline.svg', 'Mark and name side by side, dark grounds'],
     ['/favicon.svg', 'favicon.svg', 'Browser tab icon']]],
   ['Motifs', [
     ['/brand/diamond-lime.svg', 'diamond-lime.svg', 'Separators and bullets'],
@@ -223,7 +225,7 @@ td.sample { color: var(--ui-ink); overflow-wrap: anywhere; }
 .tiles .muted { margin: 0; font-size: 12px; }
 .tile { display: grid; place-items: center; height: 130px; border-radius: 10px; border: 1px solid var(--ui-line); background: #FAF9F6; overflow: hidden; margin-bottom: 4px; }
 .tile.dark { background: #003D30; }
-.tile img { max-width: 78%; max-height: 78%; object-fit: contain; }
+.tile img { max-width: 78%; max-height: 100px; object-fit: contain; }
 .pngs { display: flex; gap: 16px; }
 .png { display: inline-block; margin-top: 10px; font-size: 12.5px; color: var(--ui-muted); }
 .png:hover { color: var(--ui-ink); }

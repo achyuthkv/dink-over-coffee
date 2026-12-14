@@ -77,17 +77,20 @@ The site follows the device (`prefers-color-scheme`); there is no toggle. In dar
 
 ## Logo
 
-Four files, all under **Downloads**:
+Six files, all under **Downloads**:
 
-- `logo-full.svg`: mark + wordmark, forest wordmark. On cream, mint, lime and white.
-- `logo-outline-full.svg`: mark + wordmark with a paper (#EAFEF6) wordmark. On forest, dark grounds and photos darker than mid-tone.
+- `logo-horizontal.svg`: mark with the wordmark beside it, forest wordmark. The default for wide, short spaces: website and email headers, banners, slide footers, merch chest prints.
+- `logo-horizontal-outline.svg`: the same with a paper (#EAFEF6) wordmark, for forest and dark grounds.
+- `logo-full.svg`: mark with the wordmark under it (stacked), forest wordmark. On cream, mint, lime and white.
+- `logo-outline-full.svg`: stacked, with a paper (#EAFEF6) wordmark. On forest, dark grounds and photos darker than mid-tone.
 - `logo.svg`: the mark alone, for avatars, favicons, stickers, the social header.
 - `logo-outline.svg`: the mark alone for dark grounds.
 
 Rules:
 
 - Keep clear space of at least the height of the mark's centre diamond on every side.
-- Minimum size: full logo 120px wide on screen (30mm in print); mark 24px (8mm).
+- Minimum size: horizontal 140px wide (35mm in print), stacked 120px wide (30mm), mark 24px (8mm).
+- Pick by space: horizontal when the space is at least three times wider than tall, stacked for square or tall spaces, the mark alone below the minimums or where the name is already nearby.
 - Never recolour, outline, stretch, rotate, add a shadow, or put the mark on a busy photo without a forest or cream plate behind it.
 - Never redraw the wordmark in Lexend: use the file. In a line of type (social label line, footer), set **DINK OVER COFFEE** in Lexend 800 next to the mark instead.
 - The logo lime (`logo-lime` #B6FF49) lives inside the mark only. Everywhere else lime is `lime` (#DDF870).
