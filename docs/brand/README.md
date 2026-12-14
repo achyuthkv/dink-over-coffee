@@ -138,12 +138,13 @@ Use motifs on Landing, Shop and social. At most one on other pages, none on form
 - One moving strip only: the perks ticker (90s loop, pauses on hover).
 - Small controls use the spring curve `cubic-bezier(0.34, 1.56, 0.64, 1)`; sheets slide up in 0.22s.
 - Respect `prefers-reduced-motion`: everything stops.
-- Reels: cut on the beat, cream or forest title cards from the templates, no transitions beyond hard cuts and a single push-in.
+- Reels: cut on the beat, open on ReelCover and close on ReelEndCard, no transitions beyond hard cuts and a single push-in. Full rules in the Content playbook.
 
 ## Where to find the rest
 
 - **Templates**: to-scale previews of each post, story, banner and avatar.
-- **Social media**: every size and safe zone, with a posting checklist.
+- **Social media**: every size and safe zone, the template list and files to download.
+- **Content playbook**: content pillars, a weekly plan, grid rules, captions, hashtags, Reels, photography and accessibility.
 - **Copy bank**: captions, WhatsApp announcements, results and Wall of Fame messages.
 - **Downloads**: the logo files, motifs and reference photos.
 
