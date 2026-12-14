@@ -1,0 +1,150 @@
+Dink Over Coffee is a pickleball community: energetic on court, warm after. The brand should feel like a Sunday morning session, with loud colour where people decide and calm where they fill in forms. These rules apply to the website, Instagram, WhatsApp and anything printed.
+
+## The idea in one line
+
+**Dink** (n.): a soft shot that drops into the kitchen. **Coffee** (n.): what happens after. **Together**: a reason to show up every week.
+
+Phonetic line, used under the wordmark: `\ dingk · oh-ver · kaw-fee \`
+
+## Voice and copy
+
+- Write like a friend in the group chat: short, warm, a little cheeky. Use "you" for the reader and "we" for the crew.
+- Keep sentences short and lowercase in casual lines ("show up solo, leave with a crew", "that's a wrap!"). Use title case only for event names ("Sunday DUPR morning").
+- Use **no emojis or icons** in copy, captions or WhatsApp messages. Let the words and the brand colours carry the energy.
+- Shout only in display type: headings may be UPPERCASE, body copy never is.
+- Name people. Results and Wall of Fame copy always lead with the players' names, then the numbers.
+- Spell the name **Dink Over Coffee** in running text; **DINK OVER COFFEE** in the uppercase label line; **Dink·Over·Coffee** with middle dots only in the footer wordmark lockup. Never "DOC" in public copy.
+- Handle: **@dinkovercoffee**. Site: **dinkovercoffee.com**. Email: **connect@dinkovercoffee.com**.
+
+Real lines to reuse:
+
+| Use | Line |
+|---|---|
+| Tagline (header) | show up solo, leave with a crew |
+| Sign-off sticker | PLAY. CONNECT. BELONG. |
+| Results, final | that's a wrap! |
+| Results, in progress | leading so far… |
+| Champion | king / queen of the court |
+| Wall of Fame | long live the court |
+| Loading | warming up… |
+| Perks | No partner needed · All levels welcome · 4–5 sessions a week · Coffee after |
+
+More lines and full WhatsApp message templates are in the **Copy bank** section.
+
+## Colour
+
+The palette comes from the logo: forest, green, lime, plus a warm cream ground, mint and a coffee brown. Use the tokens, never raw hex, except inside fixed brand art (the `art-*` and `logo-*` tokens).
+
+### Roles
+
+- **Ground**: `bg-primary` (cream) for pages, `bg-surface` for cards on it.
+- **Ink**: `text-primary` (forest) for everything people read; `text-muted` for meta lines.
+- **Block**: `block` with `on-block` for the big panels (hero, footer, confirmation, the post header).
+- **Signature highlight**: `lime` with `on-lime`. One lime moment per screen or post: a pill, a sticker, a champ badge.
+- **Relief**: `mint` with `on-mint` for strips and success pills.
+- **Warmth**: `coffee` only for the Caveat hand notes.
+- **State**: `success` and `error` for +/− point difference, always with the sign or a word.
+
+### Pairs that must stay together
+
+| Fill | Text | Contrast (light / dark) |
+|---|---|---|
+| `bg-primary` | `text-primary` | 10.6 / 17.9 |
+| `block` | `on-block`, `on-block-muted`, `lime`, `mint` | 10.6 / 12.7 |
+| `lime` | `on-lime` | 10.4 / 10.4 |
+| `mint` | `on-mint` | 9.2 / 9.6 |
+| `interactive` | `text-inverse` | 10.4 / 10.4 |
+| `error` | white | 5.6 |
+
+Never put `text-inverse` on anything but `interactive` (it is lime in light). Never put lime text on cream, or cream text on lime: both are under 1.3:1.
+
+**Known weak pair, kept as the source has it:** `text-secondary` / `art-green` (#00805F) on cream is 4.26:1. Use it on cream only at 19px bold or 24px+ (rank labels, +12 scores); use `text-primary` for anything smaller. The logo's own green (`brand-500`, #00B08A) is a fill, never text on cream (2.4:1).
+
+### Combinations for social and print
+
+Use one of these four grounds per piece:
+
+1. **Forest block on cream** (default): cream canvas, forest block, lime pill, mint stats. Results posts, the OG card.
+2. **Full forest**: forest canvas, cream type, lime highlights. Stories, the Wall of Fame, quote cards.
+3. **Lime poster**: lime canvas, forest type, cream or forest tiles. Session announcements, "spots open", merch drops. Only for short punchy copy.
+4. **Cream editorial**: cream canvas, forest type, one coffee hand note. Recaps, long captions as images, thank-you posts.
+
+Avoid: green on mint (3.7:1), forest on the logo green (2.5:1), lime on green (4.2:1), and more than three brand colours plus cream in one piece.
+
+## Theme
+
+The site follows the device (`prefers-color-scheme`); there is no toggle. In dark, the ground goes near-black green, blocks become `#12352B` with the `block-edge` mint hairline, buttons flip to lime with forest text, and `header` turns deep green. Social templates do **not** follow the theme: they are fixed art in the light values (`art-*`).
+
+## Logo
+
+Four files, all under **Downloads**:
+
+- `logo-full.svg`: mark + wordmark, forest wordmark. On cream, mint, lime and white.
+- `logo-outline-full.svg`: mark + wordmark with a paper (#EAFEF6) wordmark. On forest, dark grounds and photos darker than mid-tone.
+- `logo.svg`: the mark alone, for avatars, favicons, stickers, the social header.
+- `logo-outline.svg`: the mark alone for dark grounds.
+
+Rules:
+
+- Keep clear space of at least the height of the mark's centre diamond on every side.
+- Minimum size: full logo 120px wide on screen (30mm in print); mark 24px (8mm).
+- Never recolour, outline, stretch, rotate, add a shadow, or put the mark on a busy photo without a forest or cream plate behind it.
+- Never redraw the wordmark in Lexend: use the file. In a line of type (social label line, footer), set **DINK OVER COFFEE** in Lexend 800 next to the mark instead.
+- The logo lime (`logo-lime` #B6FF49) lives inside the mark only. Everywhere else lime is `lime` (#DDF870).
+
+## Typography
+
+- **Lexend** (Google Fonts, weights 400–900) for everything: headings at 800–900 with tight tracking, body at 400.
+- **Caveat** 700 (Google Fonts) for hand notes only: one short, slightly rotated (−2° to −6°), `coffee`-coloured line per section at most. On forest it turns `lime`. Never for anything people must read to act.
+- Web scale: `display-xl` (hero, uppercase), `heading-lg` (page titles), `heading-md` (sections), `eyebrow` (uppercase label, 0.18em tracking), `body` 15px / 1.7, `small`, `text-2xs` (11px floor on public pages).
+- Social scale on a 1080px canvas: `social-champ` 112, `social-title` 64, `social-podium-name` 40, `social-stat` 38, `social-url` 32, `social-meta` 30, `social-label` 24, `social-hand` 50–58. Nothing on a social canvas below 22px.
+- Numbers in scores and tables use tabular figures (`font-variant-numeric: tabular-nums`).
+
+## Shape, space and borders
+
+- Rounded everything: `radius-card` 28px for cards, `radius-panel` 36px for blocks, `radius-full` for buttons, inputs and pills.
+- 1.5px borders (`border-hairline`), no drop shadows on light surfaces.
+- Gutters: `space-5` on phones, `space-10` on desktop; `space-16` between sections. Social canvases keep a 72px outer margin (`social-margin`).
+- Focus: a solid 3px `border-focus` outline with 3px offset, forest on light grounds and lime inside blocks and in dark (both 10:1+).
+
+## Motifs
+
+All under **Downloads**, with previews under Logo and motifs:
+
+- **Diamond**: the logo's rounded lime diamond. Separators in the perks strip, badge centres, bullet points on posters.
+- **Court lines**: a true 20 × 44 ft court with the 7 ft kitchen, mint lines at 30% on forest. Crop, never stretch. Sideways on wide pieces, upright on tall ones.
+- **Sticker**: a Caveat note in `coffee` on cream with a dashed `border-strong` edge, tilted. Max one per piece.
+- **Scribble**: a hand-drawn lime loop around one word.
+- **Spin badge**: lime disc, forest diamond, DINK · OVER · COFFEE on a ring. Landing and shop only; works as a merch tag.
+
+Use motifs on Landing, Shop and social. At most one on other pages, none on forms, payment or score views.
+
+## Photography
+
+- Real session photos over stock. Green courts, cream light, lime balls; people mid-rally or laughing after.
+- No text baked into photos. Type sits on a forest or cream plate, never directly on a busy image.
+- Get the group's OK before posting faces. Podium photos are framed with a vertical focus slider and cropped to `radius-social-photo`.
+- Export JPEG, 1400–1600px wide, quality about 82, EXIF stripped.
+
+## Iconography
+
+- Line icons drawn on a 24px grid, 2px stroke, round caps and joins, `currentColor` (the perks strip set: people, bars, calendar, cup). Icons sit in a 34px circle with a 1.5px border in the strip.
+- Social icons (Instagram, WhatsApp) are 18px in 46px outlined circles in the footer.
+- The crown glyph ♛ marks first place on results art. No other symbols on social art, and no emojis anywhere.
+- Every icon-only button has an `aria-label`.
+
+## Motion
+
+- One moving strip only: the perks ticker (90s loop, pauses on hover).
+- Small controls use the spring curve `cubic-bezier(0.34, 1.56, 0.64, 1)`; sheets slide up in 0.22s.
+- Respect `prefers-reduced-motion`: everything stops.
+- Reels: cut on the beat, cream or forest title cards from the templates, no transitions beyond hard cuts and a single push-in.
+
+## Where to find the rest
+
+- **Templates**: to-scale previews of each post, story, banner and avatar.
+- **Social media**: every size and safe zone, with a posting checklist.
+- **Copy bank**: captions, WhatsApp announcements, results and Wall of Fame messages.
+- **Downloads**: the logo files, motifs and reference photos.
+
+The live page is at dinkovercoffee.com/brand. Its sources are in `docs/brand/`; run `npm run brand` in `frontend/` after editing them.

@@ -41,6 +41,7 @@
       "destination": "/api/live"
     },
     { "source": "/live", "destination": "/live.html" },
+    { "source": "/brand", "destination": "/brand/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

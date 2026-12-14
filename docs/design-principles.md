@@ -83,3 +83,7 @@ Group photos from sessions sit on the landing page between the
 files in `frontend/public/gallery/`. The section hides itself while the list is
 empty. Use real session photos only, never stock, and get the group's OK
 before posting.
+
+## Brand book
+
+The full brand book (colour combinations, logo rules, type, social templates, copy bank, downloads) lives in `docs/brand/` and is published at `/brand` (`frontend/public/brand/index.html`). After editing anything in `docs/brand/`, run `npm run brand` in `frontend/` and commit the regenerated page.
