@@ -4,7 +4,7 @@
 //
 // The page is a neutral reference viewer (sidebar, tables, previews), not a
 // site page: brand colour and type appear only inside the previews.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { marked } from 'marked'
@@ -27,8 +27,21 @@ const scaled = (html, w, h, max, bg = '') =>
   `<div class="stage" style="aspect-ratio:${w}/${h};max-width:${max}px;${bg}"><div class="scaled" data-w="${w}" style="width:${w}px;height:${h}px">${html}</div></div>`
 
 // ── Components ──────────────────────────────────────────────────────────
-const order = ['Logo', 'ColourCombinations', 'Motifs', 'ResultsPost', 'FameStory', 'SessionPost', 'SessionStory', 'QuotePost', 'WhatsAppBanner', 'OgCard', 'ProfileAvatar', 'HighlightCovers', 'Buttons', 'Cards', 'Chips']
+const order = ['Logo', 'ColourCombinations', 'Motifs', 'PhotoPost', 'ResultsPost', 'FameStory', 'SessionPost', 'SessionStory', 'CountdownStory', 'TournamentPoster', 'StatsPost', 'CarouselSet', 'QuotePost', 'PollStory', 'ReelCover', 'ReelEndCard', 'WhatsAppBanner', 'OgCard', 'ProfileAvatar', 'HighlightCovers', 'BlankStoryForest', 'BlankStoryLime', 'BlankPostForest', 'BlankPostCream', 'Buttons', 'Cards', 'Chips']
+// Templates exported as PNGs by scripts/export-brand-png.cjs into public/brand/social/.
+const pngs = order.filter(n => !['Logo', 'ColourCombinations', 'Motifs', 'Buttons', 'Cards', 'Chips', 'ProfileAvatar', 'HighlightCovers'].includes(n))
 const names = readdirSync(join(src, 'templates')).filter(f => f.endsWith('.html')).map(f => f.slice(0, -5))
+// The exported PNGs for a piece: one per slide for a set, else one file.
+const social = (f) => existsSync(join(root, 'frontend', 'public', 'brand', 'social', f))
+const pngFiles = (name) => {
+  const slides = [1, 2, 3, 4, 5, 6].map(i => `${name}-${i}.png`).filter(social)
+  return slides.length ? slides : social(`${name}.png`) ? [`${name}.png`] : []
+}
+const pngLinks = (p) => {
+  if (!pngs.includes(p.name)) return ''
+  const files = pngFiles(p.name)
+  return files.length ? `<div class="pngs">${files.map((f, i) => `<a class="png" href="/brand/social/${f}" download>Download ${files.length > 1 ? `slide ${i + 1}` : 'PNG'}</a>`).join('')}</div>` : ''
+}
 const pieces = [...order.filter(n => names.includes(n)), ...names.filter(n => !order.includes(n))].map(name => {
   const html = read('templates', `${name}.html`)
   const meta = html.split('\n', 1)[0]
@@ -45,7 +58,7 @@ const componentRows = groups.map(g => `<tr class="group-row"><td colspan="2">${e
     <div class="desc">${marked.parseInline(p.summary)}</div>
     <details><summary>Guidelines</summary><div class="doc small">${md(p.rest)}</div></details></td>
   <td class="preview-cell">${p.width
-    ? scaled(p.html, p.width, p.height, p.height > p.width ? 360 : 640)
+    ? scaled(p.html, p.width, p.height, p.width > 2000 ? 900 : p.height > p.width ? 360 : 640) + pngLinks(p)
     : `<div class="inline">${p.html}</div>`}</td>
 </tr>`).join('')).join('')
 
@@ -89,6 +102,8 @@ const assetGroups = [
     ['/logo-outline-full.svg', 'logo-outline-full.svg', 'Forest, dark mode and photos'],
     ['/logo.svg', 'logo.svg', 'Mark for light grounds'],
     ['/logo-outline.svg', 'logo-outline.svg', 'Mark for dark grounds'],
+    ['/logo-horizontal.svg', 'logo-horizontal.svg', 'Mark and name side by side, light grounds'],
+    ['/logo-horizontal-outline.svg', 'logo-horizontal-outline.svg', 'Mark and name side by side, dark grounds'],
     ['/favicon.svg', 'favicon.svg', 'Browser tab icon']]],
   ['Motifs', [
     ['/brand/diamond-lime.svg', 'diamond-lime.svg', 'Separators and bullets'],
@@ -101,7 +116,8 @@ const assetGroups = [
     ['/photos/crew-rooftop.jpg', 'crew-rooftop.jpg', '1400 × 1400'],
     ['/photos/ball-on-line.jpg', 'ball-on-line.jpg', '1400 × 788'],
     ['/photos/paddle-hit.jpg', 'paddle-hit.jpg', '1400 × 788'],
-    ['/og-image.jpg', 'og-image.jpg', 'Link preview, 1200 × 630']]]
+    ['/og-image.jpg', 'og-image.jpg', 'Link preview, 1200 × 630']]],
+  ['Social templates (PNG, full size)', pieces.filter(p => pngs.includes(p.name)).flatMap(p => pngFiles(p.name).map(f => [`/brand/social/${f}`, f, /-\d\.png$/.test(f) ? '1080 × 1350 slide' : `${p.width} × ${p.height}`]))]
 ]
 const assets = assetGroups.map(([g, files]) => `<h3>${esc(g)}</h3><ul class="tiles">${files.map(([href, name, note]) => `<li><a href="${href}" download><span class="tile${/outline/.test(name) ? ' dark' : ''}"><img src="${href}" alt="" loading="lazy"></span><code>${esc(name)}</code><span class="muted">${esc(note)}</span></a></li>`).join('')}</ul>`).join('')
 
@@ -109,7 +125,7 @@ const assets = assetGroups.map(([g, files]) => `<h3>${esc(g)}</h3><ul class="til
 const nav = [
   ['overview', 'Overview'], ['colors', 'Colors'], ['typography', 'Typography'], ['spacing', 'Spacing'],
   ['radius', 'Corner radius'], ['borders', 'Borders and shadows'], ['components', 'Components'], ['assets', 'Assets'],
-  ['-'], ['social-media', 'Social media'], ['copy-bank', 'Copy bank']
+  ['-'], ['social-media', 'Social media'], ['content-playbook', 'Content playbook'], ['copy-bank', 'Copy bank']
 ]
 const sections = {
   overview: `<div class="cover-frame">${scaled(read('cover.html'), 960, 340, 2000, 'background:var(--bg-primary);border:0;border-radius:0')}</div><div class="doc">${md(read('README.md'))}</div>`,
@@ -121,6 +137,7 @@ const sections = {
   components: `<table class="components"><thead><tr><th>Name</th><th>Preview</th></tr></thead><tbody>${componentRows}</tbody></table>`,
   assets,
   'social-media': `<div class="doc">${md(read('social-media.md'))}</div>`,
+  'content-playbook': `<div class="doc">${md(read('content-playbook.md'))}</div>`,
   'copy-bank': `<div class="doc">${md(read('copy-bank.md'))}</div>`
 }
 
@@ -200,6 +217,7 @@ td.sample { color: var(--ui-ink); overflow-wrap: anywhere; }
 .preview-cell { padding-right: 40px !important; }
 .stage { position: relative; width: 100%; overflow: hidden; border-radius: 10px; border: 1px solid var(--ui-line); }
 .scaled { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.guide { pointer-events: none; }
 .stage, .inline { font-family: var(--font-display); color: var(--text-primary); }
 .inline { border-radius: 10px; border: 1px solid var(--ui-line); background: var(--bg-primary); overflow-x: auto; }
 .tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
@@ -207,7 +225,10 @@ td.sample { color: var(--ui-ink); overflow-wrap: anywhere; }
 .tiles .muted { margin: 0; font-size: 12px; }
 .tile { display: grid; place-items: center; height: 130px; border-radius: 10px; border: 1px solid var(--ui-line); background: #FAF9F6; overflow: hidden; margin-bottom: 4px; }
 .tile.dark { background: #003D30; }
-.tile img { max-width: 78%; max-height: 78%; object-fit: contain; }
+.tile img { max-width: 78%; max-height: 100px; object-fit: contain; }
+.pngs { display: flex; gap: 16px; }
+.png { display: inline-block; margin-top: 10px; font-size: 12.5px; color: var(--ui-muted); }
+.png:hover { color: var(--ui-ink); }
 .tiles a:hover .tile { border-color: var(--ui-muted); }
 @media (max-width: 860px) {
   .app { display: block; }
@@ -229,6 +250,8 @@ td.sample { color: var(--ui-ink); overflow-wrap: anywhere; }
   table.list > tbody > tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--ui-line); padding: 6px 0; }
   table.list > tbody > tr > td { border: 0; padding: 4px 6px; }
   table.list td:first-child, table.list td.usage, table.list td.sample { grid-column: 1 / -1; }
+  .doc table { display: block; overflow-x: auto; }
+  .doc td { overflow-wrap: anywhere; min-width: 90px; }
   .inline > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 12px !important; gap: 10px !important; }
   .inline figure { padding: 16px !important; height: 130px !important; gap: 12px !important; }
   .inline img { max-width: 100%; object-fit: contain; }
