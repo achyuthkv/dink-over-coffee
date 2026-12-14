@@ -5,7 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brand book · Dink Over Coffee</title>
-<meta name="description" content="Colours, logos, type, templates and copy for Dink Over Coffee.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
@@ -199,96 +198,151 @@ body { margin: 0; font-family: var(--font-display); background: var(--bg-primary
 .art { position: relative; overflow: hidden; font-family: var(--font-display); box-sizing: border-box; }
 .art *, .art *::before, .art *::after { box-sizing: border-box; }
 
-/* Page layout */
+/* ── Viewer chrome: neutral, independent of the brand theme ── */
+:root { --ui-bg: #F4F3F0; --ui-panel: #FFFFFF; --ui-ink: #1F1E1D; --ui-muted: #6B6A66; --ui-line: #E4E2DD; --ui-hover: #ECEAE5; --ui-code: #F1EFEA;
+  --ui-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; --ui-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+html.ui-dark { --ui-bg: #1B1A18; --ui-panel: #262522; --ui-ink: #ECEAE4; --ui-muted: #A3A19B; --ui-line: #3A3935; --ui-hover: #312F2C; --ui-code: #33312D; }
 html { scroll-behavior: smooth; }
-body { line-height: 1.7; font-size: 15px; }
-.top { position: sticky; top: 0; z-index: 10; background: var(--header); color: var(--on-lime); border-bottom: 1.5px solid var(--border); }
-[data-theme="dark"] .top { color: var(--text-primary); }
-.top-in { max-width: 1180px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
-.top img { height: 34px; }
-.top b { font-weight: 900; letter-spacing: -.01em; white-space: nowrap; }
-.top nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
-.top nav a { color: inherit; text-decoration: none; font-size: 13px; font-weight: 700; padding: 6px 10px; border-radius: 9999px; white-space: nowrap; }
-.top nav a:hover { background: rgba(0, 61, 48, .1); }
-main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 80px; }
-.hero { border-radius: 36px; background: var(--block); color: var(--on-block); box-shadow: var(--block-edge); padding: 48px 40px; margin-bottom: 48px; position: relative; overflow: hidden; isolation: isolate; }
-.hero h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 900; line-height: .95; letter-spacing: -.02em; text-transform: uppercase; }
-.hero p { margin: 16px 0 0; color: var(--on-block-muted); max-width: 560px; }
-.hero .hand { color: var(--lime); font-size: 30px; transform: rotate(-3deg); display: inline-block; margin-bottom: 12px; }
-section { scroll-margin-top: 80px; margin-top: 72px; }
-section > h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 900; letter-spacing: -.01em; margin: 0 0 20px; line-height: 1.05; }
-h3 { font-size: 20px; font-weight: 800; margin: 32px 0 12px; }
-.prose { max-width: 760px; }
-.prose h2 { font-size: 24px; font-weight: 800; margin: 40px 0 8px; }
-.prose h3 { font-size: 18px; }
-.prose li { margin: 4px 0; }
-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .86em; background: var(--bg-surface-alt); border-radius: 6px; padding: 1px 6px; }
-pre { background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 16px 20px; overflow-x: auto; }
-pre code { background: none; padding: 0; font-size: 14px; }
-blockquote { margin: 12px 0; padding: 14px 20px; border-radius: 20px; background: var(--bg-surface); border: 1.5px solid var(--border); }
-blockquote p { margin: 0; }
-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 12px 0; }
-th { text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--text-muted); padding: 8px 10px; }
-td { padding: 9px 10px; border-top: 1.5px solid var(--border-subtle); vertical-align: top; }
-a { color: var(--text-primary); }
-.swatches { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-.sw { display: flex; gap: 12px; align-items: flex-start; background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 12px; }
-.sw .chip { flex: none; width: 44px; height: 44px; border-radius: 14px; border: 1.5px solid var(--border); }
-.sw .chip + .chip { margin-left: -20px; }
-.sw div { min-width: 0; }
-.sw .hex { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); }
-.sw p { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-muted); }
-.spec { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; padding: 18px 0; border-top: 1.5px solid var(--border-subtle); align-items: center; }
-.spec-sample { overflow-wrap: anywhere; }
-.spec-meta { font-size: 13px; color: var(--text-muted); }
-.spec-meta p { margin: 4px 0 0; }
-.piece { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; padding: 28px 0; border-top: 1.5px solid var(--border-subtle); }
-.piece > header { grid-column: 1 / -1; }
-.piece > header h3 { margin: 0; }
-.piece > header p { margin: 2px 0 0; color: var(--text-muted); font-size: 14px; }
-.stage { position: relative; width: 100%; overflow: hidden; border-radius: 20px; border: 1.5px solid var(--border); }
+body { margin: 0; background: var(--ui-bg); color: var(--ui-ink); font-family: var(--ui-sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 16px 12px; box-sizing: border-box; }
+.brand { text-decoration: none; display: flex; align-items: center; gap: 10px; padding: 6px 10px 18px; font-weight: 600; font-size: 14px; }
+.brand img { width: 26px; height: auto; }
+.side nav a { display: block; padding: 6px 10px; border-radius: 8px; text-decoration: none; font-size: 14px; color: var(--ui-ink); }
+.side nav a:hover { background: var(--ui-hover); }
+.side nav a.on { background: var(--ui-hover); font-weight: 600; }
+.side nav hr { border: 0; border-top: 1px solid var(--ui-line); margin: 10px 6px; }
+.side .theme { margin: 18px 10px 0; display: inline-flex; border: 1px solid var(--ui-line); border-radius: 8px; overflow: hidden; }
+.side .theme button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--ui-muted); padding: 5px 10px; cursor: pointer; }
+.side .theme button[aria-pressed="true"] { background: var(--ui-hover); color: var(--ui-ink); font-weight: 600; }
+.side .hint { margin: 6px 10px 0; font-size: 11px; color: var(--ui-muted); }
+main { padding: 16px 16px 16px 0; min-width: 0; }
+.panel { background: var(--ui-panel); border: 1px solid var(--ui-line); border-radius: 16px; overflow: hidden; }
+section { scroll-margin-top: 16px; border-top: 1px solid var(--ui-line); padding: 36px 40px 44px; }
+section:first-child { border-top: 0; padding-top: 0; }
+section > h2 { font-family: var(--ui-serif); font-weight: 400; font-size: 34px; letter-spacing: -.01em; margin: 0 0 20px; line-height: 1.15; }
+section:first-child > h2 { display: none; }
+h3 { font-size: 15px; font-weight: 600; margin: 32px 0 6px; }
+.muted { color: var(--ui-muted); font-size: 13px; margin: 0 0 10px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: var(--ui-code); border-radius: 5px; padding: 1px 5px; }
+.cover-frame { margin: 0 -40px 32px; border-bottom: 1px solid var(--ui-line); }
+.cover-frame .stage { max-width: none !important; }
+.cover-frame .cover h1 { font-family: var(--font-display); }
+.doc { max-width: 720px; }
+.doc h2 { font-family: var(--ui-serif); font-weight: 400; font-size: 24px; margin: 36px 0 8px; }
+.doc h3 { margin-top: 24px; }
+.doc li { margin: 3px 0; }
+.doc pre { background: var(--ui-code); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+.doc pre code { background: none; padding: 0; }
+.doc blockquote { margin: 10px 0; padding: 2px 16px; border-left: 2px solid var(--ui-line); color: var(--ui-muted); }
+.doc table, table.list { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 10px 0; }
+.doc th, table.list > thead > tr > th, .components > thead > tr > th { text-align: left; font-weight: 500; color: var(--ui-muted); font-size: 13px; padding: 10px 12px; border-bottom: 1px solid var(--ui-line); }
+.doc td, table.list > tbody > tr > td { padding: 10px 12px; border-bottom: 1px solid var(--ui-line); vertical-align: top; }
+.doc.small { font-size: 13px; }
+.doc.small ul { padding-left: 18px; }
+table.list td.val { white-space: nowrap; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+table.list td.val span:last-child { vertical-align: middle; }
+.sw { display: inline-block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(0, 0, 0, .12); vertical-align: middle; margin-right: 8px; }
+table.list code { white-space: nowrap; }
+td.usage { color: var(--ui-muted); font-size: 13px; }
+td.sample { color: var(--ui-ink); overflow-wrap: anywhere; }
+.spec { display: block; color: var(--ui-ink); font-size: 12px; margin-bottom: 2px; }
+.bar { display: inline-block; height: 12px; background: #A8EDD0; border-radius: 3px; vertical-align: middle; }
+.corner { display: inline-block; width: 48px; height: 48px; border-top: 2px solid var(--ui-ink); border-left: 2px solid var(--ui-ink); }
+.components { width: calc(100% + 80px); margin: 0 -40px; border-collapse: collapse; table-layout: fixed; }
+.components > thead > tr > th:first-child, .components > tbody > tr > td:first-child { padding-left: 40px; }
+.components > tbody > tr > td { border-top: 1px solid var(--ui-line); padding: 24px 20px; vertical-align: top; }
+.components > tbody > .group-row > td { padding: 18px 40px 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ui-muted); background: var(--ui-bg); }
+.name-cell { width: 30%; font-size: 14px; }
+.name-cell b { display: block; font-weight: 600; }
+.name-cell .sub { display: block; color: var(--ui-muted); font-size: 12.5px; }
+.name-cell .desc { margin-top: 10px; font-size: 13px; }
+.name-cell details { margin-top: 10px; }
+.name-cell summary { cursor: pointer; font-size: 12.5px; color: var(--ui-muted); }
+.preview-cell { padding-right: 40px !important; }
+.stage { position: relative; width: 100%; overflow: hidden; border-radius: 10px; border: 1px solid var(--ui-line); }
 .scaled { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.inline { border-radius: 20px; border: 1.5px solid var(--border); background: var(--bg-primary); overflow-x: auto; }
-.notes { font-size: 14px; }
-.notes p:first-child { margin-top: 0; }
-.downloads { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
-.dl { display: flex; flex-direction: column; gap: 2px; text-decoration: none; color: var(--text-primary); background: var(--bg-surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 12px; font-size: 13px; }
-.dl span:last-child { color: var(--text-muted); }
-.dl:hover { border-color: var(--border-strong); }
-.thumb { display: grid; place-items: center; height: 110px; border-radius: 14px; background: #F3EEDF; margin-bottom: 8px; overflow: hidden; }
-.thumb.dark { background: #003D30; }
-.thumb img { max-width: 80%; max-height: 80%; object-fit: contain; }
-footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
-@media (max-width: 760px) {
-  .piece, .spec { grid-template-columns: 1fr; }
-  .top b { display: none; }
-  .hero { padding: 36px 24px; }
+.stage, .inline { font-family: var(--font-display); color: var(--text-primary); }
+.inline { border-radius: 10px; border: 1px solid var(--ui-line); background: var(--bg-primary); overflow-x: auto; }
+.tiles { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+.tiles a { display: flex; flex-direction: column; gap: 4px; text-decoration: none; font-size: 12.5px; }
+.tiles .muted { margin: 0; font-size: 12px; }
+.tile { display: grid; place-items: center; height: 130px; border-radius: 10px; border: 1px solid var(--ui-line); background: #FAF9F6; overflow: hidden; margin-bottom: 4px; }
+.tile.dark { background: #003D30; }
+.tile img { max-width: 78%; max-height: 78%; object-fit: contain; }
+.tiles a:hover .tile { border-color: var(--ui-muted); }
+@media (max-width: 860px) {
+  .app { display: block; }
+  .side { position: sticky; z-index: 5; height: auto; padding: 8px; background: var(--ui-bg); border-bottom: 1px solid var(--ui-line); display: flex; align-items: center; gap: 8px; }
+  .brand { padding: 4px; } .brand span, .side .hint { display: none; }
+  .side nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .side nav a { white-space: nowrap; }
+  .side nav hr { display: none; }
+  .side .theme { margin: 0; flex: none; }
+  main { padding: 8px; }
+  section { padding: 28px 18px 32px; }
+  .cover-frame { margin: 0 -18px 24px; }
+  .components, .components > tbody, .components > tbody > tr, .components > tbody > tr > td { display: block; width: auto; margin: 0; }
+  .components > thead { display: none; }
+  .components > tbody > tr > td { padding: 16px 18px !important; }
+  .components .name-cell { border-top: 1px solid var(--ui-line); padding-bottom: 0 !important; }
+  .components .preview-cell { border-top: 0; }
+  table.list > thead { display: none; }
+  table.list > tbody > tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--ui-line); padding: 6px 0; }
+  table.list > tbody > tr > td { border: 0; padding: 4px 6px; }
+  table.list td:first-child, table.list td.usage, table.list td.sample { grid-column: 1 / -1; }
   .inline > div { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 12px !important; gap: 10px !important; }
   .inline figure { padding: 16px !important; height: 130px !important; gap: 12px !important; }
   .inline img { max-width: 100%; object-fit: contain; }
   .inline figure:has(img + img) img { max-width: 28%; }
 }
 </style>
-<script>
-  // Follow the device theme, like the site.
-  const mq = matchMedia('(prefers-color-scheme: dark)')
-  const set = () => document.documentElement.dataset.theme = mq.matches ? 'dark' : 'light'
-  set(); mq.addEventListener('change', set)
-</script>
 </head>
 <body>
-<div class="top"><div class="top-in">
-  <a href="/" aria-label="Dink Over Coffee home"><picture><source srcset="/logo-outline.svg" media="(prefers-color-scheme: dark)"><img src="/logo.svg" alt=""></picture></a>
-  <b>Brand book</b>
-  <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#colour">Colour</a><a href="#type">Typography</a><a href="#space">Spacing and corners</a><a href="#brand">Logo and motifs</a><a href="#templates">Templates</a><a href="#social">Social media</a><a href="#copy">Copy bank</a><a href="#interface">Interface pieces</a><a href="#downloads">Downloads</a></nav>
+<div class="app">
+<aside class="side">
+  <a class="brand" href="/"><img src="/logo.svg" alt="Dink Over Coffee"><span>Dink Over Coffee brand book</span></a>
+  <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#colors">Colors</a><a href="#typography">Typography</a><a href="#spacing">Spacing</a><a href="#radius">Corner radius</a><a href="#borders">Borders and shadows</a><a href="#components">Components</a><a href="#assets">Assets</a><hr><a href="#social-media">Social media</a><a href="#copy-bank">Copy bank</a></nav>
+  <div class="theme" role="group" aria-label="Preview theme"><button type="button" data-t="light" aria-pressed="true">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div>
+  <p class="hint">Switches the site colours in the previews. Social art stays fixed.</p>
+</aside>
+<main><div class="panel">
+<section id="overview"><h2>Overview</h2><div class="cover-frame"><div class="stage" style="aspect-ratio:960/340;max-width:2000px;background:var(--bg-primary);border:0;border-radius:0"><div class="scaled" data-w="960" style="width:960px;height:340px"><style>
+.cover .wrap{position:relative;width:960px;height:340px;overflow:hidden}
+.cover svg{position:absolute;left:0;top:0}
+.cover .forest{fill:var(--art-forest)}
+.cover .lime{fill:var(--art-lime)}
+.cover .mint{fill:var(--art-mint)}
+.cover .coffee{fill:var(--art-coffee)}
+.cover .panel{rx:var(--radius-panel)}
+.cover .card{rx:var(--radius-card)}
+.cover .chip{rx:var(--radius-chip)}
+.cover .line{stroke:var(--art-mint);stroke-opacity:.45;stroke-width:1.5px;fill:none}
+.cover .net{stroke:var(--art-lime);stroke-width:3px;stroke-dasharray:2 6}
+.cover .text{position:absolute;left:40px;bottom:32px;max-width:880px}
+.cover h1{margin:0;font-family:var(--font-display);font-weight:900;font-size:64px;line-height:.95;letter-spacing:-.02em;color:var(--text-primary)}
+.cover p{margin:12px 0 0;font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text-muted)}
+</style>
+<div class="cover"><div class="wrap">
+<!--
+blocks: art-forest 560x112 (radius-panel), art-lime pill 196x112 (rx 56), art-mint 136x112 (radius-card), art-coffee 48x48 (radius-chip)
+arrangement: top-band skeleton (the two-line name at 64px is wider than 440px), a strip of unequal bands bleeding off the right edge
+pattern: literal motif, the court: the brand draws a true 20x44 ft court on its forest panels, so the slab carries its baseline, kitchen lines and a lime net
+scales: space-5 (20px) gaps and insets, radius-panel 36, radius-card 28, radius-chip 16, border-hairline 1.5px
+-->
+<svg width="960" height="160" viewBox="0 0 960 160" aria-hidden="true">
+ <rect class="forest panel" x="-36" y="24" width="596" height="112"/>
+ <rect class="line" x="20" y="44" width="520" height="72"/>
+ <path class="line" d="M197 44V116M363 44V116M20 80H197M363 80H540"/>
+ <path class="net" d="M280 40V120"/>
+ <rect class="lime" x="580" y="24" width="196" height="112" rx="56"/>
+ <rect class="mint card" x="796" y="24" width="184" height="112"/>
+ <rect class="coffee chip" x="822" y="64" width="48" height="48" transform="rotate(45 846 88)"/>
+</svg>
+<div class="text"><h1>Dink Over Coffee<br>brand book</h1><p>show up solo, leave with a crew</p></div>
 </div></div>
-<main>
-<div class="hero on-block">
-  <span class="hand">show up solo, leave with a crew</span>
-  <h1>Dink Over Coffee<br>brand book</h1>
-  <p>Colours, logos, type, templates and copy for anything we put out: the site, Instagram, WhatsApp and print.</p>
-</div>
-<section id="overview"><h2>Overview</h2><div class="prose"><p>Dink Over Coffee is a pickleball community: energetic on court, warm after. The brand should feel like a Sunday morning session, with loud colour where people decide and calm where they fill in forms. These rules apply to the website, Instagram, WhatsApp and anything printed.</p>
+</div></div></div><div class="doc"><p>Dink Over Coffee is a pickleball community: energetic on court, warm after. The brand should feel like a Sunday morning session, with loud colour where people decide and calm where they fill in forms. These rules apply to the website, Instagram, WhatsApp and anything printed.</p>
 <h2>The idea in one line</h2>
 <p><strong>Dink</strong> (n.): a soft shot that drops into the kitchen. <strong>Coffee</strong> (n.): what happens after. <strong>Together</strong>: a reason to show up every week.</p>
 <p>Phonetic line, used under the wordmark: <code>\ dingk · oh-ver · kaw-fee \</code></p>
@@ -480,145 +534,117 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
 </ul>
 <p>The live page is at dinkovercoffee.com/brand. Its sources are in <code>docs/brand/</code>; run <code>npm run brand</code> in <code>frontend/</code> after editing them.</p>
 </div></section>
-<section id="colour"><h2>Colour</h2><h3>Fixed brand art (social, print, logo)</h3><ul class="swatches"><li class="sw"><span class="chip" style="background:#003D30"></span>
-  <div><code>art-forest</code><span class="hex">#003D30</span><p>Fixed brand art (social posts, stories, OG card): the forest block and ink. Same in every theme.</p></div></li><li class="sw"><span class="chip" style="background:#F3EEDF"></span>
-  <div><code>art-cream</code><span class="hex">#F3EEDF</span><p>Fixed art: canvas ground and type on art-forest (10.6:1).</p></div></li><li class="sw"><span class="chip" style="background:#FBF8EF"></span>
-  <div><code>art-paper</code><span class="hex">#FBF8EF</span><p>Fixed art: table and card fills on cream.</p></div></li><li class="sw"><span class="chip" style="background:#EFE9D8"></span>
-  <div><code>art-cream-alt</code><span class="hex">#EFE9D8</span><p>Fixed art: 2nd/3rd place tiles.</p></div></li><li class="sw"><span class="chip" style="background:#00805F"></span>
-  <div><code>art-green</code><span class="hex">#00805F</span><p>Fixed art: rank labels, positive +/-, photo fallback. On cream it is 4.26:1: bold 19px+ or 24px+ only.</p></div></li><li class="sw"><span class="chip" style="background:#A8EDD0"></span>
-  <div><code>art-mint</code><span class="hex">#A8EDD0</span><p>Fixed art: stat lines on forest (9.2:1), 1st-place tile.</p></div></li><li class="sw"><span class="chip" style="background:#DDF870"></span>
-  <div><code>art-lime</code><span class="hex">#DDF870</span><p>Fixed art: pills, champ sticker, handwritten line and URL on forest (10.4:1).</p></div></li><li class="sw"><span class="chip" style="background:#C9E9DC"></span>
-  <div><code>art-mist</code><span class="hex">#C9E9DC</span><p>Fixed art: meta line (event · date · venue) on forest (9.5:1).</p></div></li><li class="sw"><span class="chip" style="background:#3C5A50"></span>
-  <div><code>art-muted</code><span class="hex">#3C5A50</span><p>Fixed art: table heads and small print on cream (6.5:1).</p></div></li><li class="sw"><span class="chip" style="background:#CED3BE"></span>
-  <div><code>art-line</code><span class="hex">#CED3BE</span><p>Fixed art: 1.5px table borders on cream.</p></div></li><li class="sw"><span class="chip" style="background:#7A4B2A"></span>
-  <div><code>art-coffee</code><span class="hex">#7A4B2A</span><p>Fixed art: Caveat notes on cream (6.3:1).</p></div></li><li class="sw"><span class="chip" style="background:#C0342A"></span>
-  <div><code>art-red</code><span class="hex">#C0342A</span><p>Fixed art: negative +/- on paper (5.0:1).</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span>
-  <div><code>logo-forest</code><span class="hex">#003D30</span><p>Inside the logo only: the two outer leaves and the wordmark in light.</p></div></li><li class="sw"><span class="chip" style="background:#00B08A"></span>
-  <div><code>logo-green</code><span class="hex">#00B08A</span><p>Inside the logo only: the diamond and dot. Not a text colour.</p></div></li><li class="sw"><span class="chip" style="background:#B6FF49"></span>
-  <div><code>logo-lime</code><span class="hex">#B6FF49</span><p>Inside the logo only: the inner chevron. Everywhere else lime is #DDF870.</p></div></li><li class="sw"><span class="chip" style="background:#EAFEF6"></span>
-  <div><code>logo-paper</code><span class="hex">#EAFEF6</span><p>Inside the outline logo only: the wordmark on dark grounds.</p></div></li></ul>
-<h3>Brand surfaces</h3><ul class="swatches"><li class="sw"><span class="chip" style="background:#DDF870"></span>
-  <div><code>lime</code><span class="hex">#DDF870</span><p>The signature highlight: stickers, the On court pill, the champ badge. Always with on-lime.</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span>
-  <div><code>on-lime</code><span class="hex">#003D30</span><p>Text on lime (10.4:1).</p></div></li><li class="sw"><span class="chip" style="background:#A8EDD0"></span><span class="chip" style="background:#1B4A3D"></span>
-  <div><code>mint</code><span class="hex">#A8EDD0 / #1B4A3D</span><p>Perks strip, success pills. Always with on-mint.</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#EAFEF6"></span>
-  <div><code>on-mint</code><span class="hex">#003D30 / #EAFEF6</span><p>Text on mint (9.2:1 light, 9.6:1 dark).</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#12352B"></span>
-  <div><code>block</code><span class="hex">#003D30 / #12352B</span><p>The big forest panels (hero, footer, confirmation). Dark adds a mint hairline edge.</p></div></li><li class="sw"><span class="chip" style="background:#F3EEDF"></span><span class="chip" style="background:#EAFEF6"></span>
-  <div><code>on-block</code><span class="hex">#F3EEDF / #EAFEF6</span><p>Text on block (10.6:1 light, 12.7:1 dark).</p></div></li><li class="sw"><span class="chip" style="background:#DCE9E2"></span><span class="chip" style="background:#C6DDD3"></span>
-  <div><code>on-block-muted</code><span class="hex">#DCE9E2 / #C6DDD3</span><p>Secondary text on block (9.8:1 light, 9.4:1 dark).</p></div></li><li class="sw"><span class="chip" style="background:#7A4B2A"></span><span class="chip" style="background:#E3B07E"></span>
-  <div><code>coffee</code><span class="hex">#7A4B2A / #E3B07E</span><p>Handwritten Caveat notes and the coffee perk only, on bg-primary/bg-surface (6.3:1 light, 9.6:1 dark).</p></div></li><li class="sw"><span class="chip" style="background:#DDF870"></span><span class="chip" style="background:#0F2018"></span>
-  <div><code>header</code><span class="hex">#DDF870 / #0F2018</span><p>Top bar ground: lime in light, deep green in dark.</p></div></li><li class="sw"><span class="chip" style="background:#A8EDD0"></span><span class="chip" style="background:#0F2620"></span>
-  <div><code>strip</code><span class="hex">#A8EDD0 / #0F2620</span><p>Perks ticker ground.</p></div></li></ul>
-<h3>Text and backgrounds</h3><ul class="swatches"><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#EAFEF6"></span>
-  <div><code>text-primary</code><span class="hex">#003D30 / #EAFEF6</span><p>Body and headings on bg-primary, bg-surface, bg-surface-alt (10.6:1 light, 17.9:1 dark).</p></div></li><li class="sw"><span class="chip" style="background:#00805F"></span><span class="chip" style="background:#A8EDD0"></span>
-  <div><code>text-secondary</code><span class="hex">#00805F / #A8EDD0</span><p>Secondary text and links on bg-surface. Light: 4.26:1 on cream, so 19px bold or 24px+ there; dark mint reads 11.9:1.</p></div></li><li class="sw"><span class="chip" style="background:#3C5A50"></span><span class="chip" style="background:#9DB8AD"></span>
-  <div><code>text-muted</code><span class="hex">#3C5A50 / #9DB8AD</span><p>Meta lines, captions, table heads on bg-primary and bg-surface (6.5:1 light, 7.5:1 dark).</p></div></li><li class="sw"><span class="chip" style="background:#DDF870"></span><span class="chip" style="background:#003D30"></span>
-  <div><code>text-inverse</code><span class="hex">#DDF870 / #003D30</span><p>Text on interactive only (lime on forest in light, forest on lime in dark). Never anywhere else.</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#002118"></span>
-  <div><code>text-on-brand</code><span class="hex">#003D30 / #002118</span><p>Text on bg-brand / brand-200 fills.</p></div></li><li class="sw"><span class="chip" style="background:#F3EEDF"></span><span class="chip" style="background:#0A1410"></span>
-  <div><code>bg-primary</code><span class="hex">#F3EEDF / #0A1410</span><p>Page ground: warm cream in light, near-black green in dark.</p></div></li><li class="sw"><span class="chip" style="background:#ECE6D3"></span><span class="chip" style="background:#0F201A"></span>
-  <div><code>bg-secondary</code><span class="hex">#ECE6D3 / #0F201A</span><p>Alternate page bands.</p></div></li><li class="sw"><span class="chip" style="background:#FBF8EF"></span><span class="chip" style="background:#12261F"></span>
-  <div><code>bg-surface</code><span class="hex">#FBF8EF / #12261F</span><p>Cards on the page ground (.card).</p></div></li><li class="sw"><span class="chip" style="background:#EFE9D8"></span><span class="chip" style="background:#183028"></span>
-  <div><code>bg-surface-alt</code><span class="hex">#EFE9D8 / #183028</span><p>Hover rows, inset wells, ghost-button hover.</p></div></li><li class="sw"><span class="chip" style="background:#A8EDD0"></span><span class="chip" style="background:#1B4A3D"></span>
-  <div><code>bg-brand</code><span class="hex">#A8EDD0 / #1B4A3D</span><p>Mint brand band; pair with text-on-brand.</p></div></li></ul>
-<h3>Interactive and borders</h3><ul class="swatches"><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#DDF870"></span>
-  <div><code>interactive</code><span class="hex">#003D30 / #DDF870</span><p>Primary buttons. Always with text-inverse.</p></div></li><li class="sw"><span class="chip" style="background:#005C48"></span><span class="chip" style="background:#E9FCA0"></span>
-  <div><code>interactive-hover</code><span class="hex">#005C48 / #E9FCA0</span><p>Primary button hover.</p></div></li><li class="sw"><span class="chip" style="background:#00281F"></span><span class="chip" style="background:#C8E65A"></span>
-  <div><code>interactive-pressed</code><span class="hex">#00281F / #C8E65A</span><p>Primary button pressed.</p></div></li><li class="sw"><span class="chip" style="background:#A8EDD0"></span><span class="chip" style="background:#1B4A3D"></span>
-  <div><code>interactive-secondary</code><span class="hex">#A8EDD0 / #1B4A3D</span><p>Secondary fills (mint chips).</p></div></li><li class="sw"><span class="chip" style="background:#DDF870"></span>
-  <div><code>interactive-accent</code><span class="hex">#DDF870</span><p>Lime accent fills; text on it is on-lime.</p></div></li><li class="sw"><span class="chip" style="background:#C7D0C4"></span><span class="chip" style="background:#32463E"></span>
-  <div><code>interactive-disabled</code><span class="hex">#C7D0C4 / #32463E</span><p>Disabled control fill.</p></div></li><li class="sw"><span class="chip" style="background:#CED3BE"></span><span class="chip" style="background:#315246"></span>
-  <div><code>border</code><span class="hex">#CED3BE / #315246</span><p>1.5px card and input borders. Decorative; never the only cue.</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#A8EDD0"></span>
-  <div><code>border-strong</code><span class="hex">#003D30 / #A8EDD0</span><p>Ghost buttons, inputs at focus, sticker dashes.</p></div></li><li class="sw"><span class="chip" style="background:#E2E0CE"></span><span class="chip" style="background:#1C3028"></span>
-  <div><code>border-subtle</code><span class="hex">#E2E0CE / #1C3028</span><p>Row dividers inside cards.</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#DDF870"></span>
-  <div><code>border-focus</code><span class="hex">#003D30 / #DDF870</span><p>3px focus outline, 3px offset. Turns lime inside forest blocks.</p></div></li></ul>
-<h3>Status and skill</h3><ul class="swatches"><li class="sw"><span class="chip" style="background:#00805F"></span><span class="chip" style="background:#2FD79F"></span>
-  <div><code>success</code><span class="hex">#00805F / #2FD79F</span><p>Positive point difference, confirmed states. Always with a word or sign (+12).</p></div></li><li class="sw"><span class="chip" style="background:#DDF870"></span>
-  <div><code>warning</code><span class="hex">#DDF870</span><p>Warning chip fill (lime) with on-lime text.</p></div></li><li class="sw"><span class="chip" style="background:#F4FAD2"></span><span class="chip" style="background:#1E280E"></span>
-  <div><code>warning-subtle</code><span class="hex">#F4FAD2 / #1E280E</span><p>Warning banner ground.</p></div></li><li class="sw"><span class="chip" style="background:#586812"></span><span class="chip" style="background:#DDF870"></span>
-  <div><code>warning-muted</code><span class="hex">#586812 / #DDF870</span><p>Warning text on warning-subtle.</p></div></li><li class="sw"><span class="chip" style="background:#C0342A"></span><span class="chip" style="background:#FF8A80"></span>
-  <div><code>error</code><span class="hex">#C0342A / #FF8A80</span><p>Errors and negative point difference on bg-primary/bg-surface (4.8:1 light, 8.2:1 dark). Use white text on an error fill.</p></div></li><li class="sw"><span class="chip" style="background:#FAE4DE"></span><span class="chip" style="background:#341614"></span>
-  <div><code>error-subtle</code><span class="hex">#FAE4DE / #341614</span><p>Error banner and badge ground; text is error.</p></div></li><li class="sw"><span class="chip" style="background:#1E62C4"></span><span class="chip" style="background:#78AFFF"></span>
-  <div><code>info</code><span class="hex">#1E62C4 / #78AFFF</span><p>Informational links and notes (5.0:1 light, 8.4:1 dark).</p></div></li><li class="sw"><span class="chip" style="background:#00805F"></span><span class="chip" style="background:#A8EDD0"></span>
-  <div><code>skill-beginner</code><span class="hex">#00805F / #A8EDD0</span><p>Beginner chip fill; text-inverse on it.</p></div></li><li class="sw"><span class="chip" style="background:#005C48"></span><span class="chip" style="background:#2FD79F"></span>
-  <div><code>skill-intermediate</code><span class="hex">#005C48 / #2FD79F</span><p>Intermediate chip fill.</p></div></li><li class="sw"><span class="chip" style="background:#00281F"></span><span class="chip" style="background:#DDF870"></span>
-  <div><code>skill-advanced</code><span class="hex">#00281F / #DDF870</span><p>Advanced chip fill.</p></div></li></ul>
-<h3>Green scale</h3><ul class="swatches"><li class="sw"><span class="chip" style="background:#ECFAF3"></span><span class="chip" style="background:#002118"></span>
-  <div><code>brand-50</code><span class="hex">#ECFAF3 / #002118</span><p>Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</p></div></li><li class="sw"><span class="chip" style="background:#D6F6E7"></span><span class="chip" style="background:#003024"></span>
-  <div><code>brand-100</code><span class="hex">#D6F6E7 / #003024</span><p>Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</p></div></li><li class="sw"><span class="chip" style="background:#A8EDD0"></span><span class="chip" style="background:#003F2E"></span>
-  <div><code>brand-200</code><span class="hex">#A8EDD0 / #003F2E</span><p>Mint in light.</p></div></li><li class="sw"><span class="chip" style="background:#6FDBB2"></span><span class="chip" style="background:#097343"></span>
-  <div><code>brand-300</code><span class="hex">#6FDBB2 / #097343</span><p>Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</p></div></li><li class="sw"><span class="chip" style="background:#2FC497"></span><span class="chip" style="background:#05AD86"></span>
-  <div><code>brand-400</code><span class="hex">#2FC497 / #05AD86</span><p>Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</p></div></li><li class="sw"><span class="chip" style="background:#00B08A"></span><span class="chip" style="background:#2FD79F"></span>
-  <div><code>brand-500</code><span class="hex">#00B08A / #2FD79F</span><p>The logo's green (#00B08A in light). Fills and marks only: 2.4:1 on cream, never small text.</p></div></li><li class="sw"><span class="chip" style="background:#00805F"></span><span class="chip" style="background:#61FEB4"></span>
-  <div><code>brand-600</code><span class="hex">#00805F / #61FEB4</span><p>Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</p></div></li><li class="sw"><span class="chip" style="background:#005C48"></span><span class="chip" style="background:#9EF8D4"></span>
-  <div><code>brand-700</code><span class="hex">#005C48 / #9EF8D4</span><p>Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</p></div></li><li class="sw"><span class="chip" style="background:#003D30"></span><span class="chip" style="background:#C8FBE8"></span>
-  <div><code>brand-800</code><span class="hex">#003D30 / #C8FBE8</span><p>Forest in light: the brand's ink.</p></div></li><li class="sw"><span class="chip" style="background:#00281F"></span><span class="chip" style="background:#EAFEF6"></span>
-  <div><code>brand-900</code><span class="hex">#00281F / #EAFEF6</span><p>Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</p></div></li></ul></section>
-<section id="type"><h2>Typography</h2><h3>Web</h3><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:64px;font-weight:900;line-height:0.95;letter-spacing:-0.02em;text-transform:uppercase;">SHOW UP SOLO</div>
-  <div class="spec-meta"><code>display-xl</code> Lexend 900 · 72px (shown at 64px) · 0.95<p>Hero only, uppercase. Fluid clamp(2.5rem, 5vw, 4.5rem); 72px is its ceiling.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:48px;font-weight:900;line-height:1;letter-spacing:-0.01em;">Sunday DUPR morning</div>
-  <div class="spec-meta"><code>heading-lg</code> Lexend 900 · 48px · 1<p>Page titles. clamp(2rem, 3.4vw, 3rem).</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:32px;font-weight:800;line-height:1.25;letter-spacing:-0.01em;">This week's sessions</div>
-  <div class="spec-meta"><code>heading-md</code> Lexend 800 · 32px · 1.25<p>Section titles. clamp(1.5rem, 2.4vw, 2rem).</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:12px;font-weight:700;line-height:16px;letter-spacing:0.18em;text-transform:uppercase;">WALL OF FAME</div>
-  <div class="spec-meta"><code>eyebrow</code> Lexend 700 · 12px · 16px<p>Uppercase label above a heading.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:14px;font-weight:800;line-height:20px;letter-spacing:0.1em;text-transform:uppercase;">BOOK A SPOT</div>
-  <div class="spec-meta"><code>button</code> Lexend 800 · 14px · 20px<p>btn-primary / btn-lime labels, uppercase.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:15px;font-weight:400;line-height:1.7;">No partner needed. Turn up, get rotated in, stay for coffee.</div>
-  <div class="spec-meta"><code>body</code> Lexend 400 · 15px · 1.7<p>Running text.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:14px;font-weight:600;line-height:20px;">Sat 7:00 am · 8 spots left</div>
-  <div class="spec-meta"><code>small</code> Lexend 600 · 14px · 20px<p>Card meta, perks strip (700).</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:11px;font-weight:700;line-height:16px;text-transform:uppercase;">BEGINNER</div>
-  <div class="spec-meta"><code>text-2xs</code> Lexend 700 · 11px · 16px<p>Chips and eyebrow-size labels. The floor on public pages.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:10px;font-weight:600;line-height:14px;">incl. GST</div>
-  <div class="spec-meta"><code>text-3xs</code> Lexend 600 · 10px · 14px<p>Fine print inside admin only.</p></div></div>
-<h3>Hand</h3><div class="spec"><div class="spec-sample" style="font-family:var(--font-hand);font-size:30px;font-weight:700;line-height:1.1;">this is just the warm up</div>
-  <div class="spec-meta"><code>hand-note</code> Caveat 700 · 30px · 1.1<p>One short Caveat aside per section, coffee colour, rotated -2 to -6deg. Never for anything people must read to act.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-hand);font-size:24px;font-weight:700;line-height:1.1;">share it on instagram →</div>
-  <div class="spec-meta"><code>hand-link</code> Caveat 700 · 24px · 1.1<p>Quiet secondary action written as a note.</p></div></div>
-<h3>Social (1080 px canvas)</h3><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:64px;font-weight:900;line-height:1;">PUNEETH</div>
-  <div class="spec-meta"><code>social-champ</code> Lexend 900 · 112px (shown at 64px) · 1<p>Story champion name, uppercase, shrinks to 56px to fit.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:64px;font-weight:900;line-height:1.05;">Sunday DUPR morning</div>
-  <div class="spec-meta"><code>social-title</code> Lexend 900 · 64px · 1.05<p>Post title on the forest block.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:40px;font-weight:800;line-height:1.1;">Pramod</div>
-  <div class="spec-meta"><code>social-podium-name</code> Lexend 800 · 40px · 1.1<p>Podium names.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:38px;font-weight:600;line-height:1.2;">5 wins · 1 loss · +36 points</div>
-  <div class="spec-meta"><code>social-stat</code> Lexend 600 · 38px · 1.2<p>Stat line in art-mint on forest.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:32px;font-weight:800;line-height:1.2;">dinkovercoffee.com/fame</div>
-  <div class="spec-meta"><code>social-url</code> Lexend 800 · 32px · 1.2<p>Footer URL, lime on forest or forest on cream.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:30px;font-weight:600;line-height:1.3;">Sunday DUPR morning · 14 Dec · Koramangala</div>
-  <div class="spec-meta"><code>social-meta</code> Lexend 600 · 30px · 1.3<p>Event · date · venue line.</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-display);font-size:24px;font-weight:800;line-height:1.2;letter-spacing:0.04em;">FINAL</div>
-  <div class="spec-meta"><code>social-label</code> Lexend 800 · 24px · 1.2<p>Pills and wordmark line (26-28px).</p></div></div><div class="spec"><div class="spec-sample" style="font-family:var(--font-hand);font-size:58px;font-weight:700;line-height:1;">king / queen of the court</div>
-  <div class="spec-meta"><code>social-hand</code> Caveat 700 · 58px · 1<p>Caveat line in lime on forest (50-58px).</p></div></div></section>
-<section id="space"><h2>Spacing and corners</h2><table><thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead><tbody><tr><td><code>space-1</code></td><td>4px</td><td>Icon to label.</td></tr><tr><td><code>space-2</code></td><td>8px</td><td>Chip padding, tight stacks.</td></tr><tr><td><code>space-3</code></td><td>12px</td><td>Between related lines.</td></tr><tr><td><code>space-4</code></td><td>16px</td><td>Phone page gutter (px-4).</td></tr><tr><td><code>space-5</code></td><td>20px</td><td>Card padding (.card p-5); phone gutter on most pages.</td></tr><tr><td><code>space-6</code></td><td>24px</td><td>Button side padding; between cards.</td></tr><tr><td><code>space-10</code></td><td>40px</td><td>Desktop page gutter.</td></tr><tr><td><code>space-16</code></td><td>64px</td><td>Between page sections.</td></tr><tr><td><code>social-margin</code></td><td>72px</td><td>Outer margin on 1080px social canvases.</td></tr><tr><td><code>story-safe-top</code></td><td>230px</td><td>Instagram story: keep text out of the top 230px (profile bar).</td></tr><tr><td><code>story-safe-bottom</code></td><td>260px</td><td>Instagram story: keep text out of the bottom 260px (reply bar).</td></tr><tr><td><code>radius-chip</code></td><td>16px</td><td>Compact cards (rounded-2xl).</td></tr><tr><td><code>radius-card</code></td><td>28px</td><td>Cards (.card).</td></tr><tr><td><code>radius-panel</code></td><td>36px</td><td>Forest block panels (.block-panel).</td></tr><tr><td><code>radius-social-tile</code></td><td>32px</td><td>Podium tiles and tables on social canvases.</td></tr><tr><td><code>radius-social-block</code></td><td>44px</td><td>Forest header block on the 1080x1350 post.</td></tr><tr><td><code>radius-social-photo</code></td><td>48px</td><td>Photo frame on the story.</td></tr><tr><td><code>radius-full</code></td><td>9999px</td><td>Buttons, inputs, pills: fully round.</td></tr><tr><td><code>border-hairline</code></td><td>1.5px</td><td>Every card, input, ghost button and sticker.</td></tr><tr><td><code>focus-ring</code></td><td>3px</td><td>Focus outline width, offset 3px.</td></tr></tbody></table></section>
-<section id="brand"><h2>Logo and motifs</h2><article class="piece" id="logo">
-  <header><h3>Logo</h3><p>Full logo and mark, light and dark grounds</p></header>
-  <div class="inline"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px">
- <figure style="margin:0;background:var(--art-cream);border-radius:28px;padding:36px;display:grid;place-items:center;height:180px"><img src="/logo-full.svg" alt="Dink Over Coffee full logo on cream" style="height:110px"></figure>
- <figure style="margin:0;background:var(--art-forest);border-radius:28px;padding:36px;display:grid;place-items:center;height:180px"><img src="/logo-outline-full.svg" alt="Dink Over Coffee outline logo on forest" style="height:110px"></figure>
- <figure style="margin:0;background:var(--art-lime);border-radius:28px;display:flex;gap:28px;align-items:center;justify-content:center;height:180px"><img src="/logo.svg" alt="Mark on lime" style="height:64px"><img src="/logo.svg" alt="" style="height:40px"><img src="/logo.svg" alt="" style="height:24px"></figure>
- <figure style="margin:0;background:var(--art-mint);border-radius:28px;display:flex;gap:28px;align-items:center;justify-content:center;height:180px"><img src="/logo-full.svg" alt="Full logo on mint" style="height:90px"></figure>
-</div>
-</div>
-  <div class="notes"><p>The Dink Over Coffee logo: use the supplied SVGs, never a redraw.</p>
-<ul>
+<section id="colors"><h2>Colors</h2><h3>Brand art</h3><p class="muted">Fixed colours for social posts, print and the logo. Same in both themes.</p>
+<table class="list"><thead><tr><th>Name</th><th>Light</th><th>Dark</th><th>Usage</th></tr></thead><tbody>
+<tr><td><code>art-forest</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="usage">Fixed brand art (social posts, stories, OG card): the forest block and ink. Same in every theme.</td></tr><tr><td><code>art-cream</code></td><td class="val"><span class="sw" style="background:#F3EEDF" title="#F3EEDF"></span><span>#F3EEDF</span></td><td class="val"><span class="sw" style="background:#F3EEDF" title="#F3EEDF"></span><span>#F3EEDF</span></td><td class="usage">Fixed art: canvas ground and type on art-forest (10.6:1).</td></tr><tr><td><code>art-paper</code></td><td class="val"><span class="sw" style="background:#FBF8EF" title="#FBF8EF"></span><span>#FBF8EF</span></td><td class="val"><span class="sw" style="background:#FBF8EF" title="#FBF8EF"></span><span>#FBF8EF</span></td><td class="usage">Fixed art: table and card fills on cream.</td></tr><tr><td><code>art-cream-alt</code></td><td class="val"><span class="sw" style="background:#EFE9D8" title="#EFE9D8"></span><span>#EFE9D8</span></td><td class="val"><span class="sw" style="background:#EFE9D8" title="#EFE9D8"></span><span>#EFE9D8</span></td><td class="usage">Fixed art: 2nd/3rd place tiles.</td></tr><tr><td><code>art-green</code></td><td class="val"><span class="sw" style="background:#00805F" title="#00805F"></span><span>#00805F</span></td><td class="val"><span class="sw" style="background:#00805F" title="#00805F"></span><span>#00805F</span></td><td class="usage">Fixed art: rank labels, positive +/-, photo fallback. On cream it is 4.26:1: bold 19px+ or 24px+ only.</td></tr><tr><td><code>art-mint</code></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="usage">Fixed art: stat lines on forest (9.2:1), 1st-place tile.</td></tr><tr><td><code>art-lime</code></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">Fixed art: pills, champ sticker, handwritten line and URL on forest (10.4:1).</td></tr><tr><td><code>art-mist</code></td><td class="val"><span class="sw" style="background:#C9E9DC" title="#C9E9DC"></span><span>#C9E9DC</span></td><td class="val"><span class="sw" style="background:#C9E9DC" title="#C9E9DC"></span><span>#C9E9DC</span></td><td class="usage">Fixed art: meta line (event · date · venue) on forest (9.5:1).</td></tr><tr><td><code>art-muted</code></td><td class="val"><span class="sw" style="background:#3C5A50" title="#3C5A50"></span><span>#3C5A50</span></td><td class="val"><span class="sw" style="background:#3C5A50" title="#3C5A50"></span><span>#3C5A50</span></td><td class="usage">Fixed art: table heads and small print on cream (6.5:1).</td></tr><tr><td><code>art-line</code></td><td class="val"><span class="sw" style="background:#CED3BE" title="#CED3BE"></span><span>#CED3BE</span></td><td class="val"><span class="sw" style="background:#CED3BE" title="#CED3BE"></span><span>#CED3BE</span></td><td class="usage">Fixed art: 1.5px table borders on cream.</td></tr><tr><td><code>art-coffee</code></td><td class="val"><span class="sw" style="background:#7A4B2A" title="#7A4B2A"></span><span>#7A4B2A</span></td><td class="val"><span class="sw" style="background:#7A4B2A" title="#7A4B2A"></span><span>#7A4B2A</span></td><td class="usage">Fixed art: Caveat notes on cream (6.3:1).</td></tr><tr><td><code>art-red</code></td><td class="val"><span class="sw" style="background:#C0342A" title="#C0342A"></span><span>#C0342A</span></td><td class="val"><span class="sw" style="background:#C0342A" title="#C0342A"></span><span>#C0342A</span></td><td class="usage">Fixed art: negative +/- on paper (5.0:1).</td></tr><tr><td><code>logo-forest</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="usage">Inside the logo only: the two outer leaves and the wordmark in light.</td></tr><tr><td><code>logo-green</code></td><td class="val"><span class="sw" style="background:#00B08A" title="#00B08A"></span><span>#00B08A</span></td><td class="val"><span class="sw" style="background:#00B08A" title="#00B08A"></span><span>#00B08A</span></td><td class="usage">Inside the logo only: the diamond and dot. Not a text colour.</td></tr><tr><td><code>logo-lime</code></td><td class="val"><span class="sw" style="background:#B6FF49" title="#B6FF49"></span><span>#B6FF49</span></td><td class="val"><span class="sw" style="background:#B6FF49" title="#B6FF49"></span><span>#B6FF49</span></td><td class="usage">Inside the logo only: the inner chevron. Everywhere else lime is #DDF870.</td></tr><tr><td><code>logo-paper</code></td><td class="val"><span class="sw" style="background:#EAFEF6" title="#EAFEF6"></span><span>#EAFEF6</span></td><td class="val"><span class="sw" style="background:#EAFEF6" title="#EAFEF6"></span><span>#EAFEF6</span></td><td class="usage">Inside the outline logo only: the wordmark on dark grounds.</td></tr>
+</tbody></table>
+<h3>Brand surfaces</h3><p class="muted">The site’s signature fills and the text that goes on them.</p>
+<table class="list"><thead><tr><th>Name</th><th>Light</th><th>Dark</th><th>Usage</th></tr></thead><tbody>
+<tr><td><code>lime</code></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">The signature highlight: stickers, the On court pill, the champ badge. Always with on-lime.</td></tr><tr><td><code>on-lime</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="usage">Text on lime (10.4:1).</td></tr><tr><td><code>mint</code></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="val"><span class="sw" style="background:#1B4A3D" title="#1B4A3D"></span><span>#1B4A3D</span></td><td class="usage">Perks strip, success pills. Always with on-mint.</td></tr><tr><td><code>on-mint</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#EAFEF6" title="#EAFEF6"></span><span>#EAFEF6</span></td><td class="usage">Text on mint (9.2:1 light, 9.6:1 dark).</td></tr><tr><td><code>block</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#12352B" title="#12352B"></span><span>#12352B</span></td><td class="usage">The big forest panels (hero, footer, confirmation). Dark adds a mint hairline edge.</td></tr><tr><td><code>on-block</code></td><td class="val"><span class="sw" style="background:#F3EEDF" title="#F3EEDF"></span><span>#F3EEDF</span></td><td class="val"><span class="sw" style="background:#EAFEF6" title="#EAFEF6"></span><span>#EAFEF6</span></td><td class="usage">Text on block (10.6:1 light, 12.7:1 dark).</td></tr><tr><td><code>on-block-muted</code></td><td class="val"><span class="sw" style="background:#DCE9E2" title="#DCE9E2"></span><span>#DCE9E2</span></td><td class="val"><span class="sw" style="background:#C6DDD3" title="#C6DDD3"></span><span>#C6DDD3</span></td><td class="usage">Secondary text on block (9.8:1 light, 9.4:1 dark).</td></tr><tr><td><code>coffee</code></td><td class="val"><span class="sw" style="background:#7A4B2A" title="#7A4B2A"></span><span>#7A4B2A</span></td><td class="val"><span class="sw" style="background:#E3B07E" title="#E3B07E"></span><span>#E3B07E</span></td><td class="usage">Handwritten Caveat notes and the coffee perk only, on bg-primary/bg-surface (6.3:1 light, 9.6:1 dark).</td></tr><tr><td><code>header</code></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="val"><span class="sw" style="background:#0F2018" title="#0F2018"></span><span>#0F2018</span></td><td class="usage">Top bar ground: lime in light, deep green in dark.</td></tr><tr><td><code>strip</code></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="val"><span class="sw" style="background:#0F2620" title="#0F2620"></span><span>#0F2620</span></td><td class="usage">Perks ticker ground.</td></tr>
+</tbody></table>
+<h3>Text and backgrounds</h3>
+<table class="list"><thead><tr><th>Name</th><th>Light</th><th>Dark</th><th>Usage</th></tr></thead><tbody>
+<tr><td><code>text-primary</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#EAFEF6" title="#EAFEF6"></span><span>#EAFEF6</span></td><td class="usage">Body and headings on bg-primary, bg-surface, bg-surface-alt (10.6:1 light, 17.9:1 dark).</td></tr><tr><td><code>text-secondary</code></td><td class="val"><span class="sw" style="background:#00805F" title="#00805F"></span><span>#00805F</span></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="usage">Secondary text and links on bg-surface. Light: 4.26:1 on cream, so 19px bold or 24px+ there; dark mint reads 11.9:1.</td></tr><tr><td><code>text-muted</code></td><td class="val"><span class="sw" style="background:#3C5A50" title="#3C5A50"></span><span>#3C5A50</span></td><td class="val"><span class="sw" style="background:#9DB8AD" title="#9DB8AD"></span><span>#9DB8AD</span></td><td class="usage">Meta lines, captions, table heads on bg-primary and bg-surface (6.5:1 light, 7.5:1 dark).</td></tr><tr><td><code>text-inverse</code></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="usage">Text on interactive only (lime on forest in light, forest on lime in dark). Never anywhere else.</td></tr><tr><td><code>text-on-brand</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#002118" title="#002118"></span><span>#002118</span></td><td class="usage">Text on bg-brand / brand-200 fills.</td></tr><tr><td><code>bg-primary</code></td><td class="val"><span class="sw" style="background:#F3EEDF" title="#F3EEDF"></span><span>#F3EEDF</span></td><td class="val"><span class="sw" style="background:#0A1410" title="#0A1410"></span><span>#0A1410</span></td><td class="usage">Page ground: warm cream in light, near-black green in dark.</td></tr><tr><td><code>bg-secondary</code></td><td class="val"><span class="sw" style="background:#ECE6D3" title="#ECE6D3"></span><span>#ECE6D3</span></td><td class="val"><span class="sw" style="background:#0F201A" title="#0F201A"></span><span>#0F201A</span></td><td class="usage">Alternate page bands.</td></tr><tr><td><code>bg-surface</code></td><td class="val"><span class="sw" style="background:#FBF8EF" title="#FBF8EF"></span><span>#FBF8EF</span></td><td class="val"><span class="sw" style="background:#12261F" title="#12261F"></span><span>#12261F</span></td><td class="usage">Cards on the page ground (.card).</td></tr><tr><td><code>bg-surface-alt</code></td><td class="val"><span class="sw" style="background:#EFE9D8" title="#EFE9D8"></span><span>#EFE9D8</span></td><td class="val"><span class="sw" style="background:#183028" title="#183028"></span><span>#183028</span></td><td class="usage">Hover rows, inset wells, ghost-button hover.</td></tr><tr><td><code>bg-brand</code></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="val"><span class="sw" style="background:#1B4A3D" title="#1B4A3D"></span><span>#1B4A3D</span></td><td class="usage">Mint brand band; pair with text-on-brand.</td></tr>
+</tbody></table>
+<h3>Interactive and borders</h3>
+<table class="list"><thead><tr><th>Name</th><th>Light</th><th>Dark</th><th>Usage</th></tr></thead><tbody>
+<tr><td><code>interactive</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">Primary buttons. Always with text-inverse.</td></tr><tr><td><code>interactive-hover</code></td><td class="val"><span class="sw" style="background:#005C48" title="#005C48"></span><span>#005C48</span></td><td class="val"><span class="sw" style="background:#E9FCA0" title="#E9FCA0"></span><span>#E9FCA0</span></td><td class="usage">Primary button hover.</td></tr><tr><td><code>interactive-pressed</code></td><td class="val"><span class="sw" style="background:#00281F" title="#00281F"></span><span>#00281F</span></td><td class="val"><span class="sw" style="background:#C8E65A" title="#C8E65A"></span><span>#C8E65A</span></td><td class="usage">Primary button pressed.</td></tr><tr><td><code>interactive-secondary</code></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="val"><span class="sw" style="background:#1B4A3D" title="#1B4A3D"></span><span>#1B4A3D</span></td><td class="usage">Secondary fills (mint chips).</td></tr><tr><td><code>interactive-accent</code></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">Lime accent fills; text on it is on-lime.</td></tr><tr><td><code>interactive-disabled</code></td><td class="val"><span class="sw" style="background:#C7D0C4" title="#C7D0C4"></span><span>#C7D0C4</span></td><td class="val"><span class="sw" style="background:#32463E" title="#32463E"></span><span>#32463E</span></td><td class="usage">Disabled control fill.</td></tr><tr><td><code>border</code></td><td class="val"><span class="sw" style="background:#CED3BE" title="#CED3BE"></span><span>#CED3BE</span></td><td class="val"><span class="sw" style="background:#315246" title="#315246"></span><span>#315246</span></td><td class="usage">1.5px card and input borders. Decorative; never the only cue.</td></tr><tr><td><code>border-strong</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="usage">Ghost buttons, inputs at focus, sticker dashes.</td></tr><tr><td><code>border-subtle</code></td><td class="val"><span class="sw" style="background:#E2E0CE" title="#E2E0CE"></span><span>#E2E0CE</span></td><td class="val"><span class="sw" style="background:#1C3028" title="#1C3028"></span><span>#1C3028</span></td><td class="usage">Row dividers inside cards.</td></tr><tr><td><code>border-focus</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">3px focus outline, 3px offset. Turns lime inside forest blocks.</td></tr>
+</tbody></table>
+<h3>Status and skill</h3>
+<table class="list"><thead><tr><th>Name</th><th>Light</th><th>Dark</th><th>Usage</th></tr></thead><tbody>
+<tr><td><code>success</code></td><td class="val"><span class="sw" style="background:#00805F" title="#00805F"></span><span>#00805F</span></td><td class="val"><span class="sw" style="background:#2FD79F" title="#2FD79F"></span><span>#2FD79F</span></td><td class="usage">Positive point difference, confirmed states. Always with a word or sign (+12).</td></tr><tr><td><code>warning</code></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">Warning chip fill (lime) with on-lime text.</td></tr><tr><td><code>warning-subtle</code></td><td class="val"><span class="sw" style="background:#F4FAD2" title="#F4FAD2"></span><span>#F4FAD2</span></td><td class="val"><span class="sw" style="background:#1E280E" title="#1E280E"></span><span>#1E280E</span></td><td class="usage">Warning banner ground.</td></tr><tr><td><code>warning-muted</code></td><td class="val"><span class="sw" style="background:#586812" title="#586812"></span><span>#586812</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">Warning text on warning-subtle.</td></tr><tr><td><code>error</code></td><td class="val"><span class="sw" style="background:#C0342A" title="#C0342A"></span><span>#C0342A</span></td><td class="val"><span class="sw" style="background:#FF8A80" title="#FF8A80"></span><span>#FF8A80</span></td><td class="usage">Errors and negative point difference on bg-primary/bg-surface (4.8:1 light, 8.2:1 dark). Use white text on an error fill.</td></tr><tr><td><code>error-subtle</code></td><td class="val"><span class="sw" style="background:#FAE4DE" title="#FAE4DE"></span><span>#FAE4DE</span></td><td class="val"><span class="sw" style="background:#341614" title="#341614"></span><span>#341614</span></td><td class="usage">Error banner and badge ground; text is error.</td></tr><tr><td><code>info</code></td><td class="val"><span class="sw" style="background:#1E62C4" title="#1E62C4"></span><span>#1E62C4</span></td><td class="val"><span class="sw" style="background:#78AFFF" title="#78AFFF"></span><span>#78AFFF</span></td><td class="usage">Informational links and notes (5.0:1 light, 8.4:1 dark).</td></tr><tr><td><code>skill-beginner</code></td><td class="val"><span class="sw" style="background:#00805F" title="#00805F"></span><span>#00805F</span></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="usage">Beginner chip fill; text-inverse on it.</td></tr><tr><td><code>skill-intermediate</code></td><td class="val"><span class="sw" style="background:#005C48" title="#005C48"></span><span>#005C48</span></td><td class="val"><span class="sw" style="background:#2FD79F" title="#2FD79F"></span><span>#2FD79F</span></td><td class="usage">Intermediate chip fill.</td></tr><tr><td><code>skill-advanced</code></td><td class="val"><span class="sw" style="background:#00281F" title="#00281F"></span><span>#00281F</span></td><td class="val"><span class="sw" style="background:#DDF870" title="#DDF870"></span><span>#DDF870</span></td><td class="usage">Advanced chip fill.</td></tr>
+</tbody></table>
+<h3>Green scale</h3>
+<table class="list"><thead><tr><th>Name</th><th>Light</th><th>Dark</th><th>Usage</th></tr></thead><tbody>
+<tr><td><code>brand-50</code></td><td class="val"><span class="sw" style="background:#ECFAF3" title="#ECFAF3"></span><span>#ECFAF3</span></td><td class="val"><span class="sw" style="background:#002118" title="#002118"></span><span>#002118</span></td><td class="usage">Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</td></tr><tr><td><code>brand-100</code></td><td class="val"><span class="sw" style="background:#D6F6E7" title="#D6F6E7"></span><span>#D6F6E7</span></td><td class="val"><span class="sw" style="background:#003024" title="#003024"></span><span>#003024</span></td><td class="usage">Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</td></tr><tr><td><code>brand-200</code></td><td class="val"><span class="sw" style="background:#A8EDD0" title="#A8EDD0"></span><span>#A8EDD0</span></td><td class="val"><span class="sw" style="background:#003F2E" title="#003F2E"></span><span>#003F2E</span></td><td class="usage">Mint in light.</td></tr><tr><td><code>brand-300</code></td><td class="val"><span class="sw" style="background:#6FDBB2" title="#6FDBB2"></span><span>#6FDBB2</span></td><td class="val"><span class="sw" style="background:#097343" title="#097343"></span><span>#097343</span></td><td class="usage">Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</td></tr><tr><td><code>brand-400</code></td><td class="val"><span class="sw" style="background:#2FC497" title="#2FC497"></span><span>#2FC497</span></td><td class="val"><span class="sw" style="background:#05AD86" title="#05AD86"></span><span>#05AD86</span></td><td class="usage">Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</td></tr><tr><td><code>brand-500</code></td><td class="val"><span class="sw" style="background:#00B08A" title="#00B08A"></span><span>#00B08A</span></td><td class="val"><span class="sw" style="background:#2FD79F" title="#2FD79F"></span><span>#2FD79F</span></td><td class="usage">The logo's green (#00B08A in light). Fills and marks only: 2.4:1 on cream, never small text.</td></tr><tr><td><code>brand-600</code></td><td class="val"><span class="sw" style="background:#00805F" title="#00805F"></span><span>#00805F</span></td><td class="val"><span class="sw" style="background:#61FEB4" title="#61FEB4"></span><span>#61FEB4</span></td><td class="usage">Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</td></tr><tr><td><code>brand-700</code></td><td class="val"><span class="sw" style="background:#005C48" title="#005C48"></span><span>#005C48</span></td><td class="val"><span class="sw" style="background:#9EF8D4" title="#9EF8D4"></span><span>#9EF8D4</span></td><td class="usage">Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</td></tr><tr><td><code>brand-800</code></td><td class="val"><span class="sw" style="background:#003D30" title="#003D30"></span><span>#003D30</span></td><td class="val"><span class="sw" style="background:#C8FBE8" title="#C8FBE8"></span><span>#C8FBE8</span></td><td class="usage">Forest in light: the brand's ink.</td></tr><tr><td><code>brand-900</code></td><td class="val"><span class="sw" style="background:#00281F" title="#00281F"></span><span>#00281F</span></td><td class="val"><span class="sw" style="background:#EAFEF6" title="#EAFEF6"></span><span>#EAFEF6</span></td><td class="usage">Brand green scale step; the dark theme inverts the scale so 50 is always the quietest.</td></tr>
+</tbody></table></section>
+<section id="typography"><h2>Typography</h2><p class="muted">Lexend and Caveat, both from Google Fonts. Samples above 64px are shown at 64px.</p><h3>Web</h3>
+<table class="list"><thead><tr><th>Style</th><th>Sample</th><th>Spec</th></tr></thead><tbody>
+<tr><td><code>display-xl</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:64px;font-weight:900;line-height:0.95;letter-spacing:-0.02em;text-transform:uppercase;">SHOW UP SOLO</td>
+  <td class="usage"><span class="spec">Lexend 900 · 72px / 0.95 · -0.02em</span>Hero only, uppercase. Fluid clamp(2.5rem, 5vw, 4.5rem); 72px is its ceiling.</td></tr><tr><td><code>heading-lg</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:48px;font-weight:900;line-height:1;letter-spacing:-0.01em;">Sunday DUPR morning</td>
+  <td class="usage"><span class="spec">Lexend 900 · 48px / 1 · -0.01em</span>Page titles. clamp(2rem, 3.4vw, 3rem).</td></tr><tr><td><code>heading-md</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:32px;font-weight:800;line-height:1.25;letter-spacing:-0.01em;">This week's sessions</td>
+  <td class="usage"><span class="spec">Lexend 800 · 32px / 1.25 · -0.01em</span>Section titles. clamp(1.5rem, 2.4vw, 2rem).</td></tr><tr><td><code>eyebrow</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:12px;font-weight:700;line-height:16px;letter-spacing:0.18em;text-transform:uppercase;">WALL OF FAME</td>
+  <td class="usage"><span class="spec">Lexend 700 · 12px / 16px · 0.18em</span>Uppercase label above a heading.</td></tr><tr><td><code>button</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:14px;font-weight:800;line-height:20px;letter-spacing:0.1em;text-transform:uppercase;">BOOK A SPOT</td>
+  <td class="usage"><span class="spec">Lexend 800 · 14px / 20px · 0.1em</span>btn-primary / btn-lime labels, uppercase.</td></tr><tr><td><code>body</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:15px;font-weight:400;line-height:1.7;">No partner needed. Turn up, get rotated in, stay for coffee.</td>
+  <td class="usage"><span class="spec">Lexend 400 · 15px / 1.7</span>Running text.</td></tr><tr><td><code>small</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:14px;font-weight:600;line-height:20px;">Sat 7:00 am · 8 spots left</td>
+  <td class="usage"><span class="spec">Lexend 600 · 14px / 20px</span>Card meta, perks strip (700).</td></tr><tr><td><code>text-2xs</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:11px;font-weight:700;line-height:16px;text-transform:uppercase;">BEGINNER</td>
+  <td class="usage"><span class="spec">Lexend 700 · 11px / 16px</span>Chips and eyebrow-size labels. The floor on public pages.</td></tr><tr><td><code>text-3xs</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:10px;font-weight:600;line-height:14px;">incl. GST</td>
+  <td class="usage"><span class="spec">Lexend 600 · 10px / 14px</span>Fine print inside admin only.</td></tr></tbody></table>
+<h3>Hand</h3>
+<table class="list"><thead><tr><th>Style</th><th>Sample</th><th>Spec</th></tr></thead><tbody>
+<tr><td><code>hand-note</code></td>
+  <td class="sample" style="font-family:var(--font-hand);font-size:30px;font-weight:700;line-height:1.1;">this is just the warm up</td>
+  <td class="usage"><span class="spec">Caveat 700 · 30px / 1.1</span>One short Caveat aside per section, coffee colour, rotated -2 to -6deg. Never for anything people must read to act.</td></tr><tr><td><code>hand-link</code></td>
+  <td class="sample" style="font-family:var(--font-hand);font-size:24px;font-weight:700;line-height:1.1;">share it on instagram →</td>
+  <td class="usage"><span class="spec">Caveat 700 · 24px / 1.1</span>Quiet secondary action written as a note.</td></tr></tbody></table>
+<h3>Social (1080 px canvas)</h3>
+<table class="list"><thead><tr><th>Style</th><th>Sample</th><th>Spec</th></tr></thead><tbody>
+<tr><td><code>social-champ</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:64px;font-weight:900;line-height:1;">PUNEETH</td>
+  <td class="usage"><span class="spec">Lexend 900 · 112px / 1</span>Story champion name, uppercase, shrinks to 56px to fit.</td></tr><tr><td><code>social-title</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:64px;font-weight:900;line-height:1.05;">Sunday DUPR morning</td>
+  <td class="usage"><span class="spec">Lexend 900 · 64px / 1.05</span>Post title on the forest block.</td></tr><tr><td><code>social-podium-name</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:40px;font-weight:800;line-height:1.1;">Pramod</td>
+  <td class="usage"><span class="spec">Lexend 800 · 40px / 1.1</span>Podium names.</td></tr><tr><td><code>social-stat</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:38px;font-weight:600;line-height:1.2;">5 wins · 1 loss · +36 points</td>
+  <td class="usage"><span class="spec">Lexend 600 · 38px / 1.2</span>Stat line in art-mint on forest.</td></tr><tr><td><code>social-url</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:32px;font-weight:800;line-height:1.2;">dinkovercoffee.com/fame</td>
+  <td class="usage"><span class="spec">Lexend 800 · 32px / 1.2</span>Footer URL, lime on forest or forest on cream.</td></tr><tr><td><code>social-meta</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:30px;font-weight:600;line-height:1.3;">Sunday DUPR morning · 14 Dec · Koramangala</td>
+  <td class="usage"><span class="spec">Lexend 600 · 30px / 1.3</span>Event · date · venue line.</td></tr><tr><td><code>social-label</code></td>
+  <td class="sample" style="font-family:var(--font-display);font-size:24px;font-weight:800;line-height:1.2;letter-spacing:0.04em;text-transform:uppercase;">FINAL</td>
+  <td class="usage"><span class="spec">Lexend 800 · 24px / 1.2 · 0.04em</span>Pills and wordmark line (26-28px).</td></tr><tr><td><code>social-hand</code></td>
+  <td class="sample" style="font-family:var(--font-hand);font-size:58px;font-weight:700;line-height:1;">king / queen of the court</td>
+  <td class="usage"><span class="spec">Caveat 700 · 58px / 1</span>Caveat line in lime on forest (50-58px).</td></tr></tbody></table></section>
+<section id="spacing"><h2>Spacing</h2><table class="list"><thead><tr><th>Name</th><th>Value</th><th></th><th>Usage</th></tr></thead><tbody><tr><td><code>space-1</code></td><td>4px</td><td><span class="bar" style="width:4px"></span></td><td class="usage">Icon to label.</td></tr><tr><td><code>space-2</code></td><td>8px</td><td><span class="bar" style="width:8px"></span></td><td class="usage">Chip padding, tight stacks.</td></tr><tr><td><code>space-3</code></td><td>12px</td><td><span class="bar" style="width:12px"></span></td><td class="usage">Between related lines.</td></tr><tr><td><code>space-4</code></td><td>16px</td><td><span class="bar" style="width:16px"></span></td><td class="usage">Phone page gutter (px-4).</td></tr><tr><td><code>space-5</code></td><td>20px</td><td><span class="bar" style="width:20px"></span></td><td class="usage">Card padding (.card p-5); phone gutter on most pages.</td></tr><tr><td><code>space-6</code></td><td>24px</td><td><span class="bar" style="width:24px"></span></td><td class="usage">Button side padding; between cards.</td></tr><tr><td><code>space-10</code></td><td>40px</td><td><span class="bar" style="width:40px"></span></td><td class="usage">Desktop page gutter.</td></tr><tr><td><code>space-16</code></td><td>64px</td><td><span class="bar" style="width:64px"></span></td><td class="usage">Between page sections.</td></tr><tr><td><code>social-margin</code></td><td>72px</td><td><span class="bar" style="width:72px"></span></td><td class="usage">Outer margin on 1080px social canvases.</td></tr><tr><td><code>story-safe-top</code></td><td>230px</td><td><span class="bar" style="width:230px"></span></td><td class="usage">Instagram story: keep text out of the top 230px (profile bar).</td></tr><tr><td><code>story-safe-bottom</code></td><td>260px</td><td><span class="bar" style="width:260px"></span></td><td class="usage">Instagram story: keep text out of the bottom 260px (reply bar).</td></tr></tbody></table></section>
+<section id="radius"><h2>Corner radius</h2><table class="list"><thead><tr><th>Name</th><th>Value</th><th></th><th>Usage</th></tr></thead><tbody><tr><td><code>radius-chip</code></td><td>16px</td><td><span class="corner" style="border-top-left-radius:16px"></span></td><td class="usage">Compact cards (rounded-2xl).</td></tr><tr><td><code>radius-card</code></td><td>28px</td><td><span class="corner" style="border-top-left-radius:28px"></span></td><td class="usage">Cards (.card).</td></tr><tr><td><code>radius-panel</code></td><td>36px</td><td><span class="corner" style="border-top-left-radius:36px"></span></td><td class="usage">Forest block panels (.block-panel).</td></tr><tr><td><code>radius-social-tile</code></td><td>32px</td><td><span class="corner" style="border-top-left-radius:32px"></span></td><td class="usage">Podium tiles and tables on social canvases.</td></tr><tr><td><code>radius-social-block</code></td><td>44px</td><td><span class="corner" style="border-top-left-radius:44px"></span></td><td class="usage">Forest header block on the 1080x1350 post.</td></tr><tr><td><code>radius-social-photo</code></td><td>48px</td><td><span class="corner" style="border-top-left-radius:48px"></span></td><td class="usage">Photo frame on the story.</td></tr><tr><td><code>radius-full</code></td><td>9999px</td><td><span class="corner" style="border-top-left-radius:48px"></span></td><td class="usage">Buttons, inputs, pills: fully round.</td></tr></tbody></table></section>
+<section id="borders"><h2>Borders and shadows</h2><table class="list"><thead><tr><th>Name</th><th>Value</th><th></th><th>Usage</th></tr></thead><tbody><tr><td><code>border-hairline</code></td><td>1.5px</td><td></td><td class="usage">Every card, input, ghost button and sticker.</td></tr><tr><td><code>focus-ring</code></td><td>3px</td><td></td><td class="usage">Focus outline width, offset 3px.</td></tr><tr><td><code>block-edge</code></td><td>none / inset 0 0 0 1.5px rgba(168, 237, 208, 0.16)</td><td></td><td class="usage">Forest blocks in dark, so they separate from the near-black ground.</td></tr></tbody></table></section>
+<section id="components"><h2>Components</h2><table class="components"><thead><tr><th>Name</th><th>Preview</th></tr></thead><tbody><tr class="group-row"><td colspan="2">Brand</td></tr>
+<tr id="c-logo">
+  <td class="name-cell"><b>Logo</b><span class="sub">Full logo and mark, light and dark grounds</span>
+    <div class="desc">The Dink Over Coffee logo: use the supplied SVGs, never a redraw.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
 <li>Provide: the file (<code>logo-full.svg</code>, <code>logo-outline-full.svg</code>, <code>logo.svg</code>, <code>logo-outline.svg</code>) and a ground from the table below.</li>
 <li>Forest wordmark (<code>logo-full</code>, <code>logo</code>) on cream, paper, mint and lime. Paper wordmark (<code>logo-outline-*</code>) on forest, dark mode and darker photos.</li>
 <li>Clear space: the height of the centre diamond on every side. Minimum: full logo 120px wide, mark 24px.</li>
 <li>On the site use the <code>Logo</code> component (<code>variant=&quot;mark&quot;</code> for the mark); it swaps light and dark artwork with the theme.</li>
 </ul>
 <p>Do: put the logo on a flat plate. Don&#39;t: recolour, stretch, rotate, outline, shadow, or set the wordmark in Lexend as a substitute.</p>
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px">
+ <figure style="margin:0;background:var(--art-cream);border-radius:28px;padding:36px;display:grid;place-items:center;height:180px"><img src="/logo-full.svg" alt="Dink Over Coffee full logo on cream" style="height:110px"></figure>
+ <figure style="margin:0;background:var(--art-forest);border-radius:28px;padding:36px;display:grid;place-items:center;height:180px"><img src="/logo-outline-full.svg" alt="Dink Over Coffee outline logo on forest" style="height:110px"></figure>
+ <figure style="margin:0;background:var(--art-lime);border-radius:28px;display:flex;gap:28px;align-items:center;justify-content:center;height:180px"><img src="/logo.svg" alt="Mark on lime" style="height:64px"><img src="/logo.svg" alt="" style="height:40px"><img src="/logo.svg" alt="" style="height:24px"></figure>
+ <figure style="margin:0;background:var(--art-mint);border-radius:28px;display:flex;gap:28px;align-items:center;justify-content:center;height:180px"><img src="/logo-full.svg" alt="Full logo on mint" style="height:90px"></figure>
 </div>
-</article>
-<article class="piece" id="colourcombinations">
-  <header><h3>Colour Combinations</h3><p>Approved fill and text pairs, all 6:1 or better</p></header>
-  <div class="inline"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px"><div style="background:var(--art-forest);color:var(--art-cream);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Forest + cream</b><span style="font-size:12px;font-weight:600">default block</span></span></div><div style="background:var(--art-forest);color:var(--art-lime);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Forest + lime</b><span style="font-size:12px;font-weight:600">highlight on block</span></span></div><div style="background:var(--art-forest);color:var(--art-mint);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Forest + mint</b><span style="font-size:12px;font-weight:600">stats on block</span></span></div><div style="background:var(--art-lime);color:var(--art-forest);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Lime + forest</b><span style="font-size:12px;font-weight:600">posters, pills</span></span></div><div style="background:var(--art-mint);color:var(--art-forest);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Mint + forest</b><span style="font-size:12px;font-weight:600">strips, 1st tile</span></span></div><div style="background:var(--art-cream);color:var(--art-forest);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Cream + forest</b><span style="font-size:12px;font-weight:600">pages, editorial</span></span></div><div style="background:var(--art-cream);color:var(--art-coffee);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Cream + coffee</b><span style="font-size:12px;font-weight:600">hand notes</span></span></div><div style="background:var(--art-paper);color:var(--art-red);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Paper + red</b><span style="font-size:12px;font-weight:600">negative scores</span></span></div></div>
-</div>
-  <div class="notes"><p>The eight fill-and-text pairs approved for brand art; every one reads at 4.5:1 or better.</p>
-<ul>
+</div></td>
+</tr>
+<tr id="c-colourcombinations">
+  <td class="name-cell"><b>Colour Combinations</b><span class="sub">Approved fill and text pairs, all 6:1 or better</span>
+    <div class="desc">The eight fill-and-text pairs approved for brand art; every one reads at 4.5:1 or better.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
 <li>Forest + cream 10.6, forest + lime 10.4, forest + mint 9.2, lime + forest 10.4, mint + forest 9.2, cream + forest 10.6, cream + coffee 6.3, paper + red 5.0.</li>
 <li>One lime moment per piece. At most three brand colours plus cream.</li>
 <li>Avoid: lime on cream, green on mint (3.7), forest on the logo green (2.5), lime on green (4.2).</li>
 <li>Text colour <code>art-green</code> on cream (4.26) only at 19px bold or 24px+.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="motifs">
-  <header><h3>Motifs</h3><p>Diamond, court lines, sticker, scribble, spin badge</p></header>
-  <div class="inline"><div style="display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:12px;padding:16px">
- <div class="block-panel" style="position:relative;isolation:isolate;height:290px;grid-row:span 2;background:var(--art-forest)"><svg aria-hidden="true" viewBox="-1 -1 442 202" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:20px;width:calc(100% - 40px);height:calc(100% - 40px)"><rect x="150" y="0" width="140" height="200" fill="#DDF870" fill-opacity=".08"/><g stroke="#A8EDD0" stroke-opacity=".3" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"><rect x="0" y="0" width="440" height="200" vector-effect="non-scaling-stroke"/><path d="M150 0V200M290 0V200M0 100H150M290 100H440" vector-effect="non-scaling-stroke"/></g><path d="M220 -1V201" stroke="#A8EDD0" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 6" vector-effect="non-scaling-stroke"/></svg><p class="hand" style="position:absolute;left:36px;bottom:30px;margin:0;font-size:34px;color:var(--art-lime);transform:rotate(-3deg)">court lines, cropped</p></div>
- <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px;gap:6px;padding:12px"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="display:flex;gap:10px;align-items:center;color:var(--art-forest);font-weight:700;font-size:14px">No partner needed <svg aria-hidden="true" width="14" height="14" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#003D30"/></svg> Coffee after</span></div>
- <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px"><svg role="img" aria-label="Dink Over Coffee badge" viewBox="0 0 120 120" width="120"><circle cx="60" cy="60" r="56" fill="#DDF870"/><rect x="42" y="42" width="36" height="36" rx="10" transform="rotate(45 60 60)" fill="#003D30"/><defs><path id="ring" d="M60 60 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs><text font-family="Lexend, sans-serif" font-size="12" font-weight="700" fill="#003D30"><textPath href="#ring" textLength="246" lengthAdjust="spacing">DINK · OVER · COFFEE ·</textPath></text></svg></div>
- <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px"><p class="hand" style="margin:0;border:1.5px dashed var(--art-forest);background:var(--art-cream);border-radius:12px;padding:8px 16px;font-size:30px;color:var(--art-coffee);transform:rotate(-6deg)">see you sunday</p></div>
- <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px"><span style="position:relative;display:inline-block;padding:0 10px;font-size:30px;font-weight:900;color:var(--art-forest)">crew<svg aria-hidden="true" viewBox="0 0 300 120" preserveAspectRatio="none" style="position:absolute;left:-14px;top:-10px;width:calc(100% + 28px);height:calc(100% + 20px);overflow:visible"><path d="M20 70 C 10 25, 120 8, 200 14 C 280 20, 300 55, 270 88 C 230 118, 90 120, 40 98 C 8 84, 6 52, 60 30" fill="none" stroke="#DDF870" stroke-width="5" stroke-linecap="round"/></svg></span></div>
-</div>
-</div>
-  <div class="notes"><p>The brand&#39;s five graphic devices, from <code>frontend/src/components/brand.jsx</code>.</p>
-<ul>
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px"><div style="background:var(--art-forest);color:var(--art-cream);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Forest + cream</b><span style="font-size:12px;font-weight:600">default block</span></span></div><div style="background:var(--art-forest);color:var(--art-lime);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Forest + lime</b><span style="font-size:12px;font-weight:600">highlight on block</span></span></div><div style="background:var(--art-forest);color:var(--art-mint);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Forest + mint</b><span style="font-size:12px;font-weight:600">stats on block</span></span></div><div style="background:var(--art-lime);color:var(--art-forest);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Lime + forest</b><span style="font-size:12px;font-weight:600">posters, pills</span></span></div><div style="background:var(--art-mint);color:var(--art-forest);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Mint + forest</b><span style="font-size:12px;font-weight:600">strips, 1st tile</span></span></div><div style="background:var(--art-cream);color:var(--art-forest);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Cream + forest</b><span style="font-size:12px;font-weight:600">pages, editorial</span></span></div><div style="background:var(--art-cream);color:var(--art-coffee);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Cream + coffee</b><span style="font-size:12px;font-weight:600">hand notes</span></span></div><div style="background:var(--art-paper);color:var(--art-red);border-radius:28px;padding:20px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid var(--art-line)"><span style="font-size:34px;font-weight:900;line-height:1">Aa</span><span><b style="display:block;font-size:14px;font-weight:800">Paper + red</b><span style="font-size:12px;font-weight:600">negative scores</span></span></div></div>
+</div></td>
+</tr>
+<tr id="c-motifs">
+  <td class="name-cell"><b>Motifs</b><span class="sub">Diamond, court lines, sticker, scribble, spin badge</span>
+    <div class="desc">The brand&#39;s five graphic devices, from <code>frontend/src/components/brand.jsx</code>.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
 <li><strong>CourtLines</strong>: a 20 × 44 ft court with the kitchen, mint at 30% on forest; crop, never stretch; parent needs <code>position: relative; isolation: isolate</code>.</li>
 <li><strong>Diamond</strong>: the logo&#39;s rounded diamond; separators and bullets, lime on forest or forest on cream.</li>
 <li><strong>SpinBadge</strong>: lime disc with the ring text; landing, shop, merch tags.</li>
@@ -626,11 +652,26 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
 <li><strong>Scribble</strong>: a lime loop around one word in a heading.</li>
 </ul>
 <p>One motif per piece outside Landing and Shop; none on forms, payment or score views.</p>
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:12px;padding:16px">
+ <div class="block-panel" style="position:relative;isolation:isolate;height:290px;grid-row:span 2;background:var(--art-forest)"><svg aria-hidden="true" viewBox="-1 -1 442 202" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:20px;width:calc(100% - 40px);height:calc(100% - 40px)"><rect x="150" y="0" width="140" height="200" fill="#DDF870" fill-opacity=".08"/><g stroke="#A8EDD0" stroke-opacity=".3" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"><rect x="0" y="0" width="440" height="200" vector-effect="non-scaling-stroke"/><path d="M150 0V200M290 0V200M0 100H150M290 100H440" vector-effect="non-scaling-stroke"/></g><path d="M220 -1V201" stroke="#A8EDD0" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 6" vector-effect="non-scaling-stroke"/></svg><p class="hand" style="position:absolute;left:36px;bottom:30px;margin:0;font-size:34px;color:var(--art-lime);transform:rotate(-3deg)">court lines, cropped</p></div>
+ <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px;gap:6px;padding:12px"><svg aria-hidden="true" width="48" height="48" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="display:flex;gap:10px;align-items:center;color:var(--art-forest);font-weight:700;font-size:14px">No partner needed <svg aria-hidden="true" width="14" height="14" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#003D30"/></svg> Coffee after</span></div>
+ <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px"><svg role="img" aria-label="Dink Over Coffee badge" viewBox="0 0 120 120" width="120"><circle cx="60" cy="60" r="56" fill="#DDF870"/><rect x="42" y="42" width="36" height="36" rx="10" transform="rotate(45 60 60)" fill="#003D30"/><defs><path id="ring" d="M60 60 m-40 0 a40 40 0 1 1 80 0 a40 40 0 1 1 -80 0"/></defs><text font-family="Lexend, sans-serif" font-size="12" font-weight="700" fill="#003D30"><textPath href="#ring" textLength="246" lengthAdjust="spacing">DINK · OVER · COFFEE ·</textPath></text></svg></div>
+ <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px"><p class="hand" style="margin:0;border:1.5px dashed var(--art-forest);background:var(--art-cream);border-radius:12px;padding:8px 16px;font-size:30px;color:var(--art-coffee);transform:rotate(-6deg)">see you sunday</p></div>
+ <div style="display:grid;place-items:center;background:var(--art-cream);border-radius:28px"><span style="position:relative;display:inline-block;padding:0 10px;font-size:30px;font-weight:900;color:var(--art-forest)">crew<svg aria-hidden="true" viewBox="0 0 300 120" preserveAspectRatio="none" style="position:absolute;left:-14px;top:-10px;width:calc(100% + 28px);height:calc(100% + 20px);overflow:visible"><path d="M20 70 C 10 25, 120 8, 200 14 C 280 20, 300 55, 270 88 C 230 118, 90 120, 40 98 C 8 84, 6 52, 60 30" fill="none" stroke="#DDF870" stroke-width="5" stroke-linecap="round"/></svg></span></div>
 </div>
-</article></section>
-<section id="templates"><h2>Templates</h2><article class="piece" id="resultspost">
-  <header><h3>Results Post</h3><p>Instagram post 1080 × 1350 · results</p></header>
-  <div class="stage" style="aspect-ratio:1080/1350;max-width:420px"><div class="scaled" data-w="1080" style="width:1080px;height:1350px"><div class="art" style="width:1080px;height:1350px;background:var(--art-cream);padding:56px 72px">
+</div></td>
+</tr><tr class="group-row"><td colspan="2">Templates</td></tr>
+<tr id="c-resultspost">
+  <td class="name-cell"><b>Results Post</b><span class="sub">Instagram post 1080 × 1350 · results</span>
+    <div class="desc">The 1080 × 1350 Instagram results card, as rendered by the site&#39;s share button on <code>/live</code> (<code>renderLadderCard</code>).</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>Provide: event name, date line, the pill (LIVE or FINAL), the Caveat hook (&quot;that&#39;s a wrap!&quot; or &quot;leading so far…&quot;), the top three, up to 8 more rows.</li>
+<li>Forest header block with court lines; 1st on forest with a crown, 2nd and 3rd on paper; table on paper; URL footer.</li>
+<li>Names shrink to fit, never wrap. Use real standings only.</li>
+</ul>
+</div></details></td>
+  <td class="preview-cell"><div class="stage" style="aspect-ratio:1080/1350;max-width:360px;"><div class="scaled" data-w="1080" style="width:1080px;height:1350px"><div class="art" style="width:1080px;height:1350px;background:var(--art-cream);padding:56px 72px">
  <div style="position:relative;isolation:isolate;background:var(--art-forest);border-radius:44px;height:360px;padding:44px"><svg aria-hidden="true" viewBox="-1 -1 442 202" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:20px;width:calc(100% - 40px);height:calc(100% - 40px)"><rect x="150" y="0" width="140" height="200" fill="#DDF870" fill-opacity=".08"/><g stroke="#A8EDD0" stroke-opacity=".3" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"><rect x="0" y="0" width="440" height="200" vector-effect="non-scaling-stroke"/><path d="M150 0V200M290 0V200M0 100H150M290 100H440" vector-effect="non-scaling-stroke"/></g><path d="M220 -1V201" stroke="#A8EDD0" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 6" vector-effect="non-scaling-stroke"/></svg>
   <div style="display:flex;align-items:center;justify-content:space-between">
 <div style="display:flex;align-items:center;gap:20px"><img src="/logo-outline.svg" alt="" style="height:52px"><span style="font-size:26px;font-weight:800;letter-spacing:.04em;color:var(--art-cream)">DINK OVER COFFEE</span></div>
@@ -648,18 +689,18 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
   <thead><tr style="font-size:20px;font-weight:800;color:var(--art-muted);text-align:left"><th style="padding:18px 0 14px 28px">#</th><th>PLAYER</th><th>P</th><th>W</th><th>L</th><th style="padding-right:28px">+/−</th></tr></thead><tbody><tr style="border-top:1.5px solid var(--art-line)"><td style="padding:10px 0 10px 28px;font-weight:700">4</td><td style="font-weight:700">B S Vivek</td><td style="color:var(--art-muted);font-weight:600">6</td><td style="font-weight:900">4</td><td style="color:var(--art-muted);font-weight:600">2</td><td style="font-weight:800;padding-right:28px;color:var(--art-red)">−9</td></tr><tr style="border-top:1.5px solid var(--art-line)"><td style="padding:10px 0 10px 28px;font-weight:700">5</td><td style="font-weight:700">Madhava</td><td style="color:var(--art-muted);font-weight:600">6</td><td style="font-weight:900">3</td><td style="color:var(--art-muted);font-weight:600">3</td><td style="font-weight:800;padding-right:28px;color:var(--art-green)">+11</td></tr><tr style="border-top:1.5px solid var(--art-line)"><td style="padding:10px 0 10px 28px;font-weight:700">6</td><td style="font-weight:700">Vivek Nathan</td><td style="color:var(--art-muted);font-weight:600">6</td><td style="font-weight:900">2</td><td style="color:var(--art-muted);font-weight:600">4</td><td style="font-weight:800;padding-right:28px;color:var(--art-red)">−11</td></tr><tr style="border-top:1.5px solid var(--art-line)"><td style="padding:10px 0 10px 28px;font-weight:700">7</td><td style="font-weight:700">Dhruv</td><td style="color:var(--art-muted);font-weight:600">6</td><td style="font-weight:900">2</td><td style="color:var(--art-muted);font-weight:600">4</td><td style="font-weight:800;padding-right:28px;color:var(--art-red)">−13</td></tr></tbody></table>
  <div style="position:absolute;left:72px;right:72px;bottom:56px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:30px;font-weight:800;color:var(--art-forest)">dinkovercoffee.com/live</span><span style="font-size:22px;font-weight:600;color:var(--art-muted)">King / queen of the court · rotating partners</span></div>
 </div>
-</div></div>
-  <div class="notes"><p>The 1080 × 1350 Instagram results card, as rendered by the site&#39;s share button on <code>/live</code> (<code>renderLadderCard</code>).</p>
-<ul>
-<li>Provide: event name, date line, the pill (LIVE or FINAL), the Caveat hook (&quot;that&#39;s a wrap!&quot; or &quot;leading so far…&quot;), the top three, up to 8 more rows.</li>
-<li>Forest header block with court lines; 1st on forest with a crown, 2nd and 3rd on paper; table on paper; URL footer.</li>
-<li>Names shrink to fit, never wrap. Use real standings only.</li>
+</div></div></td>
+</tr>
+<tr id="c-famestory">
+  <td class="name-cell"><b>Fame Story</b><span class="sub">Instagram story 1080 × 1920 · Wall of Fame</span>
+    <div class="desc">The 1080 × 1920 Wall of Fame story, as rendered by the site on <code>/fame</code> (<code>renderStoryCard</code>).</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>Provide: the podium photo (framed with the focus slider), champion name, record, 2nd and 3rd, event · date · venue.</li>
+<li>Dashed lines in the preview mark the Instagram safe zones (top 230px, bottom 260px): keep them clear of text people must read. They are not part of the art.</li>
+<li>On the 2nd-place mint tile the rank label is forest, because the green on mint is only 3.7:1.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="famestory">
-  <header><h3>Fame Story</h3><p>Instagram story 1080 × 1920 · Wall of Fame</p></header>
-  <div class="stage" style="aspect-ratio:1080/1920;max-width:420px"><div class="scaled" data-w="1080" style="width:1080px;height:1920px"><div class="art" style="width:1080px;height:1920px;background:var(--art-forest);padding:0 72px">
+</div></details></td>
+  <td class="preview-cell"><div class="stage" style="aspect-ratio:1080/1920;max-width:360px;"><div class="scaled" data-w="1080" style="width:1080px;height:1920px"><div class="art" style="width:1080px;height:1920px;background:var(--art-forest);padding:0 72px">
  <div style="position:absolute;inset:0 0 auto 0;height:230px;border-bottom:2px dashed rgba(168,237,208,.25)"></div>
  <div style="position:absolute;inset:auto 0 0 0;height:260px;border-top:2px dashed rgba(168,237,208,.25)"></div>
  <div style="padding-top:110px"><div style="display:flex;align-items:center;justify-content:space-between">
@@ -677,18 +718,18 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
  <p style="margin:34px 0 0;font-size:30px;font-weight:600;color:var(--art-mist)">Sunday DUPR morning · 14 Dec · Koramangala</p>
  <div style="position:absolute;left:72px;right:72px;bottom:300px;display:flex;justify-content:space-between"><span style="font-size:32px;font-weight:800;color:var(--art-lime)">dinkovercoffee.com/fame</span><span style="font-size:30px;font-weight:700;color:var(--art-cream)">@dinkovercoffee</span></div>
 </div>
-</div></div>
-  <div class="notes"><p>The 1080 × 1920 Wall of Fame story, as rendered by the site on <code>/fame</code> (<code>renderStoryCard</code>).</p>
-<ul>
-<li>Provide: the podium photo (framed with the focus slider), champion name, record, 2nd and 3rd, event · date · venue.</li>
-<li>Dashed lines in the preview mark the Instagram safe zones (top 230px, bottom 260px): keep them clear of text people must read. They are not part of the art.</li>
-<li>On the 2nd-place mint tile the rank label is forest, because the green on mint is only 3.7:1.</li>
+</div></div></td>
+</tr>
+<tr id="c-sessionpost">
+  <td class="name-cell"><b>Session Post</b><span class="sub">Instagram post 1080 × 1350 · session announcement</span>
+    <div class="desc">The lime poster for announcing a session or a drop.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>Provide: day and time (two short words, uppercase), venue and date, up to three outlined chips, the booking line.</li>
+<li>Only on lime: forest type and forest blocks. Keep copy short; this ground is loud.</li>
+<li>Header pill flips to forest with lime text on this ground.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="sessionpost">
-  <header><h3>Session Post</h3><p>Instagram post 1080 × 1350 · session announcement</p></header>
-  <div class="stage" style="aspect-ratio:1080/1350;max-width:420px"><div class="scaled" data-w="1080" style="width:1080px;height:1350px"><div class="art" style="width:1080px;height:1350px;background:var(--art-lime);padding:64px 72px;color:var(--art-forest)">
+</div></details></td>
+  <td class="preview-cell"><div class="stage" style="aspect-ratio:1080/1350;max-width:360px;"><div class="scaled" data-w="1080" style="width:1080px;height:1350px"><div class="art" style="width:1080px;height:1350px;background:var(--art-lime);padding:64px 72px;color:var(--art-forest)">
  <div style="display:flex;align-items:center;justify-content:space-between">
 <div style="display:flex;align-items:center;gap:20px"><img src="/logo.svg" alt="" style="height:52px"><span style="font-size:26px;font-weight:800;letter-spacing:.04em;color:var(--art-forest)">DINK OVER COFFEE</span></div>
 <span style="background:var(--art-forest);color:var(--art-lime);border-radius:9999px;padding:10px 26px;font-size:24px;font-weight:800;letter-spacing:.04em">NEW SESSION</span></div>
@@ -703,18 +744,18 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
  <div style="position:absolute;left:72px;right:72px;bottom:64px;background:var(--art-forest);border-radius:44px;padding:40px 48px;display:flex;justify-content:space-between;align-items:center">
   <span style="font-size:34px;font-weight:800;color:var(--art-cream)">Book at <span style="color:var(--art-lime)">dinkovercoffee.com</span></span><svg aria-hidden="true" width="56" height="56" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg></div>
 </div>
-</div></div>
-  <div class="notes"><p>The lime poster for announcing a session or a drop.</p>
-<ul>
-<li>Provide: day and time (two short words, uppercase), venue and date, up to three outlined chips, the booking line.</li>
-<li>Only on lime: forest type and forest blocks. Keep copy short; this ground is loud.</li>
-<li>Header pill flips to forest with lime text on this ground.</li>
+</div></div></td>
+</tr>
+<tr id="c-sessionstory">
+  <td class="name-cell"><b>Session Story</b><span class="sub">Instagram / WhatsApp story 1080 × 1920 · spots open</span>
+    <div class="desc">The forest story for &quot;spots open&quot;, also used as a WhatsApp status.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>Provide: day and time pill, the count of spots left, date and venue.</li>
+<li>Upright court lines behind; the lime disc carries the one number. Leave the dashed area for Instagram&#39;s link sticker.</li>
+<li>Keep everything inside the 230px / 260px safe zones.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="sessionstory">
-  <header><h3>Session Story</h3><p>Instagram / WhatsApp story 1080 × 1920 · spots open</p></header>
-  <div class="stage" style="aspect-ratio:1080/1920;max-width:420px"><div class="scaled" data-w="1080" style="width:1080px;height:1920px"><div class="art" style="width:1080px;height:1920px;background:var(--art-forest);padding:0 72px">
+</div></details></td>
+  <td class="preview-cell"><div class="stage" style="aspect-ratio:1080/1920;max-width:360px;"><div class="scaled" data-w="1080" style="width:1080px;height:1920px"><div class="art" style="width:1080px;height:1920px;background:var(--art-forest);padding:0 72px">
  <svg aria-hidden="true" viewBox="-1 -1 202 442" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:40px;width:calc(100% - 80px);height:calc(100% - 80px)"><rect x="0" y="150" width="200" height="140" fill="#DDF870" fill-opacity=".08"/><g stroke="#A8EDD0" stroke-opacity=".3" stroke-width="2" fill="none"><rect x="0" y="0" width="200" height="440" vector-effect="non-scaling-stroke"/><path d="M0 150H200M0 290H200M100 0V150M100 290V440" vector-effect="non-scaling-stroke"/></g><path d="M-1 220H201" stroke="#A8EDD0" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 6" vector-effect="non-scaling-stroke"/></svg>
  <div style="position:relative;padding-top:110px"><div style="display:flex;align-items:center;justify-content:space-between">
 <div style="display:flex;align-items:center;gap:20px"><img src="/logo-outline.svg" alt="" style="height:52px"><span style="font-size:26px;font-weight:800;letter-spacing:.04em;color:var(--art-cream)">DINK OVER COFFEE</span></div>
@@ -726,18 +767,17 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
  <div style="position:relative;margin-top:40px;height:120px;border:3px dashed var(--art-mint);border-radius:9999px;display:grid;place-items:center;font-size:28px;font-weight:700;color:var(--art-mint)">link sticker goes here</div>
  <div style="position:absolute;left:72px;right:72px;bottom:300px;display:flex;justify-content:space-between"><span style="font-size:32px;font-weight:800;color:var(--art-lime)">dinkovercoffee.com/events</span><span style="font-size:30px;font-weight:700;color:var(--art-cream)">@dinkovercoffee</span></div>
 </div>
-</div></div>
-  <div class="notes"><p>The forest story for &quot;spots open&quot;, also used as a WhatsApp status.</p>
-<ul>
-<li>Provide: day and time pill, the count of spots left, date and venue.</li>
-<li>Upright court lines behind; the lime disc carries the one number. Leave the dashed area for Instagram&#39;s link sticker.</li>
-<li>Keep everything inside the 230px / 260px safe zones.</li>
+</div></div></td>
+</tr>
+<tr id="c-quotepost">
+  <td class="name-cell"><b>Quote Post</b><span class="sub">Instagram post / carousel 1080 × 1350 · editorial</span>
+    <div class="desc">The cream editorial card for shout-outs, recaps, rules and tips; one idea per slide in a carousel.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>Provide: eyebrow, a headline of 12 words or fewer, one supporting line, an optional sticker line.</li>
+<li>Cream ground, forest type, one coffee sticker. No photo; pair it with a photo slide instead.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="quotepost">
-  <header><h3>Quote Post</h3><p>Instagram post / carousel 1080 × 1350 · editorial</p></header>
-  <div class="stage" style="aspect-ratio:1080/1350;max-width:420px"><div class="scaled" data-w="1080" style="width:1080px;height:1350px"><div class="art" style="width:1080px;height:1350px;background:var(--art-cream);padding:64px 72px;color:var(--art-forest)">
+</div></details></td>
+  <td class="preview-cell"><div class="stage" style="aspect-ratio:1080/1350;max-width:360px;"><div class="scaled" data-w="1080" style="width:1080px;height:1350px"><div class="art" style="width:1080px;height:1350px;background:var(--art-cream);padding:64px 72px;color:var(--art-forest)">
  <div style="display:flex;align-items:center;justify-content:space-between">
 <div style="display:flex;align-items:center;gap:20px"><img src="/logo.svg" alt="" style="height:52px"><span style="font-size:26px;font-weight:800;letter-spacing:.04em;color:var(--art-forest)">DINK OVER COFFEE</span></div>
 <span style="background:var(--art-lime);color:var(--art-forest);border-radius:9999px;padding:10px 26px;font-size:24px;font-weight:800;letter-spacing:.04em">CREW</span></div>
@@ -747,17 +787,17 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
  <p class="hand" style="position:absolute;right:90px;bottom:210px;margin:0;border:2px dashed var(--art-forest);border-radius:16px;padding:12px 26px;font-size:52px;color:var(--art-coffee);transform:rotate(-6deg)">show up solo, leave with a crew</p>
  <div style="position:absolute;left:72px;right:72px;bottom:64px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:30px;font-weight:800">dinkovercoffee.com</span><svg aria-hidden="true" width="40" height="40" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#003D30"/></svg></div>
 </div>
-</div></div>
-  <div class="notes"><p>The cream editorial card for shout-outs, recaps, rules and tips; one idea per slide in a carousel.</p>
-<ul>
-<li>Provide: eyebrow, a headline of 12 words or fewer, one supporting line, an optional sticker line.</li>
-<li>Cream ground, forest type, one coffee sticker. No photo; pair it with a photo slide instead.</li>
+</div></div></td>
+</tr>
+<tr id="c-whatsappbanner">
+  <td class="name-cell"><b>Whats App Banner</b><span class="sub">WhatsApp community banner 1600 × 900</span>
+    <div class="desc">The 1600 × 900 cover for the WhatsApp community and groups.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>Forest with wide court lines, the outline full logo, the tagline and the lime sign-off sticker.</li>
+<li>WhatsApp crops the sides on phones: keep everything inside the left 1200px.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="whatsappbanner">
-  <header><h3>Whats App Banner</h3><p>WhatsApp community banner 1600 × 900</p></header>
-  <div class="stage" style="aspect-ratio:1600/900;max-width:720px"><div class="scaled" data-w="1600" style="width:1600px;height:900px"><div class="art" style="width:1600px;height:900px;background:var(--art-forest)">
+</div></details></td>
+  <td class="preview-cell"><div class="stage" style="aspect-ratio:1600/900;max-width:640px;"><div class="scaled" data-w="1600" style="width:1600px;height:900px"><div class="art" style="width:1600px;height:900px;background:var(--art-forest)">
  <svg aria-hidden="true" viewBox="-1 -1 442 202" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:40px;width:calc(100% - 80px);height:calc(100% - 80px)"><rect x="150" y="0" width="140" height="200" fill="#DDF870" fill-opacity=".08"/><g stroke="#A8EDD0" stroke-opacity=".3" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"><rect x="0" y="0" width="440" height="200" vector-effect="non-scaling-stroke"/><path d="M150 0V200M290 0V200M0 100H150M290 100H440" vector-effect="non-scaling-stroke"/></g><path d="M220 -1V201" stroke="#A8EDD0" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 6" vector-effect="non-scaling-stroke"/></svg>
  <div style="position:absolute;left:120px;top:50%;transform:translateY(-50%)">
   <img src="/logo-outline-full.svg" alt="Dink Over Coffee" style="height:260px">
@@ -765,58 +805,104 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
   <p style="display:inline-block;margin:28px 0 0;background:var(--art-lime);color:var(--art-forest);border-radius:6px;padding:12px 22px;font-size:30px;font-weight:800;transform:rotate(-1.5deg)">PLAY. CONNECT. BELONG.</p>
  </div>
 </div>
-</div></div>
-  <div class="notes"><p>The 1600 × 900 cover for the WhatsApp community and groups.</p>
-<ul>
-<li>Forest with wide court lines, the outline full logo, the tagline and the lime sign-off sticker.</li>
-<li>WhatsApp crops the sides on phones: keep everything inside the left 1200px.</li>
+</div></div></td>
+</tr>
+<tr id="c-ogcard">
+  <td class="name-cell"><b>Og Card</b><span class="sub">Link preview 1200 × 630 (og-image.jpg)</span>
+    <div class="desc">The 1200 × 630 card shown when a dinkovercoffee.com link is shared.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>Lives at <code>frontend/public/og-image.jpg</code>; bump the <code>?v=</code> on its meta tags in <code>frontend/index.html</code> when it changes.</li>
+<li>Keep the headline inside the centre 1000 × 520: WhatsApp and iMessage crop the edges.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="ogcard">
-  <header><h3>Og Card</h3><p>Link preview 1200 × 630 (og-image.jpg)</p></header>
-  <div class="stage" style="aspect-ratio:1200/630;max-width:720px"><div class="scaled" data-w="1200" style="width:1200px;height:630px"><div class="art" style="width:1200px;height:630px;background:var(--art-cream);padding:40px">
+</div></details></td>
+  <td class="preview-cell"><div class="stage" style="aspect-ratio:1200/630;max-width:640px;"><div class="scaled" data-w="1200" style="width:1200px;height:630px"><div class="art" style="width:1200px;height:630px;background:var(--art-cream);padding:40px">
  <div style="position:relative;isolation:isolate;height:100%;background:var(--art-forest);border-radius:36px;padding:56px 64px;overflow:hidden"><svg aria-hidden="true" viewBox="-1 -1 442 202" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:20px;width:calc(100% - 40px);height:calc(100% - 40px)"><rect x="150" y="0" width="140" height="200" fill="#DDF870" fill-opacity=".08"/><g stroke="#A8EDD0" stroke-opacity=".3" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"><rect x="0" y="0" width="440" height="200" vector-effect="non-scaling-stroke"/><path d="M150 0V200M290 0V200M0 100H150M290 100H440" vector-effect="non-scaling-stroke"/></g><path d="M220 -1V201" stroke="#A8EDD0" stroke-opacity=".5" stroke-width="4" stroke-dasharray="2 6" vector-effect="non-scaling-stroke"/></svg>
   <img src="/logo-outline-full.svg" alt="" style="height:96px">
   <h1 style="margin:40px 0 0;font-size:84px;line-height:.95;font-weight:900;color:var(--art-cream);text-transform:uppercase;letter-spacing:-.02em">Show up solo,<br>leave with a crew</h1>
   <p class="hand" style="position:absolute;right:64px;bottom:48px;margin:0;font-size:48px;color:var(--art-lime);transform:rotate(-4deg)">coffee after</p>
  </div>
 </div>
-</div></div>
-  <div class="notes"><p>The 1200 × 630 card shown when a dinkovercoffee.com link is shared.</p>
-<ul>
-<li>Lives at <code>frontend/public/og-image.jpg</code>; bump the <code>?v=</code> on its meta tags in <code>frontend/index.html</code> when it changes.</li>
-<li>Keep the headline inside the centre 1000 × 520: WhatsApp and iMessage crop the edges.</li>
+</div></div></td>
+</tr>
+<tr id="c-profileavatar">
+  <td class="name-cell"><b>Profile Avatar</b><span class="sub">Profile picture 640 × 640, shown as a circle</span>
+    <div class="desc">The mark centred in a 640 × 640 square, for Instagram, WhatsApp and Google profiles.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li>The mark fills about 62% of the width, inside the centre 520px circle.</li>
+<li>Cream is the default; forest for dark contexts; lime for event or merch accounts.</li>
 </ul>
-</div>
-</article>
-<article class="piece" id="profileavatar">
-  <header><h3>Profile Avatar</h3><p>Profile picture 640 × 640, shown as a circle</p></header>
-  <div class="inline"><div style="display:flex;gap:40px;padding:24px;align-items:center">
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:flex;gap:40px;padding:24px;align-items:center">
  <div style="width:300px;height:300px;border-radius:50%;background:var(--art-cream);display:grid;place-items:center;border:1.5px solid var(--art-line)"><img src="/logo.svg" alt="Mark on cream" style="width:62%"></div>
  <div style="width:300px;height:300px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center"><img src="/logo-outline.svg" alt="Mark on forest" style="width:62%"></div>
  <div style="width:300px;height:300px;border-radius:50%;background:var(--art-lime);display:grid;place-items:center"><img src="/logo.svg" alt="Mark on lime" style="width:62%"></div>
 </div>
-</div>
-  <div class="notes"><p>The mark centred in a 640 × 640 square, for Instagram, WhatsApp and Google profiles.</p>
-<ul>
-<li>The mark fills about 62% of the width, inside the centre 520px circle.</li>
-<li>Cream is the default; forest for dark contexts; lime for event or merch accounts.</li>
-</ul>
-</div>
-</article>
-<article class="piece" id="highlightcovers">
-  <header><h3>Highlight Covers</h3><p>Instagram highlight covers</p></header>
-  <div class="inline"><div style="display:flex;gap:28px;padding:24px;flex-wrap:wrap"><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">SESSIONS</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Sessions</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">RESULTS</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Results</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">FAME</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Fame</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">MERCH</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Merch</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">CREW</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Crew</figcaption></figure></div>
-</div>
-  <div class="notes"><p>Forest circles with the lime diamond and one word, for Instagram story highlights.</p>
-<ul>
+</div></td>
+</tr>
+<tr id="c-highlightcovers">
+  <td class="name-cell"><b>Highlight Covers</b><span class="sub">Instagram highlight covers</span>
+    <div class="desc">Forest circles with the lime diamond and one word, for Instagram story highlights.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
 <li>Export each at 1080 × 1920 with the art inside the centre 420px circle.</li>
 <li>Words: SESSIONS, RESULTS, FAME, MERCH, CREW. One word, uppercase, Lexend 800.</li>
 </ul>
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:flex;gap:28px;padding:24px;flex-wrap:wrap"><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">SESSIONS</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Sessions</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">RESULTS</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Results</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">FAME</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Fame</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">MERCH</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Merch</figcaption></figure><figure style="margin:0;text-align:center"><div style="width:150px;height:150px;border-radius:50%;background:var(--art-forest);display:grid;place-items:center;gap:0"><div style="display:grid;place-items:center"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 40 40"><rect x="8" y="8" width="24" height="24" rx="7" transform="rotate(45 20 20)" fill="#DDF870"/></svg><span style="font-size:15px;font-weight:800;letter-spacing:.12em;color:var(--art-lime);margin-top:4px">CREW</span></div></div><figcaption style="margin-top:8px;font-size:13px;font-weight:600;color:var(--text-muted)">Crew</figcaption></figure></div>
+</div></td>
+</tr><tr class="group-row"><td colspan="2">Interface</td></tr>
+<tr id="c-buttons">
+  <td class="name-cell"><b>Buttons</b><span class="sub">btn-primary, btn-lime, btn-ghost, hand link</span>
+    <div class="desc">Fully round buttons with uppercase Lexend 800 labels.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li><code>btn-primary</code>: the one main action per view (<code>interactive</code> + <code>text-inverse</code>; forest/lime in light, lime/forest in dark). 52px tall.</li>
+<li><code>btn-lime</code>: the main action on a forest block.</li>
+<li><code>btn-ghost</code>: secondary actions; 1.5px <code>border-strong</code>, 44px tall.</li>
+<li>Hand link: a quiet extra action written in Caveat, <code>coffee</code>, with an arrow.</li>
+</ul>
+<p>Provide a short verb label (&quot;Book a spot&quot;, &quot;Share&quot;). Never two primary buttons side by side.</p>
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:24px">
+<button class="btn-primary">Book a spot</button>
+<div class="on-block" style="background:var(--block);border-radius:9999px;padding:8px"><button class="btn-lime">I'm in</button></div>
+<button class="btn-ghost">See the table</button>
+<a href="#" class="hand" style="font-size:24px;color:var(--coffee);text-decoration:none">share it on instagram →</a>
 </div>
-</article></section>
-<section id="social"><h2>Social media</h2><div class="prose"><p>Every template here has a live, to-scale preview under <strong>Templates</strong>. Build them in Canva, Figma or from the site (the results card and the Wall of Fame story are rendered by the site itself), always from the <code>art-*</code> colours and the <code>social-*</code> type styles.</p>
+</div></td>
+</tr>
+<tr id="c-cards">
+  <td class="name-cell"><b>Cards</b><span class="sub">card on the ground, block-panel for brand moments</span>
+    <div class="desc">Two containers: the plain <code>card</code> for content, the forest <code>block-panel</code> for brand moments.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li><code>card</code>: <code>bg-surface</code>, 1.5px <code>border</code>, <code>radius-card</code> 28px, 20px padding. Sessions, products, tables.</li>
+<li><code>block-panel</code>: <code>block</code> + <code>on-block</code>, <code>radius-panel</code> 36px, <code>block-edge</code> in dark. Hero, confirmation, footer, results header. Add the <code>on-block</code> class so focus rings turn lime.</li>
+<li>One block panel per screen on calm pages (booking, live).</li>
+</ul>
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px">
+<div class="card"><p class="eyebrow-x" style="margin:0;color:var(--text-muted)">Sat · 7:00 am</p><h3 style="margin:8px 0 4px;font-size:24px;font-weight:800">Sunday DUPR morning</h3><p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:var(--text-muted)">Koramangala · 8 spots left</p><span class="badge badge-success">All levels</span> <span class="badge badge-warning">Filling fast</span></div>
+<div class="block-panel on-block" style="padding:24px"><p class="eyebrow-x" style="margin:0;color:var(--mint)">Booked</p><h3 style="margin:8px 0 6px;font-size:36px;font-weight:900;letter-spacing:-.01em">You're in.</h3><p style="margin:0 0 14px;color:var(--on-block-muted);font-size:15px">See you on court. Coffee's after.</p><p class="hand" style="margin:0;color:var(--lime);font-size:28px;transform:rotate(-3deg)">bring your crew</p></div>
+</div>
+</div></td>
+</tr>
+<tr id="c-chips">
+  <td class="name-cell"><b>Chips</b><span class="sub">Pills, badges, skill chips</span>
+    <div class="desc">Small round labels for status and level.</div>
+    <details><summary>Guidelines</summary><div class="doc small"><ul>
+<li><code>pill</code> (mint) for neutral tags; <code>badge-success</code>, <code>badge-warning</code> (lime, the &quot;On court&quot; pill), <code>badge-error</code> for states.</li>
+<li>Skill chips fill with <code>skill-*</code> and carry <code>text-inverse</code>.</li>
+<li>Scores: <code>success</code> / <code>error</code> with the sign always shown (+36, −15), tabular figures.
+Every state carries a word, never colour alone.</li>
+</ul>
+</div></details></td>
+  <td class="preview-cell"><div class="inline"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:24px">
+<span class="pill">Coffee after</span><span class="badge badge-success">Paid</span><span class="badge badge-warning">On court</span><span class="badge badge-error">Full</span>
+<span class="badge" style="background:var(--skill-beginner);color:var(--text-inverse)">Beginner</span><span class="badge" style="background:var(--skill-intermediate);color:var(--text-inverse)">Intermediate</span><span class="badge" style="background:var(--skill-advanced);color:var(--text-inverse)">Advanced</span>
+<span class="tabular" style="font-weight:800;color:var(--success)">+36</span><span class="tabular" style="font-weight:800;color:var(--error)">−15</span>
+</div>
+</div></td>
+</tr></tbody></table></section>
+<section id="assets"><h2>Assets</h2><h3>Logos</h3><ul class="tiles"><li><a href="/logo-full.svg" download><span class="tile"><img src="/logo-full.svg" alt="" loading="lazy"></span><code>logo-full.svg</code><span class="muted">Cream, mint, lime and white grounds</span></a></li><li><a href="/logo-outline-full.svg" download><span class="tile dark"><img src="/logo-outline-full.svg" alt="" loading="lazy"></span><code>logo-outline-full.svg</code><span class="muted">Forest, dark mode and photos</span></a></li><li><a href="/logo.svg" download><span class="tile"><img src="/logo.svg" alt="" loading="lazy"></span><code>logo.svg</code><span class="muted">Mark for light grounds</span></a></li><li><a href="/logo-outline.svg" download><span class="tile dark"><img src="/logo-outline.svg" alt="" loading="lazy"></span><code>logo-outline.svg</code><span class="muted">Mark for dark grounds</span></a></li><li><a href="/favicon.svg" download><span class="tile"><img src="/favicon.svg" alt="" loading="lazy"></span><code>favicon.svg</code><span class="muted">Browser tab icon</span></a></li></ul><h3>Motifs</h3><ul class="tiles"><li><a href="/brand/diamond-lime.svg" download><span class="tile"><img src="/brand/diamond-lime.svg" alt="" loading="lazy"></span><code>diamond-lime.svg</code><span class="muted">Separators and bullets</span></a></li><li><a href="/brand/diamond-forest.svg" download><span class="tile"><img src="/brand/diamond-forest.svg" alt="" loading="lazy"></span><code>diamond-forest.svg</code><span class="muted">On light grounds</span></a></li><li><a href="/brand/spin-badge.svg" download><span class="tile"><img src="/brand/spin-badge.svg" alt="" loading="lazy"></span><code>spin-badge.svg</code><span class="muted">Merch tags, stickers</span></a></li><li><a href="/brand/court-lines-wide.svg" download><span class="tile"><img src="/brand/court-lines-wide.svg" alt="" loading="lazy"></span><code>court-lines-wide.svg</code><span class="muted">Crop, never stretch</span></a></li><li><a href="/brand/court-lines-tall.svg" download><span class="tile"><img src="/brand/court-lines-tall.svg" alt="" loading="lazy"></span><code>court-lines-tall.svg</code><span class="muted">Stories and posters</span></a></li></ul><h3>Photography</h3><ul class="tiles"><li><a href="/session-photo.jpg" download><span class="tile"><img src="/session-photo.jpg" alt="" loading="lazy"></span><code>session-photo.jpg</code><span class="muted">1600 × 900</span></a></li><li><a href="/photos/crew-rooftop.jpg" download><span class="tile"><img src="/photos/crew-rooftop.jpg" alt="" loading="lazy"></span><code>crew-rooftop.jpg</code><span class="muted">1400 × 1400</span></a></li><li><a href="/photos/ball-on-line.jpg" download><span class="tile"><img src="/photos/ball-on-line.jpg" alt="" loading="lazy"></span><code>ball-on-line.jpg</code><span class="muted">1400 × 788</span></a></li><li><a href="/photos/paddle-hit.jpg" download><span class="tile"><img src="/photos/paddle-hit.jpg" alt="" loading="lazy"></span><code>paddle-hit.jpg</code><span class="muted">1400 × 788</span></a></li><li><a href="/og-image.jpg" download><span class="tile"><img src="/og-image.jpg" alt="" loading="lazy"></span><code>og-image.jpg</code><span class="muted">Link preview, 1200 × 630</span></a></li></ul></section>
+<section id="social-media"><h2>Social media</h2><div class="doc"><p>Every template here has a live, to-scale preview under <strong>Templates</strong>. Build them in Canva, Figma or from the site (the results card and the Wall of Fame story are rendered by the site itself), always from the <code>art-*</code> colours and the <code>social-*</code> type styles.</p>
 <h2>Sizes</h2>
 <table>
 <thead>
@@ -913,7 +999,7 @@ footer.foot { margin-top: 80px; color: var(--text-muted); font-size: 13px; }
 <li>Faces: the group said yes.</li>
 </ul>
 </div></section>
-<section id="copy"><h2>Copy bank</h2><div class="prose"><p>Ready-to-use lines in the brand voice. No emojis, no icons. Replace the parts in [brackets].</p>
+<section id="copy-bank"><h2>Copy bank</h2><div class="doc"><p>Ready-to-use lines in the brand voice. No emojis, no icons. Replace the parts in [brackets].</p>
 <h2>Taglines and stickers</h2>
 <ul>
 <li>show up solo, leave with a crew</li>
@@ -1011,66 +1097,31 @@ Paddles and balls are there, just bring water and your game.
 </tr>
 </tbody></table>
 </div></section>
-<section id="interface"><h2>Interface pieces</h2><article class="piece" id="buttons">
-  <header><h3>Buttons</h3><p>btn-primary, btn-lime, btn-ghost, hand link</p></header>
-  <div class="inline"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:24px">
-<button class="btn-primary">Book a spot</button>
-<div class="on-block" style="background:var(--block);border-radius:9999px;padding:8px"><button class="btn-lime">I'm in</button></div>
-<button class="btn-ghost">See the table</button>
-<a href="#" class="hand" style="font-size:24px;color:var(--coffee);text-decoration:none">share it on instagram →</a>
+</div></main>
 </div>
-</div>
-  <div class="notes"><p>Fully round buttons with uppercase Lexend 800 labels.</p>
-<ul>
-<li><code>btn-primary</code>: the one main action per view (<code>interactive</code> + <code>text-inverse</code>; forest/lime in light, lime/forest in dark). 52px tall.</li>
-<li><code>btn-lime</code>: the main action on a forest block.</li>
-<li><code>btn-ghost</code>: secondary actions; 1.5px <code>border-strong</code>, 44px tall.</li>
-<li>Hand link: a quiet extra action written in Caveat, <code>coffee</code>, with an arrow.</li>
-</ul>
-<p>Provide a short verb label (&quot;Book a spot&quot;, &quot;Share&quot;). Never two primary buttons side by side.</p>
-</div>
-</article>
-<article class="piece" id="cards">
-  <header><h3>Cards</h3><p>card on the ground, block-panel for brand moments</p></header>
-  <div class="inline"><div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:16px">
-<div class="card"><p class="eyebrow-x" style="margin:0;color:var(--text-muted)">Sat · 7:00 am</p><h3 style="margin:8px 0 4px;font-size:24px;font-weight:800">Sunday DUPR morning</h3><p style="margin:0 0 14px;font-size:15px;line-height:1.7;color:var(--text-muted)">Koramangala · 8 spots left</p><span class="badge badge-success">All levels</span> <span class="badge badge-warning">Filling fast</span></div>
-<div class="block-panel on-block" style="padding:24px"><p class="eyebrow-x" style="margin:0;color:var(--mint)">Booked</p><h3 style="margin:8px 0 6px;font-size:36px;font-weight:900;letter-spacing:-.01em">You're in.</h3><p style="margin:0 0 14px;color:var(--on-block-muted);font-size:15px">See you on court. Coffee's after.</p><p class="hand" style="margin:0;color:var(--lime);font-size:28px;transform:rotate(-3deg)">bring your crew</p></div>
-</div>
-</div>
-  <div class="notes"><p>Two containers: the plain <code>card</code> for content, the forest <code>block-panel</code> for brand moments.</p>
-<ul>
-<li><code>card</code>: <code>bg-surface</code>, 1.5px <code>border</code>, <code>radius-card</code> 28px, 20px padding. Sessions, products, tables.</li>
-<li><code>block-panel</code>: <code>block</code> + <code>on-block</code>, <code>radius-panel</code> 36px, <code>block-edge</code> in dark. Hero, confirmation, footer, results header. Add the <code>on-block</code> class so focus rings turn lime.</li>
-<li>One block panel per screen on calm pages (booking, live).</li>
-</ul>
-</div>
-</article>
-<article class="piece" id="chips">
-  <header><h3>Chips</h3><p>Pills, badges, skill chips</p></header>
-  <div class="inline"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:24px">
-<span class="pill">Coffee after</span><span class="badge badge-success">Paid</span><span class="badge badge-warning">On court</span><span class="badge badge-error">Full</span>
-<span class="badge" style="background:var(--skill-beginner);color:var(--text-inverse)">Beginner</span><span class="badge" style="background:var(--skill-intermediate);color:var(--text-inverse)">Intermediate</span><span class="badge" style="background:var(--skill-advanced);color:var(--text-inverse)">Advanced</span>
-<span class="tabular" style="font-weight:800;color:var(--success)">+36</span><span class="tabular" style="font-weight:800;color:var(--error)">−15</span>
-</div>
-</div>
-  <div class="notes"><p>Small round labels for status and level.</p>
-<ul>
-<li><code>pill</code> (mint) for neutral tags; <code>badge-success</code>, <code>badge-warning</code> (lime, the &quot;On court&quot; pill), <code>badge-error</code> for states.</li>
-<li>Skill chips fill with <code>skill-*</code> and carry <code>text-inverse</code>.</li>
-<li>Scores: <code>success</code> / <code>error</code> with the sign always shown (+36, −15), tabular figures.
-Every state carries a word, never colour alone.</li>
-</ul>
-</div>
-</article></section>
-<section id="downloads"><h2>Downloads</h2><ul class="downloads"><li><a class="dl" href="/logo-full.svg" download><span class="thumb "><img src="/logo-full.svg" alt="" loading="lazy"></span><b>Full logo</b><span>For cream, mint, lime and white grounds</span></a></li><li><a class="dl" href="/logo-outline-full.svg" download><span class="thumb dark"><img src="/logo-outline-full.svg" alt="" loading="lazy"></span><b>Full logo, outline</b><span>For forest, dark mode and photos</span></a></li><li><a class="dl" href="/logo.svg" download><span class="thumb "><img src="/logo.svg" alt="" loading="lazy"></span><b>Mark</b><span>Light grounds, avatars, stickers</span></a></li><li><a class="dl" href="/logo-outline.svg" download><span class="thumb dark"><img src="/logo-outline.svg" alt="" loading="lazy"></span><b>Mark, outline</b><span>Dark grounds</span></a></li><li><a class="dl" href="/brand/diamond-lime.svg" download><span class="thumb "><img src="/brand/diamond-lime.svg" alt="" loading="lazy"></span><b>Diamond, lime</b><span>Separators and bullets</span></a></li><li><a class="dl" href="/brand/diamond-forest.svg" download><span class="thumb "><img src="/brand/diamond-forest.svg" alt="" loading="lazy"></span><b>Diamond, forest</b><span>Separators on light grounds</span></a></li><li><a class="dl" href="/brand/spin-badge.svg" download><span class="thumb "><img src="/brand/spin-badge.svg" alt="" loading="lazy"></span><b>Spin badge</b><span>Merch tags, stickers</span></a></li><li><a class="dl" href="/brand/court-lines-wide.svg" download><span class="thumb "><img src="/brand/court-lines-wide.svg" alt="" loading="lazy"></span><b>Court lines, wide</b><span>Crop, never stretch</span></a></li><li><a class="dl" href="/brand/court-lines-tall.svg" download><span class="thumb "><img src="/brand/court-lines-tall.svg" alt="" loading="lazy"></span><b>Court lines, tall</b><span>Stories and posters</span></a></li><li><a class="dl" href="/session-photo.jpg" download><span class="thumb "><img src="/session-photo.jpg" alt="" loading="lazy"></span><b>Session photo</b><span>1600 × 900</span></a></li><li><a class="dl" href="/photos/crew-rooftop.jpg" download><span class="thumb "><img src="/photos/crew-rooftop.jpg" alt="" loading="lazy"></span><b>Crew on the rooftop</b><span>1400 × 1400</span></a></li><li><a class="dl" href="/og-image.jpg" download><span class="thumb "><img src="/og-image.jpg" alt="" loading="lazy"></span><b>Link preview</b><span>1200 × 630</span></a></li></ul></section>
-<footer class="foot">Source: <code>docs/brand/</code> in the repository. Questions: <a href="mailto:connect@dinkovercoffee.com">connect@dinkovercoffee.com</a></footer>
-</main>
 <script>
-  // Scale the fixed-size templates to their frames.
+  // Scale fixed-size art to its frame.
   const fit = () => document.querySelectorAll('.scaled').forEach(el => {
     el.style.transform = 'scale(' + el.parentElement.clientWidth / Number(el.dataset.w) + ')'
   })
   fit(); addEventListener('resize', fit)
+  document.querySelectorAll('details').forEach(d => d.addEventListener('toggle', fit))
+
+  // Light / dark for the previews (and the viewer with them).
+  const btns = document.querySelectorAll('.theme button')
+  const setTheme = (t) => {
+    document.documentElement.dataset.theme = t
+    document.documentElement.classList.toggle('ui-dark', t === 'dark')
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.t === t)))
+  }
+  btns.forEach(b => b.addEventListener('click', () => setTheme(b.dataset.t)))
+
+  // Highlight the section in view.
+  const links = new Map([...document.querySelectorAll('.side nav a')].map(a => [a.hash.slice(1), a]))
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { links.forEach(a => a.classList.remove('on')); links.get(e.target.id)?.classList.add('on') }
+  }), { rootMargin: '-20% 0px -70% 0px' })
+  document.querySelectorAll('main section').forEach(s => io.observe(s))
 </script>
 </body>
 </html>

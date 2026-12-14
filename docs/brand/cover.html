@@ -1,0 +1,34 @@
+<style>
+.cover .wrap{position:relative;width:960px;height:340px;overflow:hidden}
+.cover svg{position:absolute;left:0;top:0}
+.cover .forest{fill:var(--art-forest)}
+.cover .lime{fill:var(--art-lime)}
+.cover .mint{fill:var(--art-mint)}
+.cover .coffee{fill:var(--art-coffee)}
+.cover .panel{rx:var(--radius-panel)}
+.cover .card{rx:var(--radius-card)}
+.cover .chip{rx:var(--radius-chip)}
+.cover .line{stroke:var(--art-mint);stroke-opacity:.45;stroke-width:1.5px;fill:none}
+.cover .net{stroke:var(--art-lime);stroke-width:3px;stroke-dasharray:2 6}
+.cover .text{position:absolute;left:40px;bottom:32px;max-width:880px}
+.cover h1{margin:0;font-family:var(--font-display);font-weight:900;font-size:64px;line-height:.95;letter-spacing:-.02em;color:var(--text-primary)}
+.cover p{margin:12px 0 0;font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text-muted)}
+</style>
+<div class="cover"><div class="wrap">
+<!--
+blocks: art-forest 560x112 (radius-panel), art-lime pill 196x112 (rx 56), art-mint 136x112 (radius-card), art-coffee 48x48 (radius-chip)
+arrangement: top-band skeleton (the two-line name at 64px is wider than 440px), a strip of unequal bands bleeding off the right edge
+pattern: literal motif, the court: the brand draws a true 20x44 ft court on its forest panels, so the slab carries its baseline, kitchen lines and a lime net
+scales: space-5 (20px) gaps and insets, radius-panel 36, radius-card 28, radius-chip 16, border-hairline 1.5px
+-->
+<svg width="960" height="160" viewBox="0 0 960 160" aria-hidden="true">
+ <rect class="forest panel" x="-36" y="24" width="596" height="112"/>
+ <rect class="line" x="20" y="44" width="520" height="72"/>
+ <path class="line" d="M197 44V116M363 44V116M20 80H197M363 80H540"/>
+ <path class="net" d="M280 40V120"/>
+ <rect class="lime" x="580" y="24" width="196" height="112" rx="56"/>
+ <rect class="mint card" x="796" y="24" width="184" height="112"/>
+ <rect class="coffee chip" x="822" y="64" width="48" height="48" transform="rotate(45 846 88)"/>
+</svg>
+<div class="text"><h1>Dink Over Coffee<br>brand book</h1><p>show up solo, leave with a crew</p></div>
+</div></div>
