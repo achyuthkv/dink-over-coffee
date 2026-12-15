@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../../supabase.js'
+import { groupLabel } from '../../lib/stages.js'
 
 // Pieces shared by the public Live page and the admin ladder screen.
 // Live and score views are "clarity first" (docs/design-principles.md):
@@ -83,9 +84,9 @@ export function GameCard({ fixture: f, names, highlight, live = false, cta }) {
   return (
     <div className={`rounded-[24px] border-[1.5px] px-5 py-4 transition ${(live || cta) && !done ? 'border-border-strong bg-surface' : 'border-border bg-surface'} ${cta ? 'hover:bg-surface-alt' : ''}`}>
       <div className="mb-2.5 flex items-center justify-between">
-        <span className="eyebrow text-secondary">Court {f.court}</span>
+        <span className="eyebrow text-secondary">{groupLabel(f) ? `${groupLabel(f)} · Court ${f.court}` : `Court ${f.court}`}</span>
         {done
-          ? <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Final</span>
+          ? <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Done</span>
           : cta ? <span className="inline-flex items-center gap-1 rounded-full bg-interactive px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-inverse">{cta}<span aria-hidden="true">›</span></span>
           : live && <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />On court</span>}
       </div>
@@ -110,6 +111,7 @@ export function RoundList({ fixtures, names, highlight, liveRound, newestFirst =
         <section key={r} aria-label={`Round ${r}`}>
           <h3 className="mb-2.5 flex items-center gap-2 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">
             Round {r}
+            {fixtures.some(f => f.round === r && f.stage === 'final') && <span className="text-secondary">· Final</span>}
             {r === liveRound && <span className="text-[11px] tracking-[0.08em] text-secondary">· now</span>}
           </h3>
           {sitOuts?.get(r)?.length > 0 && (
@@ -133,7 +135,8 @@ export function RoundList({ fixtures, names, highlight, liveRound, newestFirst =
 // The points table. Highlights a followed player. `rankBy` adds the
 // column a format is ranked on: total points (Americano) or court points
 // (King of the Court).
-export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Player' }) {
+export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Player', through }) {
+  const perGame = rows.some(r => r.avg != null)
   const extra = rankBy === 'points' ? { key: 'pf', abbr: 'Pts', title: 'Points scored' }
     : rankBy === 'court' ? { key: 'courtPts', abbr: 'CP', title: 'Court points' } : null
   return (
@@ -144,6 +147,7 @@ export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Playe
           <tr className="border-b-[1.5px] border-border text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
             <th scope="col" className="py-3 pl-5 pr-2 w-10">#</th>
             <th scope="col" className="py-3 pr-2">{unit}</th>
+            {perGame && <th scope="col" className="py-3 px-2 text-center"><abbr title={rankBy === 'points' ? 'Points per game' : 'Wins per game'} className="no-underline">Avg</abbr></th>}
             {extra && <th scope="col" className="py-3 px-2 text-center"><abbr title={extra.title} className="no-underline">{extra.abbr}</abbr></th>}
             <th scope="col" className="py-3 px-2 text-center"><abbr title="Played" className="no-underline">P</abbr></th>
             <th scope="col" className="py-3 px-2 text-center"><abbr title="Won" className="no-underline">W</abbr></th>
@@ -157,7 +161,11 @@ export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Playe
             return (
               <tr key={r.id} className={`border-b border-border last:border-0 ${me ? 'bg-lime/40 dark:bg-lime/10' : ''}`}>
                 <td className="py-3 pl-5 pr-2 text-sm font-bold text-muted">{r.rank}</td>
-                <th scope="row" className="py-3 pr-2 text-[15px] font-bold text-primary">{r.name}</th>
+                <th scope="row" className="py-3 pr-2 text-[15px] font-bold text-primary">
+                  {r.name}
+                  {through?.has(r.id) && <span className="ml-2 whitespace-nowrap rounded-full bg-lime px-2 py-0.5 align-middle text-[10px] font-extrabold uppercase tracking-[0.08em] text-on-lime">Final</span>}
+                </th>
+                {perGame && <td className="py-3 px-2 text-center text-[15px] font-extrabold text-primary">{r.avg}</td>}
                 {extra && <td className="py-3 px-2 text-center text-[15px] font-extrabold text-primary">{r[extra.key]}</td>}
                 <td className="py-3 px-2 text-center text-sm text-muted">{r.played}</td>
                 <td className={`py-3 px-2 text-center ${extra ? 'text-sm text-muted' : 'text-[15px] font-extrabold text-primary'}`}>{r.won}</td>

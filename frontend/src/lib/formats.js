@@ -317,7 +317,7 @@ export function americanoTarget(gameMinutes, { dupr = false } = {}) {
  *   points    points scored, wins, point difference (Americano)
  *   court     court points (a win on court k of C is worth C-k+1), wins, PD
  */
-export function standings(format, players, fixtures) {
+export function standings(format, players, fixtures, { perGame = false, seeds } = {}) {
   const fmt = FORMATS[format]
   const nameOf = new Map(players.map(p => [p.id, p.name]))
   const rows = new Map()
@@ -345,8 +345,16 @@ export function standings(format, players, fixtures) {
     }
   }
   const list = [...rows.values()].map(r => ({ ...r, pd: r.pf - r.pa }))
-  const keys = fmt.rankBy === 'points' ? ['pf', 'won', 'pd'] : fmt.rankBy === 'court' ? ['courtPts', 'won', 'pd'] : ['won', 'pd', 'pf']
-  list.sort((x, y) => { for (const k of keys) if (y[k] !== x[k]) return y[k] - x[k]; return x.name.localeCompare(y.name) })
+  let keys = fmt.rankBy === 'points' ? ['pf', 'won', 'pd'] : fmt.rankBy === 'court' ? ['courtPts', 'won', 'pd'] : ['won', 'pd', 'pf']
+  // perGame: when some played more games than others (a group with sit-outs
+  // that don't divide evenly), rank on the per-game rate first.
+  if (perGame && new Set(list.map(r => r.played)).size > 1) {
+    for (const r of list) r.avg = r.played ? Math.round(((fmt.rankBy === 'points' ? r.pf : r.won) / r.played) * 100) / 100 : 0
+    keys = ['avg', ...keys]
+  }
+  // seeds: an order to settle exact ties (a final settles them by group finish).
+  const seedOf = (r) => (seeds ? (seeds.has(r.id) ? seeds.get(r.id) : 1e9) : 0)
+  list.sort((x, y) => { for (const k of keys) if (y[k] !== x[k]) return y[k] - x[k]; return (seedOf(x) - seedOf(y)) || x.name.localeCompare(y.name) })
   list.forEach((r, i) => {
     const prev = list[i - 1]
     r.rank = prev && keys.every(k => prev[k] === r[k]) ? prev.rank : i + 1

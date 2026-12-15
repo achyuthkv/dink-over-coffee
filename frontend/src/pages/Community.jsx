@@ -5,6 +5,8 @@ import { FORMATS, standings } from '../lib/formats.js'
 import { sitOutsByRound } from '../lib/roster.js'
 import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium } from '../components/ladder/parts.jsx'
 import { currentRound } from '../lib/ladder.js'
+import { hasGroups } from '../lib/stages.js'
+import { GroupResults, useFinalRows } from '../components/ladder/groups.jsx'
 import Logo from '../components/Logo.jsx'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
@@ -130,6 +132,7 @@ export function EventPage() {
   const names = useMemo(() => namesOf(players), [players])
   const rows = useMemo(() => (event ? standings(event.format, players, fixtures) : []), [event, players, fixtures])
   const sitOuts = useMemo(() => sitOutsByRound(players, fixtures), [players, fixtures])
+  const finalRows = useFinalRows(event || { format: 'rotating' }, players, fixtures)
   useTitle(event ? `${event.name} · ${event.communities.name}` : null)
 
   if (state.loading || loading) return <PublicShell><p className="text-center text-sm text-muted">Loading…</p></PublicShell>
@@ -137,10 +140,13 @@ export function EventPage() {
   const community = event.communities
   const final = event.status === 'completed'
   const liveRound = final ? null : currentRound(fixtures)
+  const groups = hasGroups(event)
+  const finalFx = fixtures.filter(f => f.stage === 'final')
+  const finalDone = finalFx.length > 0 && finalFx.every(f => f.status === 'completed')
 
   return (
     <PublicShell community={community}>
-      <p className="eyebrow text-secondary">{[fmt.label, event.is_dupr ? 'DUPR' : null].filter(Boolean).join(' · ')}</p>
+      <p className="eyebrow text-secondary">{[fmt.label, groups ? 'Groups and final' : null, event.is_dupr ? 'DUPR' : null].filter(Boolean).join(' · ')}</p>
       <h1 className="heading-lg mt-1 text-primary">{event.name}</h1>
       <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), event.venue].filter(Boolean).join(' · ')}</p>
       {!final && event.status === 'live' && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-lime px-3 py-1 text-xs font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />Live scores</p>}
@@ -155,11 +161,16 @@ export function EventPage() {
         </label>
       )}
 
-      {rows.some(r => r.played) && <div className="mt-8"><Podium rows={rows} final={final} rankBy={fmt.rankBy} title={event.format === 'kotc' ? 'king / queen of the court' : 'the champion'} /></div>}
+      {groups
+        ? finalRows.some(r => r.played) && <div className="mt-8"><Podium rows={finalRows} final={finalDone} rankBy={fmt.rankBy} title="the champion" /></div>
+        : rows.some(r => r.played) && <div className="mt-8"><Podium rows={rows} final={final} rankBy={fmt.rankBy} title={event.format === 'kotc' ? 'king / queen of the court' : 'the champion'} /></div>}
 
       <section className="mt-8">
         <h2 className="heading-md mb-3 text-primary">Standings</h2>
-        <StandingsTable rows={rows} highlight={follow || null} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />
+        {groups
+          ? <GroupResults event={event} players={players} fixtures={fixtures} highlight={follow || null} />
+          : <StandingsTable rows={rows} highlight={follow || null} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />}
+        {groups && <p className="mt-2 text-xs text-muted">The top {event.advance_count} of each group play the final.</p>}
         {fmt.rankBy === 'points' && <p className="mt-2 text-xs text-muted">Americano: every point you score counts, whoever your partner.</p>}
         {fmt.rankBy === 'court' && <p className="mt-2 text-xs text-muted">Court points: a win on a higher court is worth more. Court 1 is the top court.</p>}
       </section>

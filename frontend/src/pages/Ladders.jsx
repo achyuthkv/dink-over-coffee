@@ -72,7 +72,7 @@ export default function LaddersPage() {
           <section className="mt-16">
             <p className="eyebrow text-secondary">Formats</p>
             <h2 className="heading-lg mt-1 text-primary">Five ways to play</h2>
-            <p className="mt-3 max-w-[640px] text-[15px] text-muted">Any format can be a DUPR event or just for fun.</p>
+            <p className="mt-3 max-w-[640px] text-[15px] text-muted">Any format can be a DUPR event or just for fun. Rotating and Americano can also be played in groups, with a final.</p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {Object.entries(FORMATS).map(([id, f]) => (
                 <div key={id} className="card">
@@ -80,6 +80,10 @@ export default function LaddersPage() {
                   <p className="mt-1 text-[15px] leading-[1.6] text-muted">{f.blurb}</p>
                 </div>
               ))}
+              <div className="card border-border-strong">
+                <p className="text-[17px] font-extrabold text-primary">Groups and a final</p>
+                <p className="mt-1 text-[15px] leading-[1.6] text-muted">For Rotating or Americano. Groups play on their own courts, then the top of each group meet in a final for the title.</p>
+              </div>
             </div>
           </section>
 

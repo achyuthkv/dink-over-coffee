@@ -6,12 +6,15 @@ import {
 } from '../lib/formats.js'
 import { parseRoster, freshRows, rowsFromSignups, teamsFromRoster, sitOutsByRound } from '../lib/roster.js'
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
+import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinal, groupLetter } from '../lib/stages.js'
+import { GroupResults } from '../components/ladder/groups.jsx'
 import { eventUrl, signupUrl, scoreUrl } from '../lib/communities.js'
 import { useLadder, namesOf, fmtEventDate, GameCard, StandingsTable } from '../components/ladder/parts.jsx'
 import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
 import { HostShell, Field, Notice, CopyButton, Toggle, Section } from './ui.jsx'
 
 const FORMAT_ORDER = ['rotating', 'americano', 'kotc', 'doubles', 'singles']
+const groupsText = (event) => (hasGroups(event) ? `${event.group_count} groups + final` : null)
 const gameMinutesOf = (event) => (event.format === 'americano' && event.points_total ? Math.round(event.points_total * 0.6) : (event.game_minutes || GAME_MINUTES[11]))
 
 // One event, two modes. Before the draw: set-up steps in order. After the
@@ -58,7 +61,7 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   return (
     <HostShell onBack={onBack} onSignOut={onSignOut} wide>
       <h1 className="heading-lg text-primary">{event.name}</h1>
-      <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), fmt.short, event.is_dupr ? 'DUPR' : null, `${players.length} players`].filter(Boolean).join(' · ')}</p>
+      <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${players.length} players`].filter(Boolean).join(' · ')}</p>
       {isPublic && (
         <div className="mt-3 flex flex-wrap gap-2">
           <a className="btn-ghost min-h-[44px] px-4 text-sm font-bold" href={`/c/${community.slug}/${event.id}`} target="_blank" rel="noreferrer">Open public page</a>
@@ -75,7 +78,7 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
               <span className="min-w-0">
                 <span className="block text-lg font-extrabold tracking-tight text-primary">Setup</span>
                 <span className="mt-0.5 block truncate text-sm text-muted">
-                  {[fmt.short, event.is_dupr ? 'DUPR' : null, `${players.length} players`, `${event.courts} court${event.courts > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}
+                  {[fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${players.length} players`, `${event.courts} court${event.courts > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}
                 </span>
                 {missing > 0 && <span className="mt-0.5 block text-sm font-bold text-error">{missing} missing DUPR ID{missing > 1 ? 's' : ''}</span>}
               </span>
@@ -94,9 +97,9 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
       ) : (
         <div className="mt-6 space-y-5">
           <Details {...common} step={1} />
-          <Planner {...common} step={2} />
+          {hasGroups(event) ? <GroupPlanner {...common} step={2} /> : <Planner {...common} step={2} />}
           <Players {...common} links={links} step={3} />
-          <Draw {...common} step={4} />
+          {hasGroups(event) ? <GroupDraw {...common} step={4} /> : <Draw {...common} step={4} />}
           <Finish {...common} onDeleted={onBack} />
         </div>
       )}
@@ -111,6 +114,7 @@ function Details({ event, drawn, patch, step }) {
 
   function chooseFormat(f) {
     const p = { format: f }
+    if (!GROUP_FORMATS.includes(f) && event.group_count) Object.assign(p, { group_count: null, advance_count: null })
     if (f === 'americano' && !event.points_total) p.points_total = americanoTarget(event.game_minutes || 15, { dupr: event.is_dupr })
     patch(p)
   }
@@ -134,6 +138,7 @@ function Details({ event, drawn, patch, step }) {
         <div className="mt-6 rounded-3xl bg-surface-alt px-5 py-4">
           <p className="eyebrow text-muted">Format</p>
           <p className="mt-1 text-[15px] font-extrabold text-primary">{FORMATS[event.format].label}</p>
+          {hasGroups(event) && <p className="mt-0.5 text-sm text-muted">{event.group_count} groups, then the top {event.advance_count} of each play a final.</p>}
           <p className="mt-0.5 text-sm text-muted">Clear the draw to change the format.</p>
         </div>
       ) : (
@@ -152,6 +157,7 @@ function Details({ event, drawn, patch, step }) {
       )}
 
       <div className="mt-6 space-y-4">
+        {!drawn && GROUP_FORMATS.includes(event.format) && <GroupsSetting event={event} patch={patch} />}
         <Toggle checked={event.is_dupr} onChange={setDupr} label="DUPR event"
           hint={event.is_dupr ? 'Players give their DUPR ID at sign-up, and you can download the DUPR upload file.' : 'Played for fun: no DUPR IDs needed.'} />
         {event.format === 'americano' && (
@@ -375,7 +381,12 @@ function Draw({ event, players, fixtures, drawn, reload, fail, ok, step }) {
   async function clear() {
     if (!window.confirm(scored ? `Clear the draw and its ${scored} scores?` : 'Clear the draw?')) return
     const { error } = await supabase.from('ladder_fixtures').delete().eq('event_id', event.id)
-    if (error) fail(error); else reload()
+    if (error) return fail(error)
+    if (players.some(p => p.group_no)) {
+      const { error: e2 } = await supabase.from('ladder_players').update({ group_no: null }).eq('event_id', event.id)
+      if (e2) return fail(e2)
+    }
+    reload()
   }
 
   if (drawn) {
@@ -475,6 +486,8 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
         </div>
       </section>
 
+      {hasGroups(event) && <GroupStage event={event} players={players} fixtures={fixtures} reload={reload} fail={fail} />}
+
       {event.format === 'kotc' && event.status !== 'completed' && (
         left > 0
           ? <button disabled className="min-h-[52px] w-full rounded-full border-[1.5px] border-dashed border-border-strong text-sm font-bold text-muted">Round {lastRound + 1}: {left} game{left > 1 ? 's' : ''} left to score</button>
@@ -505,10 +518,232 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
 
       <section className="card">
         <h2 className="mb-3 text-lg font-extrabold tracking-tight text-primary">Standings</h2>
-        <StandingsTable rows={rows} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />
+        {hasGroups(event)
+          ? <GroupResults event={event} players={players} fixtures={fixtures} />
+          : <StandingsTable rows={rows} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />}
         {fmt.rankBy === 'court' && <p className="mt-2 text-xs text-muted">Court points: a win on court 1 of {event.courts} is worth {event.courts}, on the bottom court 1.</p>}
       </section>
     </>
+  )
+}
+
+// ── Groups and a final ─────────────────────────────────────────────────
+function GroupsSetting({ event, patch }) {
+  const on = hasGroups(event)
+  return (
+    <div>
+      <Toggle checked={on} onChange={v => patch(v ? { group_count: 2, advance_count: 2 } : { group_count: null, advance_count: null })}
+        label="Groups and a final"
+        hint="Players are split into groups, each on its own court. The top players from each group then play a final for the title." />
+      {on && (
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Field label="Groups">
+            <select className="input" value={event.group_count} onChange={e => patch({ group_count: +e.target.value })}>
+              {[2, 3, 4].map(n => <option key={n} value={n}>{n} groups</option>)}
+            </select>
+          </Field>
+          <Field label="To the final">
+            <select className="input" value={event.advance_count} onChange={e => patch({ advance_count: +e.target.value })}>
+              {[1, 2, 3, 4].map(n => <option key={n} value={n}>Top {n} each</option>)}
+            </select>
+          </Field>
+        </div>
+      )}
+    </div>
+  )
+}
+
+const gamesText = (lo, hi) => (lo === hi ? `${lo}` : `${lo} or ${hi}`)
+
+function GroupPlanner({ event, players, patch, step }) {
+  const [expected, setExpected] = useState('')
+  const count = players.length >= 8 ? players.length : (+expected || 12)
+  const minutes = event.time_window_minutes || 120
+  const gameMin = gameMinutesOf(event)
+  const plan = useMemo(() => planGroups({ players: count, groups: event.group_count, advance: event.advance_count, courts: event.courts, minutes, gameMinutes: gameMin }),
+    [count, event.group_count, event.advance_count, event.courts, minutes, gameMin])
+  const unit = FORMATS[event.format].rankBy === 'points' ? 'points' : 'wins'
+
+  return (
+    <Section step={step} title="Courts and time">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Courts"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={event.courts} onChange={e => patch({ courts: Math.max(1, Math.min(12, +e.target.value || 1)) })} /></Field>
+        <Field label="Time (minutes)"><input type="number" inputMode="numeric" min={15} max={720} step={15} className="input" value={minutes} onChange={e => patch({ time_window_minutes: Math.max(15, Math.min(720, +e.target.value || 15)) })} /></Field>
+        {event.format === 'americano'
+          ? <Field label="Minutes per game" hint="From the points total"><input className="input" value={gameMin} readOnly /></Field>
+          : <Field label="Minutes per game" hint="A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>}
+      </div>
+      {players.length < 8 && (
+        <div className="mt-4"><Field label="Players expected" hint="Until the roster is in"><input type="number" inputMode="numeric" min={8} max={200} className="input" value={expected} placeholder={String(count)} onChange={e => setExpected(e.target.value)} /></Field></div>
+      )}
+
+      {plan.error ? <Notice kind="error" className="mt-4">{plan.error}</Notice> : (
+        <>
+          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+            {plan.groups.map(g => (
+              <li key={g.group} className="rounded-3xl border-[1.5px] border-border px-4 py-3">
+                <p className="text-[15px] font-extrabold text-primary">Group {groupLetter(g.group)} <span className="font-semibold text-muted">· {g.size} players · {g.courts} court{g.courts > 1 ? 's' : ''}</span></p>
+                <p className="mt-1 text-sm text-muted">{g.rounds} rounds · {gamesText(g.gamesLo, g.gamesHi)} games each · {g.sittingOut ? `${g.sittingOut} sit out a round` : 'nobody sits out'}</p>
+              </li>
+            ))}
+            <li className="rounded-3xl border-[1.5px] border-border-strong px-4 py-3 sm:col-span-2">
+              <p className="text-[15px] font-extrabold text-primary">Final <span className="font-semibold text-muted">· {plan.finalists} players · {plan.finalCourts} court{plan.finalCourts > 1 ? 's' : ''}</span></p>
+              <p className="mt-1 text-sm text-muted">
+                {plan.finalRounds} rounds{plan.finalists === 4 ? ': everyone partners everyone once' : ''}. Most {unit} takes the title.
+              </p>
+            </li>
+          </ul>
+          <p className="mt-3 text-sm text-muted">{plan.totalRounds} rounds in about {plan.minutesUsed} of your {minutes} minutes, {plan.slotMinutes} minutes a round with changeover.</p>
+          {!plan.fits && <Notice kind="error" className="mt-3">Not enough time for the groups and the final. Add time, or play shorter games.</Notice>}
+        </>
+      )}
+    </Section>
+  )
+}
+
+function GroupDraw({ event, players, reload, fail, ok, step }) {
+  const [seed, setSeed] = useState(1)
+  const [busy, setBusy] = useState(false)
+  const names = useMemo(() => namesOf(players), [players])
+  const plan = useMemo(() => planGroups({ players: players.length, groups: event.group_count, advance: event.advance_count, courts: event.courts, minutes: event.time_window_minutes || 120, gameMinutes: gameMinutesOf(event) }), [players.length, event])
+  const draw = useMemo(() => {
+    if (plan.error || !plan.fits) return null
+    try { return drawGroups(players.map(p => p.id), { groups: event.group_count, courts: event.courts, rounds: plan.groups.map(g => g.rounds), seed }) } catch (e) { return { error: e.message } }
+  }, [plan, players, seed, event.group_count, event.courts])
+
+  async function save() {
+    setBusy(true)
+    try {
+      for (let g = 1; g <= event.group_count; g++) {
+        const ids = [...draw.assign].filter(([, n]) => n === g).map(([id]) => id)
+        const { error } = await supabase.from('ladder_players').update({ group_no: g }).in('id', ids)
+        if (error) throw error
+      }
+      const { error } = await supabase.from('ladder_fixtures').insert(draw.fixtures.map(f => ({ ...f, event_id: event.id })))
+      if (error) throw error
+      ok('Draw saved. Set the event to Live when you start.')
+      reload()
+    } catch (e) { fail(e) }
+    setBusy(false)
+  }
+
+  let body
+  if (players.length < 8) body = <p className="text-[15px] text-muted">Add players first: two groups need at least 8.</p>
+  else if (plan.error) body = <Notice kind="error">{plan.error}</Notice>
+  else if (!plan.fits) body = <p className="text-[15px] text-muted">Not enough time for the groups and the final. Change the time above.</p>
+  else if (draw?.error) body = <Notice kind="error">{draw.error}</Notice>
+  else {
+    const groups = Array.from({ length: event.group_count }, (_, i) => i + 1)
+    body = (
+      <>
+        <p className="text-[15px] text-muted">Players are split into groups at random. Shuffle until you&apos;re happy, then save.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {groups.map(g => {
+            const members = [...draw.assign].filter(([, n]) => n === g).map(([id]) => id)
+            const courts = [...new Set(draw.fixtures.filter(f => f.group_no === g).map(f => f.court))].sort((a, b) => a - b)
+            return (
+              <div key={g} className="rounded-3xl bg-surface-alt px-5 py-4">
+                <p className="eyebrow text-secondary">Group {groupLetter(g)} · Court {courts.join(' & ')}</p>
+                <ul className="mt-2 space-y-0.5">
+                  {members.map(id => <li key={id} className="text-[15px] font-bold text-primary">{names.get(id)}</li>)}
+                </ul>
+              </div>
+            )
+          })}
+        </div>
+        <DrawSummary list={draw.fixtures} players={players} />
+        <div className="mt-4 grid grid-cols-[auto_1fr] gap-2">
+          <button className="btn-ghost min-h-[52px] px-5 text-sm font-bold" onClick={() => setSeed(s => s + 1)}>Shuffle</button>
+          <button className="btn-primary" disabled={busy} onClick={save}>Save draw</button>
+        </div>
+      </>
+    )
+  }
+  return <Section step={step} title="Groups">{body}</Section>
+}
+
+// Between the stages: games left, or who goes through and making the final.
+function GroupStage({ event, players, fixtures, reload, fail }) {
+  const groupFx = fixtures.filter(f => f.stage === 'group')
+  const finalFx = fixtures.filter(f => f.stage === 'final')
+  const left = groupFx.filter(f => f.status !== 'completed').length
+  const [busy, setBusy] = useState(false)
+
+  async function undoFinal() {
+    if (!window.confirm('Remove the final so you can change who goes through?')) return
+    const { error } = await supabase.from('ladder_fixtures').delete().eq('event_id', event.id).eq('stage', 'final')
+    if (error) fail(error); else reload()
+  }
+
+  if (finalFx.length) {
+    const finalLeft = finalFx.filter(f => f.status !== 'completed').length
+    if (finalFx.some(f => f.status === 'completed')) {
+      return finalLeft ? <p className="rounded-full border-[1.5px] border-dashed border-border-strong py-3.5 text-center text-sm font-bold text-muted">Final: {finalLeft} game{finalLeft > 1 ? 's' : ''} left to score</p> : null
+    }
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-surface-alt px-5 py-4">
+        <p className="text-sm font-bold text-primary">The final is drawn: {finalFx.length} games.</p>
+        <button className="text-sm font-bold text-secondary underline underline-offset-4" onClick={undoFinal}>Change finalists</button>
+      </div>
+    )
+  }
+  if (left) {
+    return <p className="rounded-full border-[1.5px] border-dashed border-border-strong py-3.5 text-center text-sm font-bold text-muted">Groups: {left} game{left > 1 ? 's' : ''} left before the final</p>
+  }
+  return <FinalPicker event={event} players={players} fixtures={fixtures} busy={busy} onMake={async (seeds) => {
+    setBusy(true)
+    try {
+      const afterRound = Math.max(...groupFx.map(f => f.round))
+      const list = drawFinal(seeds, { courts: event.courts, afterRound, seed: Date.now() % 100000 })
+      const { error } = await supabase.from('ladder_fixtures').insert(list.map(f => ({ ...f, event_id: event.id })))
+      if (error) throw error
+      reload()
+    } catch (e) { fail(e) }
+    setBusy(false)
+  }} />
+}
+
+function FinalPicker({ event, players, fixtures, busy, onMake }) {
+  const tables = useMemo(() => groupTables(event.format, players, fixtures), [event.format, players, fixtures])
+  const proposal = useMemo(() => proposeFinalists(tables, event.advance_count), [tables, event.advance_count])
+  const [picked, setPicked] = useState(() => new Set(proposal.ids))
+  // Seeding: group winners first, then runners-up, and so on.
+  const order = []
+  for (let k = 0; k < Math.max(...tables.map(t => t.rows.length)); k++) for (const t of tables) if (t.rows[k]) order.push(t.rows[k].id)
+  const seeds = order.filter(id => picked.has(id))
+  const toggle = (id) => setPicked(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
+
+  return (
+    <section className="card">
+      <h2 className="text-lg font-extrabold tracking-tight text-primary">Make the final</h2>
+      <p className="mt-1 text-sm text-muted">The top {event.advance_count} of each group go through. Tap a name to swap someone in or out.</p>
+      {proposal.tied.length > 0 && (
+        <Notice kind="error" className="mt-3">
+          {proposal.tied.map(g => `Group ${groupLetter(g)}`).join(' and ')}: the last place through is level with the next player. Check who goes through.
+        </Notice>
+      )}
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {tables.map(t => (
+          <div key={t.group}>
+            <p className="eyebrow mb-2 text-secondary">Group {groupLetter(t.group)}</p>
+            <ul className="space-y-1.5">
+              {t.rows.map(r => (
+                <li key={r.id}>
+                  <button type="button" aria-pressed={picked.has(r.id)} onClick={() => toggle(r.id)}
+                    className={`flex w-full items-center justify-between gap-3 rounded-full border-[1.5px] px-4 py-2 text-left text-sm font-bold ${picked.has(r.id) ? 'border-transparent bg-interactive text-inverse' : 'border-border text-primary'}`}>
+                    <span className="truncate">{r.rank}. {r.name}</span>
+                    <span className="shrink-0 tabular-nums opacity-80">{r.avg != null ? `${r.avg} a game` : FORMATS[event.format].rankBy === 'points' ? `${r.pf} pts` : `${r.won}–${r.lost}`}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <button className="btn-primary mt-5 w-full" disabled={busy || seeds.length < 4} onClick={() => onMake(seeds)}>
+        {seeds.length < 4 ? 'Pick at least 4 for the final' : `Make the final with ${seeds.length}`}
+      </button>
+    </section>
   )
 }
 
