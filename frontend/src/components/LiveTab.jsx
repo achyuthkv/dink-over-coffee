@@ -135,7 +135,7 @@ function OtherClubsLive({ events, className = '' }) {
           )
         })}
       </div>
-      <p className="mt-4 text-sm text-muted">Run one for your group? <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Ladders is free</Link></p>
+      <p className="mt-4 text-sm text-muted">Run one for your group? <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">See Ladders</Link></p>
     </section>
   )
 }

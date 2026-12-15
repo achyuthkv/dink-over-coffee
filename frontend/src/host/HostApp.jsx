@@ -31,7 +31,7 @@ export default function HostApp() {
 
 // ── Sign in / create account ───────────────────────────────────────────
 function HostAuth() {
-  // /host?start=1 (the Start free buttons) opens on Create account.
+  // /host?start=1 (the Get started buttons) opens on Create account.
   const [mode, setMode] = useState(() => new URLSearchParams(window.location.search).has('start') ? 'signup' : 'signin') // signin | signup | reset
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -69,7 +69,7 @@ function HostAuth() {
         <h1 className="heading-lg mt-1 text-primary">Run your ladder here</h1>
         <p className="mt-3 text-[15px] text-muted">
           Singles, doubles, rotating partners, Americano and King of the Court. Fixtures fitted to your courts and time,
-          live scores on a public page, a sign-up link for players, and a DUPR upload file when you need one. Free.
+          live scores on a public page, a sign-up link for players, and a DUPR upload file when you need one.
         </p>
 
         {sent ? (

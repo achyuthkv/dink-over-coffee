@@ -34,10 +34,10 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 export const LADDERS = {
   title: 'Ladders by Dink Over Coffee · Run your pickleball ladder',
-  description: 'Free for clubs and groups: fixtures fitted to your courts and time, a sign-up link, live scores from the court and a DUPR upload file.',
+  description: 'For clubs and groups: fixtures fitted to your courts and time, a sign-up link, live scores from the court and a DUPR upload file.',
   alt: 'Ladders by Dink Over Coffee',
-  card: { eyebrow: 'For clubs and groups', title: 'Run your ladder here', note: 'built on our own courts', facts: ['Rotating', 'Americano', 'King of the Court', 'DUPR'], cta: 'Start free' },
-  stamp: 'ladders-1',
+  card: { eyebrow: 'For clubs and groups', title: 'Run your ladder here', note: 'built on our own courts', facts: ['Rotating', 'Americano', 'King of the Court', 'DUPR'], cta: 'Get started' },
+  stamp: 'ladders-2',
 };
 
 export const CLUBS = {

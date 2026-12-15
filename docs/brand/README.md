@@ -97,7 +97,7 @@ Rules:
 
 ### Ladders (the product)
 
-Ladders is the free tool other clubs use to run their ladders. It is an **endorsed product**: its own name and mark, always with "by Dink Over Coffee" under it, so clubs see whose it is without the club page looking like ours.
+Ladders is the tool other clubs use to run their ladders. It is an **endorsed product**: its own name and mark, always with "by Dink Over Coffee" under it, so clubs see whose it is without the club page looking like ours.
 
 - **The mark** (`ladders-mark.svg`): a forest tile (#003D30, corner radius 13 on a 48 grid) with three rising rounded rungs in mint #A8EDD0, green #00B08A and lime #DDF870. Climbing the standings; the rungs are the capsules from the Dink Over Coffee mark. On dark grounds and on block panels the tile is #12352B with a mint edge at 40%.
 - **The lockup**: mark, then **Ladders** in Lexend 900 at -0.03em, then *by Dink Over Coffee* in Lexend 600, muted (mint on a block). Use `LaddersLogo` in code; never set the name without the mark in a header.
