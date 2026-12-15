@@ -253,8 +253,8 @@ create policy host_all_ladder_fixtures on ladder_fixtures for all to authenticat
   using (exists (select 1 from ladder_events e where e.id = ladder_fixtures.event_id and is_community_host(e.community_id)))
   with check (exists (select 1 from ladder_events e where e.id = ladder_fixtures.event_id and is_community_host(e.community_id)));
 
--- Public reads: only events of approved communities, and never the link
--- tokens (column grants below).
+-- Public reads: only events of approved communities. The link tokens are
+-- in ladder_event_links, which has no public policy.
 drop policy public_read_ladder_events on ladder_events;
 drop policy public_read_ladder_players on ladder_players;
 drop policy public_read_ladder_fixtures on ladder_fixtures;
