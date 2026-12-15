@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { supabase } from '../supabase.js'
 import PlayerList from './PlayerList.jsx'
+import { useQueryState } from '../lib/useQueryState.js'
 
 const EVENT_EXPENSE_CATEGORIES = ['Court Rental', 'Shuttle / Balls', 'Coffee & Refreshments', 'Medals & Awards', 'Transportation', 'Misc']
 const COMMUNITY_EXPENSE_CATEGORIES = ['Equipment', 'Marketing', 'Printing', 'Merchandise', 'Misc']
@@ -175,13 +176,14 @@ export default function Finances({ onBack }) {
   const [players, setPlayers] = useState([])
   const [expenses, setExpenses] = useState([])
   const [loading, setLoading] = useState(true)
-  const [viewPlayers, setViewPlayers] = useState(null)
-  const [showExpenseForm, setShowExpenseForm] = useState(null)
-  const [tab, setTab] = useState('overview')
-  const [selectedMonth, setSelectedMonth] = useState(() => {
-    const now = new Date()
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  })
+  // In the URL (/admin/finances?month=2026-11&tab=events&players=<id>), so a
+  // reload keeps the month, tab and open session.
+  const thisMonth = (() => { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}` })()
+  const [monthParam, setSelectedMonth] = useQueryState('month', thisMonth)
+  const selectedMonth = /^\d{4}-\d{2}$/.test(monthParam) ? monthParam : thisMonth
+  const [tab, setTab] = useQueryState('tab', 'overview')
+  const [playersId, setPlayersId] = useQueryState('players', null, { push: true })
+  const [showExpenseForm, setShowExpenseForm] = useQueryState('add', null, { push: true })
 
   async function loadData() {
     const [sessRes, playRes, expRes] = await Promise.all([
@@ -321,8 +323,10 @@ export default function Finances({ onBack }) {
     return `${names[parseInt(mo) - 1]} ${y}`
   }
 
+  const viewPlayers = playersId ? sessions.find(s => s.id === playersId) : null
+  if (playersId && loading) return <p className="text-muted text-sm text-center pt-24">Loading…</p>
   if (viewPlayers) {
-    return <PlayerList session={viewPlayers} onBack={() => setViewPlayers(null)} />
+    return <PlayerList session={viewPlayers} onBack={() => setPlayersId(null)} />
   }
 
   return (
@@ -437,7 +441,7 @@ export default function Finances({ onBack }) {
 
                 {stats.sessionDetails.map(s => (
                   <div key={s.id} className="card-compact overflow-hidden">
-                    <button type="button" onClick={() => setViewPlayers(s)} className="w-full text-left px-5 py-4">
+                    <button type="button" onClick={() => setPlayersId(s.id)} className="w-full text-left px-5 py-4">
                       <div className="flex items-start justify-between">
                         <div className="min-w-0">
                           <div className="text-interactive font-bold text-sm">{s.time || fmtDate(s.date)}</div>

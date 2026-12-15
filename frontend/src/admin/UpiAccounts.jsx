@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
+import { useQueryState } from '../lib/useQueryState.js'
 
 export default function UpiAccounts({ onBack }) {
   const [accounts, setAccounts] = useState([])
   const [loading, setLoading] = useState(true)
   const [form, setForm] = useState({ label: '', upi_id: '', qr_image_url: '' })
-  const [editing, setEditing] = useState(null)
+  // The account being edited is in the URL (?edit=<id>), so a reload keeps it open.
+  const [editId, setEditId] = useQueryState('edit', null, { push: true })
+  const editing = editId ? accounts.find(a => a.id === editId) || null : null
+  const setEditing = (acc) => setEditId(acc?.id ?? null)
+  useEffect(() => {
+    if (editing && !form.upi_id) setForm({ label: editing.label, upi_id: editing.upi_id, qr_image_url: editing.qr_image_url || '' })
+  }, [editing]) // eslint-disable-line react-hooks/exhaustive-deps
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState(null)

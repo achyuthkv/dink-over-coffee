@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useQueryState } from '../lib/useQueryState.js'
 import { supabase } from '../supabase.js'
 
 function fmtDate(iso) {
@@ -77,9 +78,11 @@ function StatusStepper({ status }) {
 export default function ShopOrders({ onBack }) {
   const [orders, setOrders] = useState([])
   const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [filter, setFilter] = useState('all')
-  const [expandedId, setExpandedId] = useState(null)
+  // Search, filter and the open order live in the URL, so a reload keeps them.
+  const [search, setSearch] = useQueryState('q', '')
+  const [filter, setFilter] = useQueryState('filter', 'all')
+  const [expandedId, setOpenOrder] = useQueryState('order', null)
+  const setExpandedId = (fn) => setOpenOrder(typeof fn === 'function' ? fn(expandedId) : fn)
   const [shipModal, setShipModal] = useState(null)
   const [shipForm, setShipForm] = useState({ carrier: '', trackingNumber: '', trackingUrl: '' })
   const [cancelModal, setCancelModal] = useState(null)
