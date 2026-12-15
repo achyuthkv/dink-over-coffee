@@ -22,23 +22,23 @@ import { rng, generateFixtures as generateRotating, scoreError as winLossScoreEr
 
 export const FORMATS = {
   singles: {
-    label: 'Singles', perSide: 1, rankBy: 'wins',
+    short: 'Singles', label: 'Singles', perSide: 1, rankBy: 'wins',
     blurb: 'One on one. Everyone plays everyone once if time allows.'
   },
   doubles: {
-    label: 'Doubles (fixed teams)', perSide: 2, fixedTeams: true, rankBy: 'wins',
+    short: 'Doubles', label: 'Doubles (fixed teams)', perSide: 2, fixedTeams: true, rankBy: 'wins',
     blurb: 'Fixed pairs play every other pair. Standings are by team.'
   },
   rotating: {
-    label: 'Rotating partners', perSide: 2, rankBy: 'wins',
+    short: 'Rotating', label: 'Rotating partners', perSide: 2, rankBy: 'wins',
     blurb: 'New partner every game. Ranked by wins, then point difference.'
   },
   americano: {
-    label: 'Americano', perSide: 2, rankBy: 'points', allowTies: true,
+    short: 'Americano', label: 'Americano', perSide: 2, rankBy: 'points', allowTies: true,
     blurb: 'Rotating partners, every point counts. Ranked by total points scored.'
   },
   kotc: {
-    label: 'King / Queen of the Court', perSide: 2, rankBy: 'court', dynamic: true,
+    short: 'KOTC', label: 'King / Queen of the Court', perSide: 2, rankBy: 'court', dynamic: true,
     blurb: 'Win and move up a court, lose and move down. Partners change every round.'
   }
 }

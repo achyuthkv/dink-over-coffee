@@ -37,7 +37,7 @@ export default function Communities({ onBack }) {
                 {c.owner_email && <p className="mt-0.5 text-sm text-muted"><a className="underline underline-offset-2" href={`mailto:${c.owner_email}`}>{c.owner_email}</a></p>}
                 {c.about && <p className="mt-2 text-sm text-primary">{c.about}</p>}
               </div>
-              <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] ${c.status === 'approved' ? 'bg-lime text-on-lime' : c.status === 'pending' ? 'bg-surface-alt text-primary' : 'bg-error/10 text-error'}`}>{LABEL[c.status]}</span>
+              <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] ${c.slug === 'dink-over-coffee' ? 'border-[1.5px] border-border text-muted' : c.status === 'approved' ? 'bg-lime text-on-lime' : c.status === 'pending' ? 'bg-surface-alt text-primary' : 'bg-error/10 text-error'}`}>{c.slug === 'dink-over-coffee' ? 'Your community' : LABEL[c.status]}</span>
             </div>
             {c.slug !== 'dink-over-coffee' && (
               <div className="mt-4 flex flex-wrap gap-2">

@@ -6,6 +6,7 @@ import { currentRound } from '../lib/ladder.js'
 import { useLadder, namesOf, fmtEventDate, GameCard } from '../components/ladder/parts.jsx'
 import { ScoreEntry } from '../host/HostEvent.jsx'
 import { PublicShell } from './Community.jsx'
+import { CourtLines } from '../components/brand.jsx'
 
 const FIELD = 'mb-1.5 ml-4 block text-xs font-bold uppercase tracking-[0.08em] text-muted'
 
@@ -49,21 +50,28 @@ export function JoinPage() {
       <p className="mt-1 text-sm text-muted">{[fmtEventDate(info.event_date), info.venue, `${info.signups} signed up`].filter(Boolean).join(' · ')}</p>
 
       {done ? (
-        <div className="card mt-6 text-center">
-          <h2 className="heading-md text-primary">You're in</h2>
-          <p className="mt-2 text-[15px] text-muted">{community.name} will confirm the roster. Results go up on their page once play starts.</p>
-          <Link to={`/c/${community.slug}`} className="btn-primary mt-5 inline-flex">See {community.name}</Link>
+        <div className="mt-6 space-y-4">
+          <div className="on-block block-panel relative isolate overflow-hidden p-8 text-center sm:p-10">
+            <CourtLines />
+            <p className="hand -rotate-3 text-[2rem] text-lime">see you on the court!</p>
+            <h2 className="mt-1 display-xl text-[clamp(2.75rem,9vw,4rem)]">You&apos;re in.</h2>
+            <p className="mt-3 text-[15px] font-bold text-mint">{[fmtEventDate(info.event_date), info.venue].filter(Boolean).join(' · ')}</p>
+          </div>
+          <div className="card text-center">
+            <p className="text-[15px] text-muted">{community.name} will confirm the roster. Live scores and results go up on their page once play starts.</p>
+            <Link to={`/c/${community.slug}`} className="btn-primary mt-5 inline-flex">See {community.name}</Link>
+          </div>
         </div>
       ) : (
         <form onSubmit={submit} className="card mt-6 space-y-4">
           <label className="block"><span className={FIELD}>Your name</span>
             <input required maxLength={60} autoComplete="name" className="input" value={form.name} onChange={set('name')} /></label>
           <label className="block"><span className={FIELD}>Phone</span>
-            <input required type="tel" inputMode="tel" autoComplete="tel" className="input" value={form.phone} onChange={set('phone')} placeholder="98765 43210" />
+            <input required type="tel" inputMode="tel" autoComplete="tel" className="input" value={form.phone} onChange={set('phone')} placeholder="e.g. 98765 43210" />
             <span className="ml-4 mt-1 block text-xs text-muted">Only the organizers see this. Signing up again with the same number updates your entry.</span></label>
           {info.is_dupr && (
             <label className="block"><span className={FIELD}>DUPR ID</span>
-              <input required maxLength={12} autoCapitalize="characters" className="input uppercase" value={form.dupr} onChange={set('dupr')} placeholder="AB12C3" />
+              <input required maxLength={12} autoCapitalize="characters" className="input uppercase" value={form.dupr} onChange={set('dupr')} placeholder="e.g. AB12C3" />
               <span className="ml-4 mt-1 block text-xs text-muted">This is a DUPR event: scores go to DUPR. Find your ID in the DUPR app under your profile.</span></label>
           )}
           {fixedTeams && (
@@ -109,17 +117,21 @@ export function ScorePage() {
       <p className="mt-1 text-sm text-muted">Tap your game, enter both scores, save. Everyone's page updates at once.</p>
       {saved && <p role="status" className="mt-4 rounded-3xl bg-mint px-5 py-3 text-sm font-semibold text-on-mint">{saved}</p>}
 
-      <h2 className="mt-6 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">{round ? `Round ${round} and still to play` : 'All games scored'}</h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {open1.map(f => (
-          open === f.id
-            ? <ScoreEntry key={f.id} fixture={f} event={event} names={names} save={save} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); setSaved(`Saved round ${f.round}, court ${f.court}.`); reload() }} />
-            : <button key={f.id} className="text-left" onClick={() => { setOpen(f.id); setSaved(null) }} aria-label={`Enter score, round ${f.round} court ${f.court}`}>
-                <p className="mb-1 ml-2 text-xs font-bold text-muted">Round {f.round}</p>
-                <GameCard fixture={f} names={names} live={f.round === round} />
-              </button>
-        ))}
-      </div>
+      {!round && <p className="card mt-6 text-center text-[15px] text-muted">All games are scored.</p>}
+      {[...new Set(open1.map(f => f.round))].map(r => (
+        <section key={r} className="mt-6" aria-label={`Round ${r}`}>
+          <h2 className="text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Round {r}{r === round && <span className="text-[11px] tracking-[0.08em] text-secondary"> · now</span>}</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {open1.filter(f => f.round === r).map(f => (
+              open === f.id
+                ? <ScoreEntry key={f.id} fixture={f} event={event} names={names} save={save} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); setSaved(`Saved round ${f.round}, court ${f.court}.`); reload() }} />
+                : <button key={f.id} className="rounded-[24px] text-left" onClick={() => { setOpen(f.id); setSaved(null) }} aria-label={`Enter score, round ${f.round} court ${f.court}`}>
+                    <GameCard fixture={f} names={names} cta="Tap to score" />
+                  </button>
+            ))}
+          </div>
+        </section>
+      ))}
       {recent.length > 0 && (
         <>
           <h2 className="mt-8 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Just scored</h2>

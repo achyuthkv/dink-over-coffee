@@ -73,18 +73,20 @@ function Side({ names, score, won, dim, highlight }) {
 
 // One game: court, the two sides (one player each in singles), and the
 // score once it's in. A tie (allowed in Americano) bolds neither side.
-export function GameCard({ fixture: f, names, highlight, live = false }) {
+// `cta` (e.g. "Enter score") marks an unscored card as tappable.
+export function GameCard({ fixture: f, names, highlight, live = false, cta }) {
   const n = (id) => names.get(id) || 'Player'
   const side = (x, y) => (y ? [n(x), n(y)] : [n(x)])
   const done = f.status === 'completed'
   const aWon = done && f.score_a > f.score_b
   const bWon = done && f.score_b > f.score_a
   return (
-    <div className={`rounded-[24px] border-[1.5px] px-5 py-4 ${live ? 'border-border-strong bg-surface' : 'border-border bg-surface'}`}>
+    <div className={`rounded-[24px] border-[1.5px] px-5 py-4 transition ${(live || cta) && !done ? 'border-border-strong bg-surface' : 'border-border bg-surface'} ${cta ? 'hover:bg-surface-alt' : ''}`}>
       <div className="mb-2.5 flex items-center justify-between">
         <span className="eyebrow text-secondary">Court {f.court}</span>
         {done
           ? <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Final</span>
+          : cta ? <span className="inline-flex items-center gap-1 rounded-full bg-interactive px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-inverse">{cta}<span aria-hidden="true">›</span></span>
           : live && <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />On court</span>}
       </div>
       <Side names={side(f.a1, f.a2)} score={done ? f.score_a : null} won={aWon} dim={bWon} highlight={highlight} />

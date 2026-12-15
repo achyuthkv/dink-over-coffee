@@ -93,7 +93,7 @@ function EventList({ title, events, slug, empty }) {
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-extrabold text-primary">{e.name}</span>
               <span className="mt-0.5 block truncate text-sm text-muted">
-                {[fmtEventDate(e.event_date), FORMATS[e.format]?.label, e.is_dupr ? 'DUPR' : null, `${e.ladder_players?.[0]?.count ?? 0} players`].filter(Boolean).join(' · ')}
+                {[fmtEventDate(e.event_date), FORMATS[e.format]?.short, e.is_dupr ? 'DUPR' : null, `${e.ladder_players?.[0]?.count ?? 0} players`].filter(Boolean).join(' · ')}
               </span>
             </span>
             {e.status === 'live' && <span className="shrink-0 rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-lime">Live</span>}

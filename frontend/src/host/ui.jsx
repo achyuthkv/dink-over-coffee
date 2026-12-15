@@ -18,7 +18,7 @@ export function HostShell({ children, onBack, onSignOut, wide = false }) {
             )}
             <Link to="/" className="flex min-w-0 items-center gap-2 text-primary" aria-label="Dink Over Coffee home">
               <Logo variant="mark" className="h-8 w-8 shrink-0" />
-              <span className="truncate text-sm font-extrabold">Ladders <span className="font-semibold text-muted">by Dink Over Coffee</span></span>
+              <span className="truncate text-sm font-extrabold">Ladders<span className="hidden font-semibold text-muted sm:inline"> by Dink Over Coffee</span></span>
             </Link>
           </div>
           {onSignOut && <button onClick={onSignOut} className="min-h-[44px] shrink-0 text-sm font-bold text-muted underline underline-offset-4">Sign out</button>}
