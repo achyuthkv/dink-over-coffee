@@ -58,6 +58,45 @@ link going straight to the right page.
 uses the existing `RESEND_API_KEY`. It sends to `dinkovercoffee@gmail.com`;
 set `HOST_REQUEST_NOTIFY_EMAIL` in Vercel to send somewhere else.
 
+## 5. Continue with Google (host sign-in)
+
+The host sign-in screen (`/host`) can show Google's own "Continue with
+Google" button. It runs on our page and hands Supabase a Google ID token
+(`signInWithIdToken`), so Google's screen names Dink Over Coffee, never the
+supabase.co address. Free on both sides. Signing in and signing up are the
+same step: a new Google account becomes a new host account, already
+confirmed. Someone who signed up with email and password and later uses
+Google with the same address gets the same account.
+
+**Google Cloud console** (console.cloud.google.com), in a project for the site:
+
+1. APIs & Services → OAuth consent screen (Google Auth Platform → Branding):
+   app name `Dink Over Coffee`, support email, logo optional, app domain
+   `https://www.dinkovercoffee.com`, privacy policy
+   `https://www.dinkovercoffee.com/privacy`, terms
+   `https://www.dinkovercoffee.com/terms`. Audience: External. Scopes: the
+   defaults only (`openid`, `email`, `profile`), so Google needs no review.
+2. Audience → Publish app (move it out of Testing). In Testing only listed
+   test users can sign in.
+3. Clients → Create client → Web application. Authorized JavaScript origins:
+   - `https://www.dinkovercoffee.com`
+   - `https://dinkovercoffee.com`
+   - `http://localhost:5173` (local development)
+
+   No redirect URIs are needed. Copy the Client ID (ends in
+   `.apps.googleusercontent.com`). The client secret isn't used.
+4. Optional: Branding → verify the brand, to show the logo on Google's
+   screen. Free; Google takes a few days.
+
+**Supabase dashboard** → Authentication → Sign In / Providers → Google:
+enable it and paste the Client ID into "Client IDs" (Authorized Client IDs).
+Leave "Skip nonce checks" off. The secret field can stay empty.
+
+**Vercel** → Project → Settings → Environment Variables: add
+`VITE_GOOGLE_CLIENT_ID` with the Client ID (Production and Preview), then
+redeploy. Without it the button doesn't show, and email sign-in works as
+before. For local development put it in `frontend/.env.local`.
+
 ## Resend free tier
 
 3,000 emails a month and 100 a day, one sending domain. Today's use, for a
