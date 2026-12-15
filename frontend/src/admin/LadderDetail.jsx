@@ -39,8 +39,8 @@ export default function LadderDetail({ eventId, onBack }) {
   const [msg, setMsg] = useState(null) // { kind: 'error' | 'ok', text }
 
   async function loadEvent() {
-    const { data } = await supabase.from('ladder_events').select('*').eq('id', eventId).single()
-    setEvent(data)
+    const { data } = await supabase.from('ladder_events').select('*').eq('id', eventId).maybeSingle()
+    setEvent(data || false)
   }
   useEffect(() => { loadEvent() }, [eventId])
 
@@ -53,6 +53,9 @@ export default function LadderDetail({ eventId, onBack }) {
   const names = useMemo(() => namesOf(players), [players])
   const rows = useMemo(() => computeLadderStandings(players, fixtures), [players, fixtures])
 
+  if (event === false) {
+    return <AdminShell title="Ladder" onBack={onBack}><p className="card text-center text-[15px] text-muted">That ladder isn't here any more.</p></AdminShell>
+  }
   if (!event || loading) {
     return <AdminShell title="Ladder" onBack={onBack}><p className="text-center text-sm text-muted">Loading…</p></AdminShell>
   }
