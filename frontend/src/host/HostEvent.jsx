@@ -31,6 +31,7 @@ const doneBy = (event, minutesUsed) => (event.start_time && minutesUsed ? `, don
 // leads with scoring).
 export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const [event, setEvent] = useState(null)
+  const [notFound, setNotFound] = useState(false)
   const [links, setLinks] = useState(null)
   const [signups, setSignups] = useState([])
   const [msg, setMsg] = useState(null)
@@ -42,11 +43,12 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
 
   const loadEvent = useCallback(async () => {
     const [{ data: e }, { data: l }] = await Promise.all([
-      supabase.from('ladder_events').select('*').eq('id', eventId).single(),
+      supabase.from('ladder_events').select('*').eq('id', eventId).eq('community_id', community.id).maybeSingle(),
       supabase.from('ladder_event_links').select('*').eq('event_id', eventId).maybeSingle()
     ])
+    if (!e) { setNotFound(true); return }
     setEvent(e); setLinks(l)
-  }, [eventId])
+  }, [eventId, community.id])
   const loadSignups = useCallback(async () => {
     const { data } = await supabase.from('ladder_signups').select('*').eq('event_id', eventId).order('created_at')
     setSignups(data || [])
@@ -61,6 +63,14 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const fail = (e) => setMsg({ kind: 'error', text: e?.message || String(e) })
   const ok = (text) => setMsg({ kind: 'ok', text })
 
+  if (notFound) {
+    return (
+      <HostShell onBack={onBack} onSignOut={onSignOut}>
+        <Notice kind="error">This event isn't in {community.name}. It may have been deleted.</Notice>
+        <button className="btn-ghost mt-4 w-full" onClick={onBack}>Back to {community.name}</button>
+      </HostShell>
+    )
+  }
   if (!event || loading) return <HostShell onBack={onBack} onSignOut={onSignOut}><p className="text-center text-sm text-muted">Loading…</p></HostShell>
 
   const fmt = FORMATS[event.format]

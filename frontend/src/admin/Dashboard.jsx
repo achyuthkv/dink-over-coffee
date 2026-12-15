@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import SessionForm from './SessionForm.jsx'
 import PlayerList from './PlayerList.jsx'
@@ -277,21 +278,51 @@ function SessionCard({ session, showDate, playerCount, paidCount, onViewPlayers,
   )
 }
 
+// A copy of a session for the same slot a week later, ready to save as new.
+function duplicateOf(session) {
+  const nextWeek = new Date(session.date + 'T00:00:00')
+  nextWeek.setDate(nextWeek.getDate() + 7)
+  const date = `${nextWeek.getFullYear()}-${String(nextWeek.getMonth() + 1).padStart(2, '0')}-${String(nextWeek.getDate()).padStart(2, '0')}`
+  return { ...session, id: undefined, date, active: true }
+}
+
 export default function Dashboard() {
   const [sessions, setSessions] = useState([])
   const [playerCounts, setPlayerCounts] = useState({})
   const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(null)
-  const [showForm, setShowForm] = useState(false)
-  const [viewPlayers, setViewPlayers] = useState(null)
-  const [selectedDate, setSelectedDate] = useState(() => {
-    const d = new Date()
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  })
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [deletePlayerCount, setDeletePlayerCount] = useState(0)
-  // The section shown: one of the AdminNav ids.
-  const [view, setView] = useState('schedule')
+
+  // Where you are lives in the URL, so a reload, the back button or a
+  // shared link opens the same screen:
+  //   /admin?date=2026-12-20           schedule, on that day
+  //   /admin/<section>                 a section (AdminNav ids), e.g. /admin/ladders
+  //   /admin/ladders/<id>              one ladder (Ladders.jsx)
+  //   /admin/sessions/new[?from=<id>]  new session, or a copy of one a week later
+  //   /admin/sessions/<id>/edit        edit a session
+  //   /admin/sessions/<id>/players     a session's players
+  const location = useLocation()
+  const navigate = useNavigate()
+  const segs = location.pathname.replace(/^\/admin\/?/, '').split('/').filter(Boolean)
+  const params = new URLSearchParams(location.search)
+  const view = navItems(0).some(i => i.id === segs[0]) ? segs[0] : 'schedule'
+  const sessionRoute = segs[0] === 'sessions' ? segs.slice(1) : null
+  const byId = (id) => sessions.find(s => s.id === id)
+  const viewPlayers = sessionRoute?.[1] === 'players' ? byId(sessionRoute[0]) : null
+  const showForm = !!sessionRoute && (sessionRoute[0] === 'new' || sessionRoute[1] === 'edit')
+  const fromId = sessionRoute?.[0] === 'new' ? params.get('from') : null
+  const editing = useMemo(() => {
+    if (!sessionRoute) return null
+    if (sessionRoute[1] === 'edit') return sessions.find(s => s.id === sessionRoute[0]) || null
+    const from = fromId && sessions.find(s => s.id === fromId)
+    return from ? duplicateOf(from) : null
+  }, [sessions, sessionRoute?.[0], sessionRoute?.[1], fromId]) // eslint-disable-line react-hooks/exhaustive-deps
+  const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })()
+  const selectedDate = /^\d{4}-\d{2}-\d{2}$/.test(params.get('date') || '') ? params.get('date') : today
+  const setSelectedDate = (d) => navigate({ pathname: '/admin', search: d === today ? '' : `?date=${d}` }, { replace: true })
+  const open = (path) => navigate(path, { state: { inApp: true } })
+  // Back to where you came from inside the app; from a fresh load, home.
+  const back = () => (location.state?.inApp ? navigate(-1) : navigate('/admin'))
   const [pendingCommunities, setPendingCommunities] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sharing, setSharing] = useState(null)
@@ -342,18 +373,15 @@ export default function Dashboard() {
   const inactiveDaySessions = daySessions.filter(s => !s.active)
 
   function handleEdit(session) {
-    setEditing(session)
-    setShowForm(true)
+    open(`/admin/sessions/${session.id}/edit`)
   }
 
   function handleNew() {
-    setEditing(null)
-    setShowForm(true)
+    open('/admin/sessions/new')
   }
 
   function handleSaved(result) {
-    setShowForm(false)
-    setEditing(null)
+    back()
     loadSessions()
     // A brand-new session goes straight to the WhatsApp announcement.
     if (result?.isNew && result.id) setSharing({ id: result.id, isNew: true })
@@ -381,16 +409,7 @@ export default function Dashboard() {
   }
 
   function duplicateSession(session) {
-    const nextWeek = new Date(session.date + 'T00:00:00')
-    nextWeek.setDate(nextWeek.getDate() + 7)
-    const newDate = `${nextWeek.getFullYear()}-${String(nextWeek.getMonth() + 1).padStart(2, '0')}-${String(nextWeek.getDate()).padStart(2, '0')}`
-    setEditing({
-      ...session,
-      id: undefined,
-      date: newDate,
-      active: true
-    })
-    setShowForm(true)
+    open(`/admin/sessions/new?from=${encodeURIComponent(session.id)}`)
   }
 
   async function exportCSV(session) {
@@ -415,7 +434,8 @@ export default function Dashboard() {
   }
 
   function go(id) {
-    setView(id); setViewPlayers(null); setShowForm(false); setEditing(null); setMenuOpen(false)
+    setMenuOpen(false)
+    open(id === 'schedule' ? '/admin' : `/admin/${id}`)
     window.scrollTo(0, 0)
   }
   const home = () => go('schedule')
@@ -428,7 +448,7 @@ export default function Dashboard() {
         showDate={showDate}
         playerCount={counts.total}
         paidCount={counts.paid}
-        onViewPlayers={setViewPlayers}
+        onViewPlayers={(x) => open(`/admin/sessions/${x.id}/players`)}
         onEdit={handleEdit}
         onDuplicate={duplicateSession}
         onToggleActive={toggleActive}
@@ -440,8 +460,18 @@ export default function Dashboard() {
   }
 
   let page
-  if (viewPlayers) page = <PlayerList session={viewPlayers} onBack={() => setViewPlayers(null)} />
-  else if (showForm) page = <SessionForm session={editing} onSave={handleSaved} onCancel={() => { setShowForm(false); setEditing(null) }} />
+  const missingSession = sessionRoute && !loading && sessionRoute[0] !== 'new' && !byId(sessionRoute[0])
+  if (sessionRoute && loading) page = <div className="min-h-screen bg-pattern"><p className="text-muted text-sm text-center pt-24">Loading…</p></div>
+  else if (missingSession) page = (
+    <div className="min-h-screen bg-pattern">
+      <div className="max-w-xl mx-auto px-5 pt-24 text-center">
+        <p className="text-primary font-bold">That session isn't here any more.</p>
+        <button className="btn-ghost mt-4" onClick={() => navigate('/admin', { replace: true })}>Back to schedule</button>
+      </div>
+    </div>
+  )
+  else if (viewPlayers) page = <PlayerList session={viewPlayers} onBack={back} />
+  else if (showForm) page = <SessionForm key={location.pathname + location.search} session={editing} onSave={handleSaved} onCancel={back} />
   else if (view === 'finances') page = <Finances onBack={home} />
   else if (view === 'waivers') page = <Waivers onBack={home} />
   else if (view === 'venues') page = <Venues onBack={home} />

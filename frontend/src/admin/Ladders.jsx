@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { DOC_COMMUNITY } from '../lib/communities.js'
 import { supabase } from '../supabase.js'
 import { rosterFromEntries } from '../lib/ladder.js'
@@ -49,17 +50,23 @@ export async function importEntries(event, existing) {
 
 export default function Ladders({ onBack }) {
   const [events, setEvents] = useState(null)
-  const [selected, setSelected] = useState(null)
-  const [creating, setCreating] = useState(false)
+  // /admin/ladders/<id> is one ladder, /admin/ladders/new the new-ladder form.
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const sub = pathname.split('/')[3] || null
+  const creating = sub === 'new'
+  const selected = sub && !creating ? sub : null
+  const setSelected = (id) => (id ? navigate(`/admin/ladders/${id}`, { state: { inApp: true } }) : navigate('/admin/ladders'))
+  const setCreating = (on) => (on ? navigate('/admin/ladders/new', { state: { inApp: true } }) : navigate('/admin/ladders'))
 
   async function load() {
     const { data } = await supabase.from('ladder_events').select('*, ladder_players(count), communities!inner(slug)').eq('communities.slug', DOC_COMMUNITY).order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false })
     setEvents(data || [])
   }
-  useEffect(() => { load() }, [])
+  useEffect(() => { if (!sub) load() }, [sub])
 
-  if (selected) return <LadderDetail eventId={selected} onBack={() => { setSelected(null); load() }} />
-  if (creating) return <NewLadder onBack={() => setCreating(false)} onCreated={(id) => { setCreating(false); setSelected(id) }} />
+  if (selected) return <LadderDetail key={selected} eventId={selected} onBack={() => { setSelected(null); load() }} />
+  if (creating) return <NewLadder onBack={() => setCreating(false)} onCreated={(id) => navigate(`/admin/ladders/${id}`, { replace: true })} />
 
   return (
     <AdminShell title="DUPR Ladder" onBack={onBack} top>
