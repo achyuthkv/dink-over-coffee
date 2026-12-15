@@ -136,7 +136,7 @@ export function RoundList({ fixtures, names, highlight, liveRound, newestFirst =
 // The points table. Highlights a followed player. `rankBy` adds the
 // column a format is ranked on: total points (Americano) or court points
 // (King of the Court).
-export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Player', through }) {
+export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Player', marks }) {
   const perGame = rows.some(r => r.avg != null)
   const extra = rankBy === 'points' ? { key: 'pf', abbr: 'Pts', title: 'Points scored' }
     : rankBy === 'court' ? { key: 'courtPts', abbr: 'CP', title: 'Court points' } : null
@@ -164,7 +164,7 @@ export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Playe
                 <td className="py-3 pl-5 pr-2 text-sm font-bold text-muted">{r.rank}</td>
                 <th scope="row" className="py-3 pr-2 text-[15px] font-bold text-primary">
                   {r.name}
-                  {through?.has(r.id) && <span className="ml-2 whitespace-nowrap rounded-full bg-lime px-2 py-0.5 align-middle text-[10px] font-extrabold uppercase tracking-[0.08em] text-on-lime">Final</span>}
+                  {marks?.get(r.id) && <span className={`ml-2 whitespace-nowrap rounded-full px-2 py-0.5 align-middle text-[10px] font-extrabold uppercase tracking-[0.08em] ${marks.get(r.id) === 'Final' ? 'bg-lime text-on-lime' : 'bg-mint text-on-mint'}`}>{marks.get(r.id)}</span>}
                 </th>
                 {perGame && <td className="py-3 px-2 text-center text-[15px] font-extrabold text-primary">{r.avg}</td>}
                 {extra && <td className="py-3 px-2 text-center text-[15px] font-extrabold text-primary">{r[extra.key]}</td>}

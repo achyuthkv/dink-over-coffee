@@ -66,9 +66,11 @@ export function sitOutsByRound(players, fixtures) {
     if (!byRound.has(f.round)) byRound.set(f.round, new Set())
     for (const p of [f.a1, f.a2, f.b1, f.b2]) if (p) byRound.get(f.round).add(p)
   }
-  // Final rounds (groups and a final) only count finalists as sitting out.
-  const finalists = new Set(fixtures.filter(f => f.stage === 'final').flatMap(f => [f.a1, f.a2, f.b1, f.b2]))
-  const finalRounds = new Set(fixtures.filter(f => f.stage === 'final').map(f => f.round))
+  // Final rounds (groups and a final) only count players in the final or
+  // the plate as sitting out.
+  const late = (f) => f.stage === 'final' || f.stage === 'plate'
+  const finalists = new Set(fixtures.filter(late).flatMap(f => [f.a1, f.a2, f.b1, f.b2]))
+  const finalRounds = new Set(fixtures.filter(late).map(f => f.round))
   const out = new Map()
   for (const [r, on] of byRound) {
     const pool = finalRounds.has(r) ? players.filter(p => finalists.has(p.id)) : players

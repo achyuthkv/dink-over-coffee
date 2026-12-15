@@ -10,7 +10,7 @@ import { fmtClock, toMinutes, windowMinutes, fmtDuration, roundStart } from '../
 import { roundText, standingsText, whatsappUrl } from '../lib/share.js'
 import { parseRoster, freshRows, rowsFromSignups, teamsFromRoster, sitOutsByRound } from '../lib/roster.js'
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
-import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinal, groupLetter, finalTable, seedsFromFinal } from '../lib/stages.js'
+import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinals, groupLetter, finalTable, seedsFromFinal } from '../lib/stages.js'
 import { GroupResults } from '../components/ladder/groups.jsx'
 import { eventUrl, signupUrl, scoreUrl } from '../lib/communities.js'
 import { useLadder, namesOf, fmtEventDate, GameCard, StandingsTable } from '../components/ladder/parts.jsx'
@@ -586,8 +586,9 @@ function ShareRow({ event, community, players, fixtures, rows, names, sitOuts, t
   let tableMsg
   if (hasGroups(event)) {
     const final = finalTable(event.format, players, fixtures, seedsFromFinal(fixtures))
+    const plate = finalTable(event.format, players, fixtures, seedsFromFinal(fixtures, 'plate'), 'plate')
     tableMsg = final.length
-      ? standingsText({ event, rows: final, title: 'the final', url })
+      ? [standingsText({ event, rows: final, title: 'the final', url: plate.length ? null : url }), plate.length ? standingsText({ event, rows: plate, title: 'the plate', url }) : null].filter(Boolean).join('\n\n')
       : [...groupTables(event.format, players, fixtures).map(t => standingsText({ event, rows: t.rows, title: `group ${groupLetter(t.group)}` })), url ? `Full results: ${url}` : ''].filter(Boolean).join('\n\n')
   } else tableMsg = standingsText({ event, rows, url })
   const btn = 'btn-ghost inline-flex min-h-[44px] w-full items-center justify-center px-4 text-sm font-bold'
@@ -725,6 +726,7 @@ function GroupPlanner({ event, players, patch, step }) {
               <p className="mt-1 text-sm text-muted">
                 {plan.finalRounds} rounds{plan.finalists === 4 ? ': everyone partners everyone once' : ''}. Most {unit} takes the title.
               </p>
+              {plan.plateSize > 0 && <p className="mt-1 text-sm text-muted">Plate: the next {plan.plateSize} play their own final on the spare court{plan.plateCourts > 1 ? 's' : ''} at the same time.</p>}
             </li>
           </ul>
           <p className="mt-3 text-sm text-muted">{plan.totalRounds} rounds in about {plan.minutesUsed} of your {minutes} minutes, {plan.slotMinutes} minutes a round with changeover{doneBy(event, plan.minutesUsed)}.</p>
@@ -799,13 +801,13 @@ function GroupDraw({ event, players, reload, fail, ok, step }) {
 // Between the stages: games left, or who goes through and making the final.
 function GroupStage({ event, players, fixtures, reload, fail }) {
   const groupFx = fixtures.filter(f => f.stage === 'group')
-  const finalFx = fixtures.filter(f => f.stage === 'final')
+  const finalFx = fixtures.filter(f => f.stage === 'final' || f.stage === 'plate')
   const left = groupFx.filter(f => f.status !== 'completed').length
   const [busy, setBusy] = useState(false)
 
   async function undoFinal() {
     if (!window.confirm('Remove the final so you can change who goes through?')) return
-    const { error } = await supabase.from('ladder_fixtures').delete().eq('event_id', event.id).eq('stage', 'final')
+    const { error } = await supabase.from('ladder_fixtures').delete().eq('event_id', event.id).in('stage', ['final', 'plate'])
     if (error) fail(error); else reload()
   }
 
@@ -816,7 +818,7 @@ function GroupStage({ event, players, fixtures, reload, fail }) {
     }
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-surface-alt px-5 py-4">
-        <p className="text-sm font-bold text-primary">The final is drawn: {finalFx.length} games.</p>
+        <p className="text-sm font-bold text-primary">The final{finalFx.some(f => f.stage === 'plate') ? ' and plate are' : ' is'} drawn: {finalFx.length} games.</p>
         <button className="text-sm font-bold text-secondary underline underline-offset-4" onClick={undoFinal}>Change finalists</button>
       </div>
     )
@@ -824,11 +826,11 @@ function GroupStage({ event, players, fixtures, reload, fail }) {
   if (left) {
     return <p className="rounded-full border-[1.5px] border-dashed border-border-strong py-3.5 text-center text-sm font-bold text-muted">Groups: {left} game{left > 1 ? 's' : ''} left before the final</p>
   }
-  return <FinalPicker event={event} players={players} fixtures={fixtures} busy={busy} onMake={async (seeds) => {
+  return <FinalPicker event={event} players={players} fixtures={fixtures} busy={busy} onMake={async (seeds, plateSeeds) => {
     setBusy(true)
     try {
       const afterRound = Math.max(...groupFx.map(f => f.round))
-      const list = drawFinal(seeds, { courts: event.courts, afterRound, seed: Date.now() % 100000 })
+      const list = drawFinals(seeds, plateSeeds, { courts: event.courts, afterRound, seed: Date.now() % 100000 })
       const { error } = await supabase.from('ladder_fixtures').insert(list.map(f => ({ ...f, event_id: event.id })))
       if (error) throw error
       reload()
@@ -845,7 +847,19 @@ function FinalPicker({ event, players, fixtures, busy, onMake }) {
   const order = []
   for (let k = 0; k < Math.max(...tables.map(t => t.rows.length)); k++) for (const t of tables) if (t.rows[k]) order.push(t.rows[k].id)
   const seeds = order.filter(id => picked.has(id))
-  const toggle = (id) => setPicked(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const toggle = (id) => { setPicked(s => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n }); setPlatePicked(null) }
+
+  // Plate: the rest, on the courts the final leaves free.
+  const nameOf = new Map(tables.flatMap(t => t.rows.map(r => [r.id, r.name])))
+  const spare = event.courts - Math.min(event.courts, Math.floor(seeds.length / 4))
+  const rest = order.filter(id => !picked.has(id))
+  const canPlate = spare >= 1 && rest.length >= 4
+  const [plateOn, setPlateOn] = useState(true)
+  const [platePicked, setPlatePicked] = useState(null) // null: the next players, as many as the spare courts hold
+  const plateSet = platePicked ?? new Set(rest.slice(0, spare * 4))
+  const plateSeeds = canPlate && plateOn ? rest.filter(id => plateSet.has(id)) : []
+  const togglePlate = (id) => setPlatePicked(() => { const n = new Set(plateSet); n.has(id) ? n.delete(id) : n.add(id); return n })
+  const plateShort = canPlate && plateOn && plateSeeds.length < 4
 
   return (
     <section className="card">
@@ -874,8 +888,22 @@ function FinalPicker({ event, players, fixtures, busy, onMake }) {
           </div>
         ))}
       </div>
-      <button className="btn-primary mt-5 w-full" disabled={busy || seeds.length < 4} onClick={() => onMake(seeds)}>
-        {seeds.length < 4 ? 'Pick at least 4 for the final' : `Make the final with ${seeds.length}`}
+      {canPlate && (
+        <div className="mt-6 border-t border-border pt-5">
+          <Toggle checked={plateOn} onChange={setPlateOn} label="Plate final"
+            hint={`Players who miss the final play their own on the spare court${spare > 1 ? 's' : ''} at the same time. Tap to change who plays.`} />
+          {plateOn && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {rest.map(id => (
+                <button key={id} type="button" aria-pressed={plateSet.has(id)} onClick={() => togglePlate(id)}
+                  className={`min-h-[40px] rounded-full px-4 text-sm font-bold ${plateSet.has(id) ? 'bg-mint text-on-mint' : 'border-[1.5px] border-border text-primary'}`}>{nameOf.get(id)}</button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <button className="btn-primary mt-5 w-full" disabled={busy || seeds.length < 4 || plateShort} onClick={() => onMake(seeds, plateSeeds)}>
+        {seeds.length < 4 ? 'Pick at least 4 for the final' : plateShort ? 'Pick at least 4 for the plate' : `Make the final with ${seeds.length}${plateSeeds.length ? ` and plate with ${plateSeeds.length}` : ''}`}
       </button>
     </section>
   )

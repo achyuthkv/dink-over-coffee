@@ -137,6 +137,7 @@ export function EventPage() {
   const rows = useMemo(() => (event ? standings(event.format, shown, fixtures) : []), [event, shown, fixtures])
   const sitOuts = useMemo(() => sitOutsByRound(activeOnly(players), fixtures), [players, fixtures])
   const finalRows = useFinalRows(event || { format: 'rotating' }, shown, fixtures)
+  const plateRows = useFinalRows(event || { format: 'rotating' }, shown, fixtures, 'plate')
   useTitle(event ? `${event.name} · ${event.communities.name}` : null)
 
   if (state.loading || loading) return <PublicShell><p className="text-center text-sm text-muted">Loading…</p></PublicShell>
@@ -147,6 +148,8 @@ export function EventPage() {
   const groups = hasGroups(event)
   const finalFx = fixtures.filter(f => f.stage === 'final')
   const finalDone = finalFx.length > 0 && finalFx.every(f => f.status === 'completed')
+  const plateFx = fixtures.filter(f => f.stage === 'plate')
+  const plateDone = plateFx.length > 0 && plateFx.every(f => f.status === 'completed')
   const timeOf = (r) => { const t = roundStart(event.start_time, eventSlotMinutes(event), r); return t == null ? null : fmtClock(t) }
   const times = event.start_time ? (event.end_time ? `${fmtClock(event.start_time)} to ${fmtClock(event.end_time)}` : `from ${fmtClock(event.start_time)}`) : null
   const shareRows = groups && finalRows.length ? finalRows : rows
@@ -171,7 +174,12 @@ export function EventPage() {
       )}
 
       {groups
-        ? finalRows.some(r => r.played) && <div className="mt-8"><Podium rows={finalRows} final={finalDone} rankBy={fmt.rankBy} title="the champion" /></div>
+        ? finalRows.some(r => r.played) && (
+          <div className="mt-8">
+            <Podium rows={finalRows} final={finalDone} rankBy={fmt.rankBy} title="the champion" />
+            {plateDone && plateRows[0] && <p className="mt-3 text-[15px] text-muted">Plate winner: <strong className="text-primary">{plateRows[0].name}</strong></p>}
+          </div>
+        )
         : rows.some(r => r.played) && <div className="mt-8"><Podium rows={rows} final={final} rankBy={fmt.rankBy} title={event.format === 'kotc' ? 'king / queen of the court' : 'the champion'} /></div>}
 
       <section className="mt-8">

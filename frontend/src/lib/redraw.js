@@ -19,7 +19,7 @@ export function firstOpenRound(fixtures) {
 // Does the draw from round `from` still match the roster? Returns who is
 // missing from it and who is in it but has left.
 export function rosterDrift(players, fixtures, from) {
-  const ahead = fixtures.filter(f => f.round >= from && f.status !== 'completed' && f.stage !== 'final')
+  const ahead = fixtures.filter(f => f.round >= from && f.status !== 'completed' && f.stage !== 'final' && f.stage !== 'plate')
   const onDraw = new Set(ahead.flatMap(seatsOf))
   const everDrawn = new Set(fixtures.flatMap(seatsOf))
   const joined = players.filter(p => p.active !== false && !everDrawn.has(p.id))
@@ -42,7 +42,7 @@ export function groupForNewcomer(players, groups) {
  */
 export function redrawFrom({ event, players, fixtures, from, rounds, seed = 1, teams }) {
   if (event.format === 'kotc') throw new Error('King of the Court picks up roster changes in the next round.')
-  if (fixtures.some(f => f.stage === 'final')) throw new Error('The final is already drawn. Change finalists instead.')
+  if (fixtures.some(f => f.stage === 'final' || f.stage === 'plate')) throw new Error('The final is already drawn. Change finalists instead.')
   if (!(from >= 1) || !(rounds >= 1)) throw new Error('Pick a round to start from and at least one round.')
   const late = fixtures.find(f => f.round >= from && f.status === 'completed')
   if (late) throw new Error(`Round ${late.round} already has scores. Start from round ${firstOpenRound(fixtures)}.`)

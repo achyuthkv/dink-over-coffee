@@ -6,7 +6,10 @@
 // four is every partner pairing once (three games: 1&4 v 2&3, 1&3 v 2&4,
 // 1&2 v 3&4), most points (or wins) takes it.
 //
-// Fixtures keep the usual shape plus `stage` ('group' | 'final') and
+// Players who miss the final can play a plate final on the spare courts at
+// the same time, over the same rounds, so everyone finishes together.
+//
+// Fixtures keep the usual shape plus `stage` ('group' | 'final' | 'plate') and
 // `group_no` (1-based, group stage only). Rounds and courts are numbered
 // across the whole event, so group A is court 1, group B court 2, and the
 // final follows the last group round.
@@ -104,12 +107,17 @@ export function planGroups({ players, groups, advance, courts, minutes, gameMinu
   })
   const groupRounds = Math.max(...list.map(g => g.rounds))
   const totalRounds = groupRounds + fRounds
+  // Plate: the next players, as many as the spare courts hold.
+  const plateCourts = Math.max(0, courts - finalCourts)
+  const plateSize = Math.min(players - finalists, plateCourts * SEATS)
   return {
     groups: list,
     groupRounds,
     finalists,
     finalCourts,
     finalRounds: fRounds,
+    plateCourts,
+    plateSize: plateSize >= SEATS ? plateSize : 0,
     totalRounds,
     slotMinutes: slot,
     minutesUsed: totalRounds ? totalRounds * slot - changeover : 0,
@@ -164,15 +172,19 @@ export function proposeFinalists(tables, advance) {
 }
 
 /**
- * The final's fixtures. `seeds` are finalist ids in seeding order. Four
- * finalists play the three pairings on one court; more play a rotating
- * draw. Rounds continue after `afterRound`.
+ * The final's fixtures (or the plate's, with stage 'plate'). `seeds` are
+ * player ids in seeding order. Four players over three rounds play the
+ * three pairings on one court; otherwise a rotating draw. Rounds continue
+ * after `afterRound`; courts start after `courtOffset`. `rounds` fixes the
+ * number of rounds (the plate matches the final's).
  */
-export function drawFinal(seeds, { courts, afterRound, seed = 1 }) {
-  if (seeds.length < SEATS) throw new Error('The final needs at least 4 players.')
-  if (new Set(seeds).size !== seeds.length) throw new Error('A player is in the final twice.')
+export function drawFinal(seeds, { courts, afterRound, seed = 1, stage = 'final', courtOffset = 0, rounds }) {
+  const what = stage === 'plate' ? 'plate' : 'final'
+  if (seeds.length < SEATS) throw new Error(`The ${what} needs at least 4 players.`)
+  if (new Set(seeds).size !== seeds.length) throw new Error(`A player is in the ${what} twice.`)
+  if (!(courts >= 1)) throw new Error(`No court is free for the ${what}.`)
   let list
-  if (seeds.length === 4) {
+  if (seeds.length === 4 && (rounds == null || rounds === 3)) {
     const [s1, s2, s3, s4] = seeds
     list = [
       { round: 1, court: 1, a1: s1, a2: s4, b1: s2, b2: s3 },
@@ -181,25 +193,37 @@ export function drawFinal(seeds, { courts, afterRound, seed = 1 }) {
     ]
   } else {
     const c = gamesIn(seeds.length, courts)
-    list = generateRotating(seeds, { courts: c, rounds: finalRounds(seeds.length, c), seed })
+    if (!c) throw new Error(`No court is free for the ${what}.`)
+    list = generateRotating(seeds, { courts: c, rounds: rounds ?? finalRounds(seeds.length, c), seed })
   }
-  return list.map(f => ({ ...f, round: f.round + afterRound, stage: 'final', group_no: null }))
+  return list.map(f => ({ ...f, round: f.round + afterRound, court: f.court + courtOffset, stage, group_no: null }))
 }
 
-// Final standings, exact ties settled by seeding (group finish).
-export function finalTable(format, players, fixtures, seeds) {
-  const finals = fixtures.filter(f => f.stage === 'final')
+// The final and, when there are players and a spare court for it, the
+// plate on the courts the final doesn't use, over the same rounds.
+export function drawFinals(finalSeeds, plateSeeds, { courts, afterRound, seed = 1 }) {
+  const final = drawFinal(finalSeeds, { courts, afterRound, seed })
+  if (!plateSeeds?.length) return final
+  const used = Math.max(...final.map(f => f.court))
+  const rounds = new Set(final.map(f => f.round)).size
+  const plate = drawFinal(plateSeeds, { courts: courts - used, afterRound, seed: seed + 1, stage: 'plate', courtOffset: used, rounds })
+  return [...final, ...plate]
+}
+
+// Final (or plate) standings, exact ties settled by seeding (group finish).
+export function finalTable(format, players, fixtures, seeds, stage = 'final') {
+  const finals = fixtures.filter(f => f.stage === stage)
   if (!finals.length) return []
   const ids = seeds?.length ? seeds : [...new Set(finals.flatMap(f => [f.a1, f.a2, f.b1, f.b2]))]
   const inFinal = players.filter(p => ids.includes(p.id))
   return standings(format, inFinal, finals, { seeds: new Map(ids.map((id, i) => [id, i])) })
 }
 
-// Seeding order of a drawn final, read back from the fixtures: four
-// finalists from the first game (s1 & s4 v s2 & s3); otherwise by group
-// finish, which the caller can supply.
-export function seedsFromFinal(fixtures) {
-  const finals = fixtures.filter(f => f.stage === 'final').sort((a, b) => a.round - b.round || a.court - b.court)
+// Seeding order of a drawn final (or plate), read back from the fixtures:
+// four players from the first game (s1 & s4 v s2 & s3); otherwise in the
+// order they first appear.
+export function seedsFromFinal(fixtures, stage = 'final') {
+  const finals = fixtures.filter(f => f.stage === stage).sort((a, b) => a.round - b.round || a.court - b.court)
   if (!finals.length) return []
   const ids = [...new Set(finals.flatMap(f => [f.a1, f.a2, f.b1, f.b2]))]
   if (ids.length === 4) { const f = finals[0]; return [f.a1, f.b1, f.b2, f.a2] }
@@ -207,4 +231,4 @@ export function seedsFromFinal(fixtures) {
 }
 
 export const hasGroups = (event) => !!event?.group_count && GROUP_FORMATS.includes(event.format)
-export const groupLabel = (f) => (f.stage === 'final' ? 'Final' : f.stage === 'group' && f.group_no ? `Group ${groupLetter(f.group_no)}` : null)
+export const groupLabel = (f) => (f.stage === 'final' ? 'Final' : f.stage === 'plate' ? 'Plate' : f.stage === 'group' && f.group_no ? `Group ${groupLetter(f.group_no)}` : null)

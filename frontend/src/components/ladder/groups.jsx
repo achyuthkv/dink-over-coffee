@@ -10,7 +10,9 @@ export function GroupResults({ event, players, fixtures, highlight }) {
   const tables = useMemo(() => groupTables(event.format, players, fixtures), [event.format, players, fixtures])
   const seeds = useMemo(() => seedsFromFinal(fixtures), [fixtures])
   const final = useMemo(() => finalTable(event.format, players, fixtures, seeds), [event.format, players, fixtures, seeds])
-  const through = useMemo(() => new Set(seeds), [seeds])
+  const plateSeeds = useMemo(() => seedsFromFinal(fixtures, 'plate'), [fixtures])
+  const plate = useMemo(() => finalTable(event.format, players, fixtures, plateSeeds, 'plate'), [event.format, players, fixtures, plateSeeds])
+  const marks = useMemo(() => new Map([...plateSeeds.map(id => [id, 'Plate']), ...seeds.map(id => [id, 'Final'])]), [seeds, plateSeeds])
   return (
     <div className="space-y-6">
       {final.length > 0 && (
@@ -19,10 +21,16 @@ export function GroupResults({ event, players, fixtures, highlight }) {
           <StandingsTable rows={final} rankBy={fmt.rankBy} highlight={highlight} />
         </section>
       )}
+      {plate.length > 0 && (
+        <section aria-label="Plate">
+          <h3 className="mb-2.5 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Plate</h3>
+          <StandingsTable rows={plate} rankBy={fmt.rankBy} highlight={highlight} />
+        </section>
+      )}
       {tables.map(t => (
         <section key={t.group} aria-label={`Group ${groupLetter(t.group)}`}>
           <h3 className="mb-2.5 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Group {groupLetter(t.group)}</h3>
-          <StandingsTable rows={t.rows} rankBy={fmt.rankBy} highlight={highlight} through={through} />
+          <StandingsTable rows={t.rows} rankBy={fmt.rankBy} highlight={highlight} marks={marks} />
           {t.rows.some(r => r.avg != null) && <p className="mt-2 text-xs text-muted">Ranked per game, as some players had one more game than others.</p>}
         </section>
       ))}
@@ -30,7 +38,7 @@ export function GroupResults({ event, players, fixtures, highlight }) {
   )
 }
 
-// The final's table, for podiums: empty until the final is drawn.
-export function useFinalRows(event, players, fixtures) {
-  return useMemo(() => finalTable(event.format, players, fixtures, seedsFromFinal(fixtures)), [event.format, players, fixtures])
+// The final's (or plate's) table, for podiums: empty until it's drawn.
+export function useFinalRows(event, players, fixtures, stage = 'final') {
+  return useMemo(() => finalTable(event.format, players, fixtures, seedsFromFinal(fixtures, stage), stage), [event.format, players, fixtures, stage])
 }

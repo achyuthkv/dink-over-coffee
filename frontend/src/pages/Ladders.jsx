@@ -82,7 +82,7 @@ export default function LaddersPage() {
               ))}
               <div className="card border-border-strong">
                 <p className="text-[17px] font-extrabold text-primary">Groups and a final</p>
-                <p className="mt-1 text-[15px] leading-[1.6] text-muted">For Rotating or Americano. Groups play on their own courts, then the top of each group meet in a final for the title.</p>
+                <p className="mt-1 text-[15px] leading-[1.6] text-muted">For Rotating or Americano. Groups play on their own courts, then the top of each group meet in a final for the title while the rest play a plate final.</p>
               </div>
             </div>
           </section>

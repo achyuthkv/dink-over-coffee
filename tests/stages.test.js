@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   splitGroups, groupCourts, fairRounds, finalRounds, planGroups, drawGroups,
-  groupTables, proposeFinalists, drawFinal, finalTable, seedsFromFinal
+  groupTables, proposeFinalists, drawFinal, drawFinals, finalTable, seedsFromFinal
 } from '../frontend/src/lib/stages.js'
 import { standings } from '../frontend/src/lib/formats.js'
 
@@ -33,6 +33,8 @@ describe('groups and final', () => {
     expect(plan.finalRounds).toBe(3)
     expect(plan.totalRounds).toBe(9)
     expect(plan.fits).toBe(true)
+    expect(plan.plateCourts).toBe(1) // the final uses court 1, court 2 is free
+    expect(plan.plateSize).toBe(4)
   })
 
   it('refuses plans that cannot work', () => {
@@ -92,5 +94,20 @@ describe('groups and final', () => {
     const fair = standings('americano', players, f, { perGame: true })
     expect(plain[0].id).toBe('c') // 31 points in 2 games
     expect(fair[0].id).toBe('e') // 20 points in 1 game
+  })
+
+  it('plays a plate on the spare court over the same rounds as the final', () => {
+    const list = drawFinals(['f1', 'f2', 'f3', 'f4'], ['q1', 'q2', 'q3', 'q4'], { courts: 2, afterRound: 6 })
+    const final = list.filter(f => f.stage === 'final'), plate = list.filter(f => f.stage === 'plate')
+    expect(final.map(f => [f.round, f.court])).toEqual([[7, 1], [8, 1], [9, 1]])
+    expect(plate.map(f => [f.round, f.court])).toEqual([[7, 2], [8, 2], [9, 2]])
+    expect(seedsFromFinal(list, 'plate')).toEqual(['q1', 'q2', 'q3', 'q4'])
+    const players = ['f1', 'f2', 'f3', 'f4', 'q1', 'q2', 'q3', 'q4'].map(id => ({ id, name: id }))
+    const done = list.map(f => ({ ...f, status: 'completed', score_a: 11, score_b: 9 }))
+    expect(finalTable('rotating', players, done, seedsFromFinal(done, 'plate'), 'plate').map(r => r.id).sort()).toEqual(['q1', 'q2', 'q3', 'q4'])
+    // More plate players than the spare court holds: a rotating draw, same three rounds.
+    const big = drawFinals(['f1', 'f2', 'f3', 'f4'], ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'], { courts: 2, afterRound: 6 }).filter(f => f.stage === 'plate')
+    expect(big.map(f => f.round)).toEqual([7, 8, 9])
+    expect(() => drawFinals(['f1', 'f2', 'f3', 'f4'], ['q1', 'q2', 'q3', 'q4'], { courts: 1, afterRound: 6 })).toThrow(/No court is free/)
   })
 })
