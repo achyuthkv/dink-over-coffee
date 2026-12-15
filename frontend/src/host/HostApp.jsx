@@ -145,6 +145,16 @@ function HostHome({ session }) {
   )
 }
 
+// Lets the Dink Over Coffee team know a club is waiting for approval.
+// Best effort: the request is saved either way.
+async function notifyTeam() {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    if (token) fetch('/api/host-request', { method: 'POST', headers: { Authorization: `Bearer ${token}` } }).catch(() => {})
+  } catch { /* ignore */ }
+}
+
 function RequestCommunity({ onDone, onCancel, onSignOut }) {
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
@@ -162,7 +172,9 @@ function RequestCommunity({ onDone, onCancel, onSignOut }) {
     setBusy(true); setError(null)
     const { data, error } = await supabase.rpc('request_community', { p_name: name, p_slug: link, p_city: city, p_about: about })
     setBusy(false)
-    if (error) setError(error.message); else onDone(data)
+    if (error) { setError(error.message); return }
+    notifyTeam()
+    onDone(data)
   }
 
   return (

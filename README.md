@@ -72,6 +72,7 @@ Enable Supabase Auth (email/password) and create organizer accounts — `/admin`
 
 ### 3. Resend (optional — omit to skip confirmation/broadcast emails)
 
+- For host sign-up and reset emails through Resend, and the new club request notice, see `docs/auth-email-setup.md`.
 - Create a Resend API key and verify the sending domain used in `api/_lib/sendConfirmationEmail.js` / `api/send-email.js` (`play@dinkovercoffee.com` by default — update if you fork this for another domain).
 
 ### 4. Environment variables
