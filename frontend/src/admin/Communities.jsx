@@ -23,7 +23,7 @@ export default function Communities({ onBack }) {
   }
 
   return (
-    <AdminShell title="Communities" onBack={onBack}>
+    <AdminShell title="Communities" onBack={onBack} top>
       <p className="-mt-3 mb-5 text-sm text-muted">Groups running ladders on the site. Hosts sign up at {window.location.host}/host.</p>
       {error && <p role="alert" className="mb-4 rounded-3xl bg-error/10 px-5 py-3 text-sm font-semibold text-error">{error}</p>}
       {list === null && !error && <p className="text-center text-sm text-muted">Loading…</p>}
