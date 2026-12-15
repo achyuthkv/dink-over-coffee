@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
-import { FORMATS, standings } from '../lib/formats.js'
+import { FORMATS, standings, eventSlotMinutes } from '../lib/formats.js'
+import { tablePlayers, activeOnly } from '../lib/redraw.js'
+import { fmtClock, roundStart } from '../lib/clock.js'
+import { standingsText, whatsappUrl } from '../lib/share.js'
 import { sitOutsByRound } from '../lib/roster.js'
 import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium } from '../components/ladder/parts.jsx'
 import { currentRound } from '../lib/ladder.js'
+import { hasGroups } from '../lib/stages.js'
+import { GroupResults, useFinalRows } from '../components/ladder/groups.jsx'
 import Logo from '../components/Logo.jsx'
+import { useClubs } from '../lib/useClubs.js'
+import { DOC_COMMUNITY } from '../lib/communities.js'
 
 // Public pages for a community: /c/:slug lists its events, and
 // /c/:slug/:eventId shows one with live standings and games.
@@ -25,7 +32,8 @@ export function PublicShell({ children, community }) {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-8 text-center">
           <PoweredBy />
-          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/host" className="font-bold text-secondary underline underline-offset-4">Start free</Link></p>
+          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Start free</Link></p>
+          <Link to="/clubs" className="text-sm font-bold text-primary underline underline-offset-4">More clubs</Link>
         </div>
       </footer>
     </div>
@@ -125,8 +133,11 @@ export function EventPage() {
   const event = state.event
   const fmt = event && FORMATS[event.format]
   const names = useMemo(() => namesOf(players), [players])
-  const rows = useMemo(() => (event ? standings(event.format, players, fixtures) : []), [event, players, fixtures])
-  const sitOuts = useMemo(() => sitOutsByRound(players, fixtures), [players, fixtures])
+  const shown = useMemo(() => tablePlayers(players, fixtures), [players, fixtures])
+  const rows = useMemo(() => (event ? standings(event.format, shown, fixtures) : []), [event, shown, fixtures])
+  const sitOuts = useMemo(() => sitOutsByRound(activeOnly(players), fixtures), [players, fixtures])
+  const finalRows = useFinalRows(event || { format: 'rotating' }, shown, fixtures)
+  const plateRows = useFinalRows(event || { format: 'rotating' }, shown, fixtures, 'plate')
   useTitle(event ? `${event.name} · ${event.communities.name}` : null)
 
   if (state.loading || loading) return <PublicShell><p className="text-center text-sm text-muted">Loading…</p></PublicShell>
@@ -134,36 +145,56 @@ export function EventPage() {
   const community = event.communities
   const final = event.status === 'completed'
   const liveRound = final ? null : currentRound(fixtures)
+  const groups = hasGroups(event)
+  const finalFx = fixtures.filter(f => f.stage === 'final')
+  const finalDone = finalFx.length > 0 && finalFx.every(f => f.status === 'completed')
+  const plateFx = fixtures.filter(f => f.stage === 'plate')
+  const plateDone = plateFx.length > 0 && plateFx.every(f => f.status === 'completed')
+  const timeOf = (r) => { const t = roundStart(event.start_time, eventSlotMinutes(event), r); return t == null ? null : fmtClock(t) }
+  const times = event.start_time ? (event.end_time ? `${fmtClock(event.start_time)} to ${fmtClock(event.end_time)}` : `from ${fmtClock(event.start_time)}`) : null
+  const shareRows = groups && finalRows.length ? finalRows : rows
+  const shareText = standingsText({ event, rows: shareRows, title: groups && finalRows.length ? 'the final' : final ? 'results' : 'live standings', url: typeof window !== 'undefined' ? window.location.href : null })
 
   return (
     <PublicShell community={community}>
-      <p className="eyebrow text-secondary">{[fmt.label, event.is_dupr ? 'DUPR' : null].filter(Boolean).join(' · ')}</p>
+      <p className="eyebrow text-secondary">{[fmt.label, groups ? 'Groups and final' : null, event.is_dupr ? 'DUPR' : null].filter(Boolean).join(' · ')}</p>
       <h1 className="heading-lg mt-1 text-primary">{event.name}</h1>
-      <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), event.venue].filter(Boolean).join(' · ')}</p>
+      <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), times, event.venue].filter(Boolean).join(' · ')}</p>
       {!final && event.status === 'live' && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-lime px-3 py-1 text-xs font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />Live scores</p>}
+      {shareRows.some(r => r.played) && <a href={whatsappUrl(shareText)} target="_blank" rel="noreferrer" className="btn-ghost mt-4 flex w-fit min-h-[44px] px-4 text-sm font-bold">Share on WhatsApp</a>}
 
       {players.length > 0 && (
         <label className="mt-6 block">
           <span className="mb-1.5 ml-4 block text-xs font-bold uppercase tracking-[0.08em] text-muted">Follow a player</span>
           <select className="input" value={follow} onChange={e => setFollow(e.target.value)}>
             <option value="">Everyone</option>
-            {[...players].sort((a, b) => a.name.localeCompare(b.name)).map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
+            {[...shown].sort((a, b) => a.name.localeCompare(b.name)).map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
           </select>
         </label>
       )}
 
-      {rows.some(r => r.played) && <div className="mt-8"><Podium rows={rows} final={final} rankBy={fmt.rankBy} title={event.format === 'kotc' ? 'king / queen of the court' : 'the champion'} /></div>}
+      {groups
+        ? finalRows.some(r => r.played) && (
+          <div className="mt-8">
+            <Podium rows={finalRows} final={finalDone} rankBy={fmt.rankBy} title="the champion" />
+            {plateDone && plateRows[0] && <p className="mt-3 text-[15px] text-muted">Plate winner: <strong className="text-primary">{plateRows[0].name}</strong></p>}
+          </div>
+        )
+        : rows.some(r => r.played) && <div className="mt-8"><Podium rows={rows} final={final} rankBy={fmt.rankBy} title={event.format === 'kotc' ? 'king / queen of the court' : 'the champion'} /></div>}
 
       <section className="mt-8">
         <h2 className="heading-md mb-3 text-primary">Standings</h2>
-        <StandingsTable rows={rows} highlight={follow || null} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />
+        {groups
+          ? <GroupResults event={event} players={shown} fixtures={fixtures} highlight={follow || null} />
+          : <StandingsTable rows={rows} highlight={follow || null} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />}
+        {groups && <p className="mt-2 text-xs text-muted">The top {event.advance_count} of each group play the final.</p>}
         {fmt.rankBy === 'points' && <p className="mt-2 text-xs text-muted">Americano: every point you score counts, whoever your partner.</p>}
         {fmt.rankBy === 'court' && <p className="mt-2 text-xs text-muted">Court points: a win on a higher court is worth more. Court 1 is the top court.</p>}
       </section>
 
       <section className="mt-8">
         <h2 className="heading-md mb-3 text-primary">Games</h2>
-        <RoundList fixtures={fixtures} names={names} highlight={follow || null} liveRound={liveRound} newestFirst={!final} sitOuts={sitOuts} empty="The draw isn't out yet." />
+        <RoundList fixtures={fixtures} names={names} highlight={follow || null} liveRound={liveRound} newestFirst={!final} sitOuts={sitOuts} timeOf={event.start_time ? timeOf : null} empty="The draw isn't out yet." />
       </section>
     </PublicShell>
   )
@@ -178,5 +209,41 @@ function NotListed() {
         <Link to="/" className="btn-primary mt-5 inline-flex">Go to Dink Over Coffee</Link>
       </div>
     </PublicShell>
+  )
+}
+
+// /clubs: every approved club, Dink Over Coffee first, then a way in for
+// groups that want their own page.
+export function ClubsPage() {
+  const clubs = useClubs()
+  useTitle('Pickleball clubs · Dink Over Coffee')
+  const list = clubs ? [...clubs].sort((a, b) => (b.slug === DOC_COMMUNITY) - (a.slug === DOC_COMMUNITY)) : null
+  return (
+    <>
+      <p className="eyebrow text-secondary">Clubs</p>
+      <h1 className="heading-lg mt-1 text-primary">Find a club</h1>
+      <p className="mt-3 text-[15px] text-muted">Pickleball groups running their ladders here. Open one for results, standings and games as they happen.</p>
+      <div className="mt-8 space-y-3">
+        {!list && <p className="card text-center text-sm text-muted">Loading…</p>}
+        {list && list.length === 0 && <p className="card text-center text-[15px] text-muted">No clubs listed yet.</p>}
+        {list?.map(c => (
+          <Link key={c.slug} to={`/c/${c.slug}`} className="card flex items-center justify-between gap-3 transition hover:border-border-strong">
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-extrabold text-primary">{c.name}</span>
+              <span className="mt-0.5 block truncate text-sm text-muted">
+                {[c.city, c.slug === DOC_COMMUNITY ? 'Hosts this site' : null].filter(Boolean).join(' · ') || 'Pickleball'}
+              </span>
+              {c.about && <span className="mt-1.5 line-clamp-2 block text-sm text-muted">{c.about}</span>}
+            </span>
+            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>
+          </Link>
+        ))}
+      </div>
+      <section className="card mt-10 text-center">
+        <h2 className="heading-md text-primary">Run a group?</h2>
+        <p className="mt-2 text-[15px] text-muted">Get your own page with sign-up links, court scoring and live standings. Singles, doubles, Americano or King of the Court, with or without DUPR.</p>
+        <Link to="/ladders" className="btn-primary mt-5">See how it works</Link>
+      </section>
+    </>
   )
 }

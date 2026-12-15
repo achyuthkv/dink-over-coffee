@@ -89,7 +89,7 @@ export function PerksStrip() {
 export function SiteFooter({ className = '' }) {
   return (
     <footer className={`on-block bg-block text-on-block shadow-[var(--block-edge)] ${className}`}>
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 pb-8 pt-12 sm:px-10 md:grid-cols-[2fr_1fr_1.3fr] md:pt-16">
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 pb-8 pt-12 sm:px-10 md:grid-cols-[1.6fr_1.5fr_1.2fr] md:pt-16">
         <div className="flex flex-col gap-4">
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <span className="text-[clamp(2.1rem,4vw,3.4rem)] font-black leading-none tracking-[-0.01em]">Dink·Over·Coffee</span>
@@ -102,13 +102,16 @@ export function SiteFooter({ className = '' }) {
           </p>
           <p className="-rotate-[1.5deg] self-start rounded bg-lime px-3.5 py-2 text-[13px] font-extrabold text-on-lime">PLAY. CONNECT. BELONG.</p>
         </div>
-        <nav aria-label="Footer" className="flex flex-col">
-          <p className="eyebrow mb-2 text-[#A8EDD0]">Explore</p>
-          <Link to="/events" className="py-2 font-bold hover:text-lime">Sessions</Link>
-          <Link to="/shop" className="py-2 font-bold hover:text-lime">Shop merch</Link>
-          <Link to="/live" className="py-2 font-bold hover:text-lime">Live scores</Link>
-          <Link to="/fame" className="py-2 font-bold hover:text-lime">Wall of fame</Link>
-        </nav>
+        <div className="grid grid-cols-2 gap-6">
+          <nav aria-label="Footer" className="flex flex-col">
+            <p className="eyebrow mb-2 text-[#A8EDD0]">Explore</p>
+            <Link to="/events" className="py-2 font-bold hover:text-lime">Sessions</Link>
+            <Link to="/shop" className="py-2 font-bold hover:text-lime">Shop merch</Link>
+            <Link to="/live" className="py-2 font-bold hover:text-lime">Live scores</Link>
+            <Link to="/fame" className="py-2 font-bold hover:text-lime">Wall of fame</Link>
+          </nav>
+          <FooterLadders />
+        </div>
         <div className="flex flex-col gap-4">
           <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-black leading-none text-[#A8EDD0]">Let&apos;s be friends</p>
           <div className="flex gap-3">
@@ -127,6 +130,18 @@ export function SiteFooter({ className = '' }) {
         <Link to="/privacy" className="underline underline-offset-4 hover:text-lime">Privacy</Link>
       </div>
     </footer>
+  )
+}
+
+// Ladders, the tool other groups use: the product page for organizers and
+// the club list for players.
+function FooterLadders() {
+  return (
+    <nav aria-label="Ladders" className="flex min-w-0 flex-col">
+      <p className="eyebrow mb-2 text-[#A8EDD0]">Ladders</p>
+      <Link to="/ladders" className="py-2 font-bold hover:text-lime">Run a ladder</Link>
+      <Link to="/clubs" className="py-2 font-bold hover:text-lime">Find a club</Link>
+    </nav>
   )
 }
 

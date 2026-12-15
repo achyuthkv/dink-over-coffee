@@ -63,6 +63,11 @@ export const CHANGEOVER_MINUTES = 2
 // Americano games are to a points total; about 35 seconds a rally point.
 export const MINUTES_PER_RALLY_POINT = 0.6
 
+// Minutes one game takes for an event: from the points total in Americano,
+// otherwise the host's setting (15 for a game to 11).
+export const eventGameMinutes = (event) => (event.format === 'americano' && event.points_total ? Math.round(event.points_total * MINUTES_PER_RALLY_POINT) : (event.game_minutes || GAME_MINUTES[11]))
+export const eventSlotMinutes = (event) => eventGameMinutes(event) + CHANGEOVER_MINUTES
+
 // How many players a game takes, and how many "units" (players, or teams
 // in fixed doubles) meet on one court.
 const seatsPerCourt = (format) => (FORMATS[format].perSide === 1 || FORMATS[format].fixedTeams ? 2 : 4)
@@ -271,7 +276,7 @@ export function kotcNextRound(players, fixtures) {
 
   // Bottom court: its losers and the bench compete for two places.
   const onCourt = new Set(round.flatMap(f => [f.a1, f.a2, f.b1, f.b2]))
-  const pool = [...L[C - 1], ...players.filter(p => !onCourt.has(p))]
+  const pool = [...L[C - 1], ...players.filter(p => !onCourt.has(p))].filter(p => players.includes(p))
   pool.sort((a, b) => (played.get(a) - played.get(b)) || (lastPlayed.get(a) - lastPlayed.get(b)))
   const bottomIn = pool.slice(0, 2)
 
@@ -284,6 +289,17 @@ export function kotcNextRound(players, fixtures) {
     else { p = L[k - 1]; q = W[k + 1] }
     const [[a1, a2], [b1, b2]] = splitPairs(p, q, partners)
     out.push({ round: last + 1, court: k + 1, a1, a2, b1, b2 })
+  }
+  // Anyone who has left the roster since the last round gives their place
+  // to the bench player with the fewest games.
+  const active = new Set(players)
+  const bench = players.filter(p => !out.some(f => [f.a1, f.a2, f.b1, f.b2].includes(p)))
+    .sort((a, b) => (played.get(a) - played.get(b)) || (lastPlayed.get(a) - lastPlayed.get(b)))
+  for (const f of out) for (const k of ['a1', 'a2', 'b1', 'b2']) {
+    if (!active.has(f[k])) {
+      if (!bench.length) throw new Error('Not enough players left for every court. Use fewer courts or add a player.')
+      f[k] = bench.shift()
+    }
   }
   return out
 }
@@ -317,7 +333,7 @@ export function americanoTarget(gameMinutes, { dupr = false } = {}) {
  *   points    points scored, wins, point difference (Americano)
  *   court     court points (a win on court k of C is worth C-k+1), wins, PD
  */
-export function standings(format, players, fixtures) {
+export function standings(format, players, fixtures, { perGame = false, seeds } = {}) {
   const fmt = FORMATS[format]
   const nameOf = new Map(players.map(p => [p.id, p.name]))
   const rows = new Map()
@@ -345,8 +361,16 @@ export function standings(format, players, fixtures) {
     }
   }
   const list = [...rows.values()].map(r => ({ ...r, pd: r.pf - r.pa }))
-  const keys = fmt.rankBy === 'points' ? ['pf', 'won', 'pd'] : fmt.rankBy === 'court' ? ['courtPts', 'won', 'pd'] : ['won', 'pd', 'pf']
-  list.sort((x, y) => { for (const k of keys) if (y[k] !== x[k]) return y[k] - x[k]; return x.name.localeCompare(y.name) })
+  let keys = fmt.rankBy === 'points' ? ['pf', 'won', 'pd'] : fmt.rankBy === 'court' ? ['courtPts', 'won', 'pd'] : ['won', 'pd', 'pf']
+  // perGame: when some played more games than others (a group with sit-outs
+  // that don't divide evenly), rank on the per-game rate first.
+  if (perGame && new Set(list.map(r => r.played)).size > 1) {
+    for (const r of list) r.avg = r.played ? Math.round(((fmt.rankBy === 'points' ? r.pf : r.won) / r.played) * 100) / 100 : 0
+    keys = ['avg', ...keys]
+  }
+  // seeds: an order to settle exact ties (a final settles them by group finish).
+  const seedOf = (r) => (seeds ? (seeds.has(r.id) ? seeds.get(r.id) : 1e9) : 0)
+  list.sort((x, y) => { for (const k of keys) if (y[k] !== x[k]) return y[k] - x[k]; return (seedOf(x) - seedOf(y)) || x.name.localeCompare(y.name) })
   list.forEach((r, i) => {
     const prev = list[i - 1]
     r.rank = prev && keys.every(k => prev[k] === r[k]) ? prev.rank : i + 1

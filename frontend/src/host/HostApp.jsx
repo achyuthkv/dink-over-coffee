@@ -25,7 +25,8 @@ export default function HostApp() {
 
 // ── Sign in / create account ───────────────────────────────────────────
 function HostAuth() {
-  const [mode, setMode] = useState('signin') // signin | signup | reset
+  // /host?start=1 (the Start free buttons) opens on Create account.
+  const [mode, setMode] = useState(() => new URLSearchParams(window.location.search).has('start') ? 'signup' : 'signin') // signin | signup | reset
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
