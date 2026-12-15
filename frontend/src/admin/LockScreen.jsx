@@ -35,9 +35,15 @@ export default function LockScreen({ onUnlock }) {
   async function handlePassword(e) {
     e.preventDefault()
     setError(null); setLoading(true)
+    const { data: { session: before } } = await supabase.auth.getSession()
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) setError(error.message)
-    else onUnlock()
+    else {
+      // Signing in again starts a new login; end the one it replaces, so
+      // each unlock doesn't leave another live login behind.
+      if (before?.access_token) endLogin(before.access_token)
+      onUnlock()
+    }
     setLoading(false)
   }
 
@@ -86,4 +92,14 @@ export default function LockScreen({ onUnlock }) {
       </div>
     </div>
   )
+}
+
+// Ends one login on the server (its refresh tokens stop working), leaving
+// the browser's current login alone. Best effort: if the old token has
+// already expired, the hourly clean-up (migration 0024) removes it later.
+function endLogin(accessToken) {
+  fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/logout?scope=local`, {
+    method: 'POST',
+    headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY, Authorization: `Bearer ${accessToken}` }
+  }).catch(() => {})
 }
