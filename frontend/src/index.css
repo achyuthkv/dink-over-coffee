@@ -160,6 +160,22 @@ input[type="time"], input[type="date"] {
   appearance: none;
   min-width: 0;
   box-sizing: border-box;
+  text-align: left;
+}
+/* iOS Safari draws an empty date or time field with no inner line, so the
+   box collapses to its padding. Keep one line of height, left-aligned. */
+input[type="time"]::-webkit-date-and-time-value,
+input[type="date"]::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: left;
+}
+/* Date and time inputs are as tall as a text input even when empty. */
+.input[type="date"], .input[type="time"] { min-height: calc(3rem + 3px); }
+/* DateInput: the browser's own picker button covers the whole field
+   (invisible), so a tap anywhere opens the picker; our icon shows instead. */
+.date-field input::-webkit-calendar-picker-indicator {
+  position: absolute; inset: 0; width: auto; height: auto;
+  opacity: 0; cursor: pointer;
 }
 body {
   -webkit-tap-highlight-color: transparent;
