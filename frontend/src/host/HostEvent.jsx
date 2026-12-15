@@ -468,7 +468,8 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail,
   const timeOf = (r) => { const t = roundStart(event.start_time, eventSlotMinutes(event), r); return t == null ? null : fmtClock(t) }
   const [court, setCourt] = useCourtChoice(event.id)
   const [open, setOpen] = useState(null)
-  const openFixture = fixtures.find(f => f.id === open)
+  const final = event.status === 'completed'
+  const openFixture = final ? null : fixtures.find(f => f.id === open)
   const [busy, setBusy] = useState(false)
   const lastRound = Math.max(...fixtures.map(f => f.round))
   const left = fixtures.filter(f => f.round === lastRound && f.status !== 'completed').length
@@ -484,7 +485,7 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail,
     setBusy(false)
   }
 
-  const STATUS = [['draft', 'Draft', 'Only you'], ['live', 'Live', community.status === 'approved' ? 'On your page' : 'Public once approved'], ['completed', 'Final', 'Results stay up']]
+  const STATUS = [['draft', 'Draft', 'Only you'], ['live', 'Live', community.status === 'approved' ? 'On your page' : 'Public once approved'], ['completed', 'Final', 'Scores locked']]
   return (
     <>
       <section className="card">
@@ -517,8 +518,10 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail,
 
       <section className="card">
         <h2 className="mb-4 text-lg font-extrabold tracking-tight text-primary">Games</h2>
+        {final && <p className="mb-4 rounded-3xl bg-surface-alt px-5 py-3 text-sm font-semibold text-primary">This event is Final, so scores are locked. To fix one, set it back to Live first.</p>}
         <CourtGames fixtures={fixtures} names={names} court={court} setCourt={setCourt}
-          onScore={f => setOpen(f.id)} onEdit={f => setOpen(f.id)} timeOf={timeOf} sitOuts={sitOuts} doneHint="tap to fix" />
+          onScore={final ? undefined : f => setOpen(f.id)} onEdit={final ? undefined : f => setOpen(f.id)}
+          timeOf={timeOf} sitOuts={sitOuts} doneHint={final ? null : 'tap to fix'} />
       </section>
 
       {openFixture && (

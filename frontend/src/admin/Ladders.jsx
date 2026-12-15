@@ -8,7 +8,7 @@ import LadderDetail from './LadderDetail.jsx'
 export const STATUS = {
   draft: { label: 'Draft', hint: 'Only you', cls: 'border-[1.5px] border-border text-muted' },
   live: { label: 'Live', hint: 'On Live page', cls: 'bg-lime text-on-lime' },
-  completed: { label: 'Final', hint: 'Shown 3 days', cls: 'bg-interactive text-inverse' }
+  completed: { label: 'Final', hint: 'Scores locked', cls: 'bg-interactive text-inverse' }
 }
 
 export function AdminShell({ title, onBack, children, wide = false }) {

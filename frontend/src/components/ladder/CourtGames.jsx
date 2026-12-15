@@ -19,7 +19,7 @@ export function useCourtChoice(eventId) {
 //
 //   court / setCourt   the court shown (0 = all courts). Leave setCourt
 //                      out to fix the court (a court's own scoring link).
-//   onScore(f)         tap an unscored game.
+//   onScore(f)         tap an unscored game; leave out to make them read-only.
 //   onEdit(f)          tap a scored game; leave out to make them read-only.
 //   timeOf(round)      optional clock time for a round heading.
 //   sitOuts            optional Map round -> names sitting out.
@@ -61,15 +61,21 @@ export default function CourtGames({ fixtures, names, court = 0, setCourt, onSco
           <div className="grid gap-3 sm:grid-cols-2">
             {now.map(f => {
               const wait = waitingOn(f, fixtures)
-              return (
-                <button key={f.id} type="button" className="rounded-[24px] text-left" onClick={() => onScore(f)}
-                  aria-label={`Enter score, round ${f.round} court ${f.court}`}>
-                  <GameCard fixture={f} names={names} cta={r == null ? 'Score' : 'Tap to score'} round={r == null ? f.round : null} />
+              const inner = (
+                <>
+                  <GameCard fixture={f} names={names} cta={onScore ? (r == null ? 'Score' : 'Tap to score') : null} round={r == null ? f.round : null} />
                   {wait && (
                     <p className="mx-2 mt-2 rounded-2xl bg-surface-alt px-4 py-2 text-sm font-semibold text-secondary">
                       Waiting for {wait.players.map(n).join(', ')} to finish on Court {wait.courts.join(' & ')}
                     </p>
                   )}
+                </>
+              )
+              if (!onScore) return <div key={f.id}>{inner}</div>
+              return (
+                <button key={f.id} type="button" className="rounded-[24px] text-left" onClick={() => onScore(f)}
+                  aria-label={`Enter score, round ${f.round} court ${f.court}`}>
+                  {inner}
                 </button>
               )
             })}
