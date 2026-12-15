@@ -37,6 +37,7 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const [setupOpen, setSetupOpen] = useState(false)
   const [basicsFold, setBasicsFold] = useState(null)
   const foldOnOpen = useRef(null)
+  const [drawEarly, setDrawEarly] = useState(false)
   const { players, fixtures, loading, reload } = useLadder(eventId)
 
   const loadEvent = useCallback(async () => {
@@ -74,6 +75,12 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   // doesn't fold step 2 away mid-setup.
   if (foldOnOpen.current === null) foldOnOpen.current = Boolean(event.event_date || players.length)
   const basicsFolded = basicsFold ?? foldOnOpen.current
+  // Fixtures wait for a roster that fills the courts, so nobody draws with
+  // half the sign-ups in. The host can still draw early on purpose.
+  const seats = fmt.perSide === 1 || fmt.fixedTeams ? 2 : 4
+  const needed = event.courts * seats * (fmt.fixedTeams ? 2 : 1)
+  const rosterCount = activeOnly(players).length
+  const drawWaiting = rosterCount < needed && !drawEarly
   function doneBasics() {
     setBasicsFold(true)
     requestAnimationFrame(() => document.getElementById('players-step')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
@@ -125,7 +132,9 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
             <button className="btn-ghost min-h-[48px] w-full text-sm font-bold" onClick={doneBasics}>Done, on to players ↓</button>
           </>}
           <div id="players-step" className="scroll-mt-4"><Players {...common} links={links} step={3} /></div>
-          {hasGroups(event) ? <GroupDraw {...common} step={4} /> : <Draw {...common} step={4} />}
+          {drawWaiting
+            ? <FixturesWaiting have={rosterCount} needed={needed} courts={event.courts} teams={fmt.fixedTeams} onOpen={() => setDrawEarly(true)} />
+            : hasGroups(event) ? <GroupDraw {...common} step={4} /> : <Draw {...common} step={4} />}
           <Finish {...common} onDeleted={onBack} />
         </div>
       )}
@@ -155,6 +164,28 @@ function BasicsSummary({ event, onOpen }) {
         </span>
         <span className="btn-ghost inline-flex min-h-[40px] shrink-0 items-center px-4 text-sm font-bold">Edit</span>
       </button>
+    </section>
+  )
+}
+
+// Step 4 before the roster fills the courts: progress, not a Save button.
+function FixturesWaiting({ have, needed, courts, teams, onOpen }) {
+  const pct = Math.min(100, Math.round((have / needed) * 100))
+  const unit = (n) => teams ? `${n} player${n === 1 ? '' : 's'} (${Math.floor(n / 2)} teams)` : `${n} player${n === 1 ? '' : 's'}`
+  return (
+    <section className="card !py-4">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-[1.5px] border-border text-sm font-black text-muted">4</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold uppercase tracking-[0.08em] text-muted">Fixtures · Waiting for players</span>
+          <span className="mt-0.5 block text-[15px] font-bold text-primary tabular-nums">{have} of {needed} to fill {courts} court{courts > 1 ? 's' : ''}</span>
+        </span>
+        <button className="btn-ghost inline-flex min-h-[40px] shrink-0 items-center px-4 text-sm font-bold" onClick={onOpen}>Draw now</button>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-alt" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={have} aria-label="Roster filled">
+        <div className="h-full rounded-full bg-mint" style={{ width: `${pct}%` }} />
+      </div>
+      <p className="mt-2 text-xs text-muted">Opens by itself at {unit(needed)}. Fewer players can still play: Draw now, or lower the courts in step 2.</p>
     </section>
   )
 }
