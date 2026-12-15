@@ -160,6 +160,14 @@ input[type="time"], input[type="date"] {
   appearance: none;
   min-width: 0;
   box-sizing: border-box;
+  text-align: left;
+}
+/* iOS Safari draws an empty date or time field with no inner line, so the
+   box collapses to its padding. Keep one line of height, left-aligned. */
+input[type="time"]::-webkit-date-and-time-value,
+input[type="date"]::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: left;
 }
 body {
   -webkit-tap-highlight-color: transparent;

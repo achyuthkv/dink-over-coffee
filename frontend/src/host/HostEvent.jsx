@@ -133,7 +133,7 @@ function Details({ event, drawn, patch, step }) {
     <Section step={step} title="Event">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name"><input className="input" maxLength={80} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></Field>
-        <Field label="Date" hint={fmtEventDate(form.event_date) || null}><input type="date" className="input" value={form.event_date} onChange={e => setForm(f => ({ ...f, event_date: e.target.value }))} /></Field>
+        <Field label="Date" hint={fmtEventDate(form.event_date) || "Not set yet"}><input type="date" className="input" value={form.event_date} onChange={e => setForm(f => ({ ...f, event_date: e.target.value }))} /></Field>
         <div className="sm:col-span-2"><Field label="Venue"><input className="input" maxLength={160} value={form.venue} onChange={e => setForm(f => ({ ...f, venue: e.target.value }))} /></Field></div>
       </div>
       {dirty && <button className="btn-primary mt-4 w-full" onClick={() => patch({ name: form.name.trim() || 'Ladder', event_date: form.event_date || null, venue: form.venue.trim() || null })}>Save details</button>}
