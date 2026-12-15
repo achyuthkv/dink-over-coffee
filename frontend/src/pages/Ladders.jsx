@@ -47,6 +47,7 @@ export default function LaddersPage() {
               <Link to={START} className="btn-lime min-h-[56px] text-base">Start free</Link>
               <Link to="/clubs" className="inline-flex min-h-[56px] items-center justify-center rounded-full border-[1.5px] border-[#A8EDD0] bg-block px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-[#A8EDD0] transition hover:bg-[#A8EDD0] hover:text-[#003D30]">See clubs using it</Link>
             </div>
+            <p className="text-sm text-on-block-muted">Already hosting? <Link to="/host" className="font-bold text-[#A8EDD0] underline underline-offset-4 hover:text-lime">Sign in</Link></p>
           </div>
         </section>
 
@@ -120,6 +121,7 @@ export default function LaddersPage() {
             <h2 className="heading-md text-primary">Your next ladder, sorted</h2>
             <p className="mx-auto mt-2 max-w-[520px] text-[15px] text-muted">Create an account, ask for your club page, and run your first event this week.</p>
             <Link to={START} className="btn-primary mt-5">Start free</Link>
+            <p className="mt-3 text-sm text-muted">Already hosting? <Link to="/host" className="font-bold text-secondary underline underline-offset-4">Sign in</Link></p>
           </section>
         </div>
       </main>
