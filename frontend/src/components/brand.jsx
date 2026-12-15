@@ -1,7 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
-import { useClubs } from '../lib/useClubs.js'
-import { DOC_COMMUNITY } from '../lib/communities.js'
 
 // Shared brand pieces. Where each one belongs, and how loud a page should
 // be, is written down in docs/design-principles.md.
@@ -112,7 +110,7 @@ export function SiteFooter({ className = '' }) {
             <Link to="/live" className="py-2 font-bold hover:text-lime">Live scores</Link>
             <Link to="/fame" className="py-2 font-bold hover:text-lime">Wall of fame</Link>
           </nav>
-          <FooterClubs />
+          <FooterLadders />
         </div>
         <div className="flex flex-col gap-4">
           <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-black leading-none text-[#A8EDD0]">Let&apos;s be friends</p>
@@ -135,19 +133,14 @@ export function SiteFooter({ className = '' }) {
   )
 }
 
-// Other clubs running ladders here: a few by name, then the full list and
-// a way in for new ones. Dink Over Coffee itself is the rest of the site.
-const FOOTER_CLUBS = 5
-function FooterClubs() {
-  const clubs = (useClubs() || []).filter(c => c.slug !== DOC_COMMUNITY)
+// Ladders, the tool other groups use: the product page for organizers and
+// the club list for players.
+function FooterLadders() {
   return (
-    <nav aria-label="Clubs" className="flex min-w-0 flex-col">
-      <p className="eyebrow mb-2 text-[#A8EDD0]">Clubs</p>
-      {clubs.slice(0, FOOTER_CLUBS).map(c => (
-        <Link key={c.slug} to={`/c/${c.slug}`} className="truncate py-2 font-bold hover:text-lime">{c.name}</Link>
-      ))}
-      <Link to="/clubs" className="py-2 font-bold hover:text-lime">{clubs.length > 0 ? 'All clubs' : 'Find a club'}</Link>
-      <Link to="/host" className="py-2 font-bold text-lime hover:opacity-80">Start a club</Link>
+    <nav aria-label="Ladders" className="flex min-w-0 flex-col">
+      <p className="eyebrow mb-2 text-[#A8EDD0]">Ladders</p>
+      <Link to="/ladders" className="py-2 font-bold hover:text-lime">Run a ladder</Link>
+      <Link to="/clubs" className="py-2 font-bold hover:text-lime">Find a club</Link>
     </nav>
   )
 }

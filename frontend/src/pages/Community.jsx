@@ -27,7 +27,7 @@ export function PublicShell({ children, community }) {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-8 text-center">
           <PoweredBy />
-          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/host" className="font-bold text-secondary underline underline-offset-4">Start free</Link></p>
+          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Start free</Link></p>
           <Link to="/clubs" className="text-sm font-bold text-primary underline underline-offset-4">More clubs</Link>
         </div>
       </footer>
@@ -214,7 +214,7 @@ export function ClubsPage() {
       <section className="card mt-10 text-center">
         <h2 className="heading-md text-primary">Run a group?</h2>
         <p className="mt-2 text-[15px] text-muted">Get your own page with sign-up links, court scoring and live standings. Singles, doubles, Americano or King of the Court, with or without DUPR.</p>
-        <Link to="/host" className="btn-primary mt-5">Start a club</Link>
+        <Link to="/ladders" className="btn-primary mt-5">See how it works</Link>
       </section>
     </>
   )
