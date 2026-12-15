@@ -7,22 +7,20 @@ import { scoreError } from '../../lib/formats.js'
 // (a dialog on wide screens) so the person on court gets big targets and
 // the keyboard never covers the list.
 //
-//   format, pointsTotal, dupr  score rules (see formats.scoreError). With a
-//                              points total (Americano), setting one side
-//                              fills in the other.
+//   format                     score rules (see formats.scoreError): side-out
+//                              scoring, so each side's score is set on its own.
 //   save(fixture, a, b)        optional; defaults to updating the fixture
 //                              directly (signed-in hosts and organizers).
 //                              The public scoring link passes its RPC.
 //   canClear                   show "Clear score" on a scored game.
-export default function ScoreSheet({ fixture: f, names, onClose, onSaved, format = 'rotating', pointsTotal = null, dupr = false, save, canClear = true }) {
+export default function ScoreSheet({ fixture: f, names, onClose, onSaved, format = 'rotating', save, canClear = true }) {
   const done = f.status === 'completed'
   const [a, setA] = useState(done ? f.score_a : 0)
   const [b, setB] = useState(done ? f.score_b : 0)
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
   const n = (id) => names.get(id) || 'Player'
-  const problem = scoreError(format, a, b, { pointsTotal, dupr })
-  const total = format === 'americano' && pointsTotal ? pointsTotal : null
+  const problem = scoreError(format, a, b)
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
@@ -43,12 +41,8 @@ export default function ScoreSheet({ fixture: f, names, onClose, onSaved, format
   const submit = () => { if (!problem) write(a, b, 'completed') }
   const clear = () => { if (window.confirm('Clear this score? The game goes back to not played.')) write(null, null, 'scheduled') }
 
-  const clamp = (v) => Math.max(0, Math.min(total ?? 99, v))
-  // With a points total, the other side is whatever's left.
-  const setPair = (side) => (v) => {
-    const x = clamp(v)
-    if (side === 'a') { setA(x); if (total) setB(total - x) } else { setB(x); if (total) setA(total - x) }
-  }
+  const clamp = (v) => Math.max(0, Math.min(99, v))
+  const setSide = (side) => (v) => (side === 'a' ? setA : setB)(clamp(v))
   // "Won": 11, or two clear of the other side once it's past 9 (win by 2).
   const winTo = (other) => Math.max(11, other + 2)
 
@@ -61,7 +55,7 @@ export default function ScoreSheet({ fixture: f, names, onClose, onSaved, format
           <p id={`${id}-l`} className={`min-h-[40px] min-w-0 text-base font-extrabold leading-snug ${leading ? '' : 'text-primary'}`}>
             <span className="sr-only">{label}: </span>{who}
           </p>
-          {!total && Math.max(value, other) < 11 && <button type="button" onClick={() => set(winTo(other))}
+          {Math.max(value, other) < 11 && <button type="button" onClick={() => set(winTo(other))}
             className={`min-h-[40px] shrink-0 rounded-full px-3 text-sm font-extrabold ${leading ? 'bg-lime text-on-lime' : 'border-[1.5px] border-border-strong text-primary'}`}>
             Won {winTo(other)}
           </button>}
@@ -73,16 +67,14 @@ export default function ScoreSheet({ fixture: f, names, onClose, onSaved, format
             value={value} onFocus={e => e.target.select()}
             onChange={e => set(Number(e.target.value.replace(/\D/g, '').slice(0, 2)) || 0)}
             className={`h-16 w-full min-w-0 bg-transparent text-center text-[3.5rem] font-black leading-none tabular-nums outline-none ${leading ? '' : 'text-primary'}`} />
-          <button type="button" aria-label={`${label} plus one`} disabled={value >= (total ?? 99)} onClick={() => set(value + 1)}
+          <button type="button" aria-label={`${label} plus one`} disabled={value >= 99} onClick={() => set(value + 1)}
             className={`grid h-16 w-16 shrink-0 place-items-center rounded-full text-3xl font-black disabled:opacity-30 ${leading ? 'bg-lime text-on-lime' : 'bg-interactive text-inverse'}`}>+</button>
         </div>
       </div>
     )
   }
 
-  const hint = total
-    ? `Points add up to ${total}: set one side, the other follows.`
-    : 'Tap Won on the winners, then set the other score.'
+  const hint = 'Tap Won on the winners, then set the other score.'
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-5" onClick={onClose}>
@@ -97,9 +89,9 @@ export default function ScoreSheet({ fixture: f, names, onClose, onSaved, format
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-border text-xl text-muted">×</button>
         </div>
-        {side(f.a2 ? 'Team 1' : 'Player 1', f.a1, f.a2, a, setPair('a'), b, `${f.id}-a`)}
+        {side(f.a2 ? 'Team 1' : 'Player 1', f.a1, f.a2, a, setSide('a'), b, `${f.id}-a`)}
         <p className="my-2 text-center text-xs font-extrabold uppercase tracking-[0.2em] text-muted" aria-hidden="true">vs</p>
-        {side(f.b2 ? 'Team 2' : 'Player 2', f.b1, f.b2, b, setPair('b'), a, `${f.id}-b`)}
+        {side(f.b2 ? 'Team 2' : 'Player 2', f.b1, f.b2, b, setSide('b'), a, `${f.id}-b`)}
         <p role={err ? 'alert' : undefined} className={`mt-3 min-h-[1.25rem] text-center text-sm font-semibold ${err ? 'text-error' : 'text-muted'}`}>
           {err || (a === 0 && b === 0 ? hint : problem || '')}
         </p>

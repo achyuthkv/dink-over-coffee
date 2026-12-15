@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase.js'
 import {
   FORMATS, planEvent, generateDraw, kotcNextRound, standings,
-  americanoTarget, eventGameMinutes, eventSlotMinutes
+  eventGameMinutes, eventSlotMinutes
 } from '../lib/formats.js'
 import { currentRound } from '../lib/ladder.js'
 import { firstOpenRound, rosterDrift, groupForNewcomer, redrawFrom, tablePlayers, activeOnly } from '../lib/redraw.js'
@@ -121,15 +121,12 @@ function Details({ event, drawn, patch, step }) {
   function chooseFormat(f) {
     const p = { format: f }
     if (!GROUP_FORMATS.includes(f) && event.group_count) Object.assign(p, { group_count: null, advance_count: null })
-    if (f === 'americano' && !event.points_total) p.points_total = americanoTarget(event.game_minutes || 15, { dupr: event.is_dupr })
     patch(p)
   }
   function setDupr(on) {
-    const p = { is_dupr: on }
-    // DUPR does not take ties: keep an Americano total odd.
-    if (on && event.format === 'americano' && event.points_total && event.points_total % 2 === 0) p.points_total = event.points_total + 1
-    patch(p)
+    patch({ is_dupr: on })
   }
+
 
   return (
     <Section step={step} title="Event">
@@ -166,12 +163,6 @@ function Details({ event, drawn, patch, step }) {
         {!drawn && GROUP_FORMATS.includes(event.format) && <GroupsSetting event={event} patch={patch} />}
         <Toggle checked={event.is_dupr} onChange={setDupr} label="DUPR event"
           hint={event.is_dupr ? 'Players give their DUPR ID at sign-up, and you can download the DUPR upload file.' : 'Played for fun: no DUPR IDs needed.'} />
-        {event.format === 'americano' && (
-          <Field label="Points per game" hint={event.is_dupr ? 'Odd, so every game has a winner (DUPR takes no ties).' : 'The two scores add up to this. Ties count.'}>
-            <input type="number" inputMode="numeric" min={4} max={99} className="input" value={event.points_total ?? ''} disabled={drawn}
-              onChange={e => patch({ points_total: e.target.value ? Math.max(4, Math.min(99, +e.target.value)) : null })} />
-          </Field>
-        )}
       </div>
     </Section>
   )
@@ -196,9 +187,7 @@ function Planner({ event, players, patch, step }) {
       <div className="grid grid-cols-2 gap-4">
         <TimeFields event={event} patch={patch} minutes={minutes} />
         <Field label="Courts"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={maxCourts} onChange={e => setMaxCourts(Math.max(1, Math.min(12, +e.target.value || 1)))} /></Field>
-        {event.format === 'americano'
-          ? <Field label="Game length" hint="Minutes, from the points total"><input className="input" value={gameMin} readOnly /></Field>
-          : <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>}
+        <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>
       </div>
       {roster < minUnits && (
         <div className="mt-4"><Field label={`${unitWord} expected`} hint="Until the roster is in"><input type="number" inputMode="numeric" min={2} max={200} className="input" value={expected} placeholder={String(units)} onChange={e => setExpected(e.target.value)} /></Field></div>
@@ -543,7 +532,7 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail,
 
       {openFixture && (
         <ScoreSheet key={`${openFixture.id}-${openFixture.updated_at}`} fixture={openFixture} names={names}
-          format={event.format} pointsTotal={event.points_total} dupr={event.is_dupr}
+          format={event.format}
           onClose={() => setOpen(null)} onSaved={() => { setOpen(null); reload() }} />
       )}
 
@@ -704,9 +693,7 @@ function GroupPlanner({ event, players, patch, step }) {
       <div className="grid grid-cols-2 gap-4">
         <TimeFields event={event} patch={patch} minutes={minutes} />
         <Field label="Courts"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={event.courts} onChange={e => patch({ courts: Math.max(1, Math.min(12, +e.target.value || 1)) })} /></Field>
-        {event.format === 'americano'
-          ? <Field label="Game length" hint="Minutes, from the points total"><input className="input" value={gameMin} readOnly /></Field>
-          : <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>}
+        <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>
       </div>
       {players.length < 8 && (
         <div className="mt-4"><Field label="Players expected" hint="Until the roster is in"><input type="number" inputMode="numeric" min={8} max={200} className="input" value={expected} placeholder={String(count)} onChange={e => setExpected(e.target.value)} /></Field></div>

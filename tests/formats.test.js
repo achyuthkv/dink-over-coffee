@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { americanoTarget, generateDraw, kotcFirstRound, kotcNextRound, planEvent, standings, scoreError, fullRotationRounds, americanoPointsFor } from '../frontend/src/lib/formats.js';
+import { generateDraw, kotcFirstRound, kotcNextRound, planEvent, standings, scoreError, fullRotationRounds } from '../frontend/src/lib/formats.js';
 
 const ids = (n) => Array.from({ length: n }, (_, i) => `p${i + 1}`);
 const onePerRound = (fx) => {
@@ -47,9 +47,11 @@ describe('fixed doubles', () => {
 });
 
 describe('americano', () => {
-  it('ranks by points scored and allows a points-total score', () => {
-    expect(scoreError('americano', 12, 12, { pointsTotal: 24 })).toBeNull();
-    expect(scoreError('americano', 12, 11, { pointsTotal: 24 })).toMatch(/add up to 24/);
+  it('scores side-out like every format, and ranks by points scored', () => {
+    // Side-out: each side's score stands on its own, and a game has a winner.
+    expect(scoreError('americano', 11, 7)).toBeNull();
+    expect(scoreError('americano', 15, 13)).toBeNull();
+    expect(scoreError('americano', 11, 11)).toMatch(/tie/);
     expect(scoreError('rotating', 12, 12)).toMatch(/tie/);
     const players = ids(4).map(id => ({ id, name: id }));
     const fx = [
@@ -59,14 +61,6 @@ describe('americano', () => {
     const rows = standings('americano', players, fx);
     expect(rows[0].id).toBe('p2'); // 33 points, more than p4 (31) and p1 (17)
     expect(rows[0].pf).toBe(33);
-  });
-  it('points target fits the game time', () => {
-    expect(americanoPointsFor(15)).toBe(24);
-    expect(americanoTarget(15, { dupr: true })).toBe(25);
-  });
-  it('a DUPR Americano cannot end in a tie', () => {
-    expect(scoreError('americano', 12, 12, { pointsTotal: 24, dupr: true })).toMatch(/tie/);
-    expect(scoreError('americano', 13, 12, { pointsTotal: 25, dupr: true })).toBeNull();
   });
 });
 
