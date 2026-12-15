@@ -8,12 +8,14 @@ import HostEvent from './HostEvent.jsx'
 import ClubSettings from './ClubSettings.jsx'
 import { LINK_ERROR_KEY } from '../lib/authLanding.js'
 import GoogleButton from './GoogleButton.jsx'
+import { useLaddersTab } from '../components/LaddersLogo.jsx'
 
 // /host: where other communities run their ladders. Anyone can make an
 // account and ask for a community; it stays pending (private) until a
 // Dink Over Coffee organizer approves it.
 export default function HostApp() {
   const [session, setSession] = useState(undefined)
+  useLaddersTab('Ladders · Host')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))

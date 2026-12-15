@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Logo from '../components/Logo.jsx'
+import LaddersLogo from '../components/LaddersLogo.jsx'
 
 // Small building blocks for the host screens. Quiet, task-first styling
 // (docs/design-principles.md): plain cards, one primary action per step.
@@ -16,9 +16,8 @@ export function HostShell({ children, onBack, onSignOut, wide = false }) {
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
               </button>
             )}
-            <Link to="/" className="flex min-w-0 items-center gap-2 text-primary" aria-label="Dink Over Coffee home">
-              <Logo variant="mark" className="h-8 w-8 shrink-0" />
-              <span className="truncate text-sm font-extrabold">Ladders<span className="hidden font-semibold text-muted sm:inline"> by Dink Over Coffee</span></span>
+            <Link to="/ladders" className="flex min-w-0 items-center" aria-label="Ladders by Dink Over Coffee">
+              <LaddersLogo />
             </Link>
           </div>
           {onSignOut && <button onClick={onSignOut} className="min-h-[44px] shrink-0 text-sm font-bold text-muted underline underline-offset-4">Sign out</button>}

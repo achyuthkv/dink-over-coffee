@@ -10,7 +10,7 @@ import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium } f
 import { currentRound } from '../lib/ladder.js'
 import { hasGroups } from '../lib/stages.js'
 import { GroupResults, useFinalRows } from '../components/ladder/groups.jsx'
-import Logo from '../components/Logo.jsx'
+import LaddersLogo, { useLaddersTab } from '../components/LaddersLogo.jsx'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
 
@@ -18,6 +18,7 @@ import { DOC_COMMUNITY } from '../lib/communities.js'
 // /c/:slug/:eventId shows one with live standings and games.
 
 export function PublicShell({ children, community }) {
+  useLaddersTab()
   return (
     <div className="flex min-h-full flex-col bg-bg">
       <header className="border-b border-border">
@@ -25,27 +26,21 @@ export function PublicShell({ children, community }) {
           {community
             ? <Link to={`/c/${community.slug}`} className="min-w-0 truncate text-base font-extrabold text-primary">{community.name}</Link>
             : <span />}
-          <PoweredBy compact />
+          <Link to="/ladders" className="flex shrink-0 items-center gap-2 text-xs font-semibold text-muted hover:text-primary" aria-label="Ladders by Dink Over Coffee">
+            <span className="hidden sm:inline">Made with</span>
+            <LaddersLogo size="xs" endorse={false} />
+          </Link>
         </div>
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16 pt-8">{children}</main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-8 text-center">
-          <PoweredBy />
+          <Link to="/ladders" aria-label="Ladders by Dink Over Coffee"><LaddersLogo size="md" /></Link>
           <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Start free</Link></p>
           <Link to="/clubs" className="text-sm font-bold text-primary underline underline-offset-4">More clubs</Link>
         </div>
       </footer>
     </div>
-  )
-}
-
-function PoweredBy({ compact = false }) {
-  return (
-    <Link to="/" className="flex shrink-0 items-center gap-2 text-muted hover:text-primary">
-      <Logo variant="mark" className="h-7 w-7" />
-      <span className={`text-xs font-semibold ${compact ? 'hidden sm:inline' : ''}`}>Powered by <strong className="font-extrabold text-primary">Dink Over Coffee</strong></span>
-    </Link>
   )
 }
 
