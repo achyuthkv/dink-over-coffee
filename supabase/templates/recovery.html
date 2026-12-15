@@ -1,26 +1,48 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
-<body style="margin:0;padding:0;background-color:#f7fffb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f7fffb;"><tr><td align="center" style="padding:40px 20px;">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:520px;">
-<tr><td align="center" style="padding-bottom:28px;"><img src="https://www.dinkovercoffee.com/email/logo.png" alt="Dink Over Coffee" width="150" height="112" style="display:block;" /></td></tr>
-<tr><td style="background-color:#ffffff;border-radius:16px;border:1px solid #e8f5f0;overflow:hidden;">
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<title>Reset your password</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F3EEDF;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Choose a new password for your Dink Over Coffee account.</div>
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F3EEDF;"><tr><td align="center" style="padding:28px 14px 36px;">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;">
+
+<tr><td style="border-radius:28px;overflow:hidden;background-color:#003D30;">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-<tr><td style="background-color:#003D30;padding:22px 28px;">
-<p style="margin:0;color:#A8EDD0;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;">Ladders</p>
-<h1 style="margin:6px 0 0;color:#ffffff;font-size:20px;font-weight:700;">Reset your password</h1>
+<tr><td style="background-color:#DDF870;padding:12px 24px;border-radius:28px 28px 0 0;">
+<a href="https://www.dinkovercoffee.com" style="text-decoration:none;"><img src="https://www.dinkovercoffee.com/email/mark.png" alt="Dink Over Coffee" width="61" height="44" style="display:block;border:0;" /></a>
 </td></tr>
-<tr><td style="padding:24px 28px;">
-<p style="margin:0;font-size:15px;line-height:1.6;color:#003D30;">Someone asked to reset the password for {{ .Email }}. Tap the button to choose a new one.</p>
-<p style="margin:22px 0 0;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#003D30;color:#E0F86E;font-size:15px;font-weight:700;text-decoration:none;padding:13px 26px;border-radius:999px;">Choose a new password</a></p>
-<p style="margin:20px 0 0;font-size:13px;line-height:1.6;color:#5d7a71;">The link works once. If you didn&#39;t ask for this, ignore this email and your password stays the same.</p>
+<tr><td style="padding:30px 28px 34px;">
+<p style="margin:0 0 4px;font-family:Caveat,'Comic Sans MS',cursive;font-size:28px;font-weight:700;line-height:1.1;color:#DDF870;">happens to the best of us</p>
+<p style="margin:0 0 8px;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#A8EDD0;">Your account</p>
+<h1 style="margin:0;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:32px;font-weight:900;line-height:1.05;letter-spacing:-0.3px;text-transform:uppercase;color:#F3EEDF;">Reset your password</h1>
 </td></tr>
 </table>
 </td></tr>
-<tr><td align="center" style="padding:28px 20px 0;">
-<p style="margin:0;font-size:12px;color:#5d7a71;">Play. Connect. Belong.</p>
-<p style="margin:8px 0 0;font-size:11px;color:#93a29b;"><a href="https://www.dinkovercoffee.com" style="color:#00B08A;text-decoration:none;">dinkovercoffee.com</a> &nbsp;&middot;&nbsp; <a href="mailto:connect@dinkovercoffee.com" style="color:#00B08A;text-decoration:none;">connect@dinkovercoffee.com</a></p>
+
+<tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+
+<tr><td style="background-color:#FBF8EF;border:1.5px solid #CED3BE;border-radius:28px;padding:28px 28px 30px;">
+<p style="margin:0 0 14px;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.6;color:#003D30;">Someone asked to reset the password for <strong>{{ .Email }}</strong>. Tap the button to choose a new one.</p><table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 0;"><tr><td style="background-color:#003D30;border-radius:999px;">
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:16px 30px;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#DDF870;text-decoration:none;border-radius:999px;">Choose a new password</a>
+</td></tr></table><p style="margin:22px 0 0;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#3C5A50;">The link works once. If you didn't ask for this, ignore this email and your password stays the same.<br><br>Button not working? Paste this into your browser:<br><a href="{{ .ConfirmationURL }}" style="color:#00805F;word-break:break-all;">{{ .ConfirmationURL }}</a></p>
 </td></tr>
+
+<tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+
+<tr><td style="background-color:#003D30;border-radius:28px;padding:26px 28px;">
+<p style="margin:0;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:26px;font-weight:900;line-height:1;color:#F3EEDF;">Dink&middot;Over&middot;Coffee</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 0;"><tr><td style="background-color:#DDF870;border-radius:6px;padding:7px 12px;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#003D30;">Play. Connect. Belong.</td></tr></table>
+<p style="margin:16px 0 0;font-family:Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.7;color:#DCE9E2;">
+<a href="https://www.dinkovercoffee.com" style="color:#A8EDD0;text-decoration:underline;">dinkovercoffee.com</a> &nbsp;&middot;&nbsp; <a href="mailto:connect@dinkovercoffee.com" style="color:#A8EDD0;text-decoration:underline;">connect@dinkovercoffee.com</a>
+</p>
+</td></tr>
+
 </table>
 </td></tr></table>
-</body></html>
+</body>
+</html>

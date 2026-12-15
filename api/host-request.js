@@ -1,5 +1,6 @@
 import supabase from './_lib/supabase.js';
 import { rateLimit } from './_lib/rateLimit.js';
+import { brandEmail, details, button, note, esc, SITE } from './_lib/emailLayout.js';
 
 // Emails the Dink Over Coffee team when someone asks for a club page.
 // Called by the host app right after request_community succeeds, with the
@@ -9,31 +10,23 @@ import { rateLimit } from './_lib/rateLimit.js';
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = 'Dink Over Coffee <play@dinkovercoffee.com>';
 const NOTIFY_TO = process.env.HOST_REQUEST_NOTIFY_EMAIL || 'dinkovercoffee@gmail.com';
-const SITE = 'https://www.dinkovercoffee.com';
-
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function buildHtml(c, requester) {
-  const row = (label, value) => value ? `<tr><td style="padding:6px 0;font-size:13px;color:#5d7a71;width:110px;vertical-align:top;">${label}</td><td style="padding:6px 0;font-size:14px;color:#003D30;">${esc(value)}</td></tr>` : '';
-  return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
-<body style="margin:0;padding:0;background-color:#f7fffb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f7fffb;"><tr><td align="center" style="padding:32px 20px;">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background-color:#ffffff;border-radius:16px;border:1px solid #e8f5f0;overflow:hidden;">
-<tr><td style="background-color:#003D30;padding:22px 28px;">
-<p style="margin:0;color:#A8EDD0;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;">Ladders</p>
-<h1 style="margin:6px 0 0;color:#ffffff;font-size:20px;font-weight:700;">New club request: ${esc(c.name)}</h1>
-</td></tr>
-<tr><td style="padding:22px 28px;">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-${row('Club', c.name)}${row('Page link', `${SITE.replace('https://', '')}/c/${c.slug}`)}${row('City', c.city)}${row('About', c.about)}${row('Asked by', requester)}
-</table>
-<p style="margin:22px 0 0;"><a href="${SITE}/admin" style="display:inline-block;background-color:#003D30;color:#E0F86E;font-size:14px;font-weight:700;text-decoration:none;padding:12px 22px;border-radius:999px;">Review in admin</a></p>
-<p style="margin:16px 0 0;font-size:13px;color:#5d7a71;">Approving it makes their club page public. They can set up events while it waits.</p>
-</td></tr>
-</table>
-</td></tr></table>
-</body></html>`;
+  return brandEmail({
+    hand: 'a new club wants in',
+    eyebrow: 'Ladders',
+    title: `New club request: ${esc(c.name)}`,
+    preheader: `${esc(c.name)} asked for a club page.`,
+    body: details([
+      ['Club', esc(c.name)],
+      ['Page link', esc(`${SITE.replace('https://', '')}/c/${c.slug}`)],
+      ['City', esc(c.city)],
+      ['About', esc(c.about)],
+      ['Asked by', esc(requester)]
+    ])
+      + button(`${SITE}/admin`, 'Review in admin')
+      + note('Approving it makes their club page public. They can set up events while it waits. Reply to this email to write to them.')
+  });
 }
 
 export default async function handler(req, res) {

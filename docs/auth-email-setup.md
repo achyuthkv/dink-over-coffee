@@ -28,7 +28,7 @@ emails". 30 an hour is plenty for host sign-ups.
 ## 2. Supabase: email templates
 
 Authentication → Emails → Templates. For each one, set the subject and paste
-the HTML from `supabase/templates/`:
+the HTML from `supabase/templates/`. They are built from the shared email layout in `api/_lib/emailLayout.js`; after changing it, run `node scripts/build-auth-emails.mjs` and paste them in again.
 
 | Template | Subject | File |
 |---|---|---|
@@ -37,7 +37,7 @@ the HTML from `supabase/templates/`:
 | Change email address | `Confirm your new email` | `email_change.html` |
 | Magic link | `Your Dink Over Coffee sign-in link` | `magic_link.html` (not used today) |
 
-The logo is `https://www.dinkovercoffee.com/email/logo.png`: a PNG, because
+The logo is `https://www.dinkovercoffee.com/email/mark.png`: a PNG, because
 Gmail doesn't show SVG images.
 
 ## 3. Supabase: redirect URLs
