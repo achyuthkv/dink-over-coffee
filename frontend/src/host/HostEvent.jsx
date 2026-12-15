@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
 import {
   FORMATS, planEvent, generateDraw, kotcNextRound, standings,
@@ -35,6 +35,8 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const [signups, setSignups] = useState([])
   const [msg, setMsg] = useState(null)
   const [setupOpen, setSetupOpen] = useState(false)
+  const [basicsFold, setBasicsFold] = useState(null)
+  const foldOnOpen = useRef(null)
   const { players, fixtures, loading, reload } = useLadder(eventId)
 
   const loadEvent = useCallback(async () => {
@@ -65,6 +67,17 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const isPublic = community.status === 'approved' && event.status !== 'draft'
   const missing = event.is_dupr ? players.filter(p => !p.dupr_id).length : 0
   const common = { event, community, players, fixtures, signups, patch, reload, reloadSignups: loadSignups, fail, ok, drawn }
+  // Steps 1 and 2 are done once, then the wait for sign-ups can be days.
+  // Coming back to an event that has a date or players, they fold into one
+  // row so the roster leads. The host can open them again any time.
+  // Decided once, when the page opens, so saving a date on a fresh event
+  // doesn't fold step 2 away mid-setup.
+  if (foldOnOpen.current === null) foldOnOpen.current = Boolean(event.event_date || players.length)
+  const basicsFolded = basicsFold ?? foldOnOpen.current
+  function doneBasics() {
+    setBasicsFold(true)
+    requestAnimationFrame(() => document.getElementById('players-step')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   return (
     <HostShell onBack={onBack} onSignOut={onSignOut} wide>
@@ -104,14 +117,46 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
         </div>
       ) : (
         <div className="mt-6 space-y-5">
-          <Details {...common} step={1} />
-          {hasGroups(event) ? <GroupPlanner {...common} step={2} /> : <Planner {...common} step={2} />}
-          <Players {...common} links={links} step={3} />
+          {basicsFolded ? (
+            <BasicsSummary event={event} onOpen={() => setBasicsFold(false)} />
+          ) : <>
+            <Details {...common} step={1} />
+            {hasGroups(event) ? <GroupPlanner {...common} step={2} /> : <Planner {...common} step={2} />}
+            <button className="btn-primary w-full" onClick={doneBasics}>Done, on to players</button>
+          </>}
+          <div id="players-step" className="scroll-mt-4"><Players {...common} links={links} step={3} /></div>
           {hasGroups(event) ? <GroupDraw {...common} step={4} /> : <Draw {...common} step={4} />}
           <Finish {...common} onDeleted={onBack} />
         </div>
       )}
     </HostShell>
+  )
+}
+
+// Steps 1 and 2 folded: one row that says what was set, with Edit.
+function BasicsSummary({ event, onOpen }) {
+  const fmt = FORMATS[event.format]
+  const lines = [
+    [event.name, fmtEventDate(event.event_date) || 'No date yet', event.venue].filter(Boolean).join(' · '),
+    [fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${event.courts} court${event.courts > 1 ? 's' : ''}`, timeRange(event)].filter(Boolean).join(' · ')
+  ]
+  return (
+    <section className="card">
+      <button className="flex w-full items-center gap-3 text-left" aria-expanded="false" onClick={onOpen}>
+        <span aria-hidden="true" className="flex shrink-0 -space-x-2">
+          {[1, 2].map(n => (
+            <span key={n} className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-border-strong bg-surface text-primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+            </span>
+          ))}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-extrabold tracking-tight text-primary">Event, courts and time</span>
+          {lines.map((l, i) => <span key={i} className="mt-0.5 block text-sm text-muted">{l}</span>)}
+        </span>
+        <span className="shrink-0 text-sm font-bold text-primary underline decoration-2 underline-offset-4">Edit</span>
+      </button>
+    </section>
   )
 }
 
