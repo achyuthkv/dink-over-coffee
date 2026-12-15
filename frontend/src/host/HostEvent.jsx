@@ -7,7 +7,7 @@ import {
 import { currentRound } from '../lib/ladder.js'
 import { firstOpenRound, rosterDrift, groupForNewcomer, redrawFrom, tablePlayers, activeOnly } from '../lib/redraw.js'
 import { fmtClock, toMinutes, windowMinutes, fmtDuration, roundStart } from '../lib/clock.js'
-import { roundText, standingsText, whatsappUrl } from '../lib/share.js'
+import { roundText, standingsText, signupText, whatsappUrl } from '../lib/share.js'
 import { parseRoster, freshRows, rowsFromSignups, teamsFromRoster, sitOutsByRound } from '../lib/roster.js'
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
 import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinals, groupLetter, finalTable, seedsFromFinal } from '../lib/stages.js'
@@ -310,7 +310,7 @@ function Planner({ event, players, patch, step }) {
 }
 
 // ── Players: one list, sign-ups waiting on top ─────────────────────────
-function Players({ event, players, fixtures, signups, links, drawn, patch, reload, reloadSignups, fail, ok, step }) {
+function Players({ event, community, players, fixtures, signups, links, drawn, patch, reload, reloadSignups, fail, ok, step }) {
   const fmt = FORMATS[event.format]
   const [paste, setPaste] = useState('')
   const waiting = signups.filter(s => !s.ladder_player_id)
@@ -382,7 +382,7 @@ function Players({ event, players, fixtures, signups, links, drawn, patch, reloa
       {event.signup_open && share && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <CopyButton text={share} label="Copy link" className="w-full justify-center" />
-          <a className="btn-ghost inline-flex min-h-[44px] w-full items-center justify-center px-4 text-sm font-bold" href={`https://wa.me/?text=${encodeURIComponent(`Sign up for ${event.name}: ${share}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
+          <a className="btn-ghost inline-flex min-h-[44px] w-full items-center justify-center px-4 text-sm font-bold" href={whatsappUrl(signupText({ event, club: community.name, url: share, count: activeOnly(players).length + waiting.length }))} target="_blank" rel="noreferrer">WhatsApp</a>
         </div>
       )}
 

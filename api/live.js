@@ -11,6 +11,8 @@
 import supabase from './_lib/supabase.js';
 import { renderLiveCard } from './_lib/liveCard.js';
 import { computeLadderStandings, currentRound } from '../frontend/src/lib/ladder.js';
+import { loadPreview, LADDERS } from './_lib/ladderPreview.js';
+import { renderLadderCard } from './_lib/ladderCard.js';
 
 const KEEP_FINISHED_DAYS = 3; // same as the Live page
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -106,11 +108,58 @@ function redirect(res, to) {
   res.end();
 }
 
+// Ladders links (sign-up, club, event, /ladders). vercel.json sends link
+// preview bots here with ?p=<kind>; this lives in live.js rather than its
+// own function to stay inside the plan's function count.
+const PREVIEW_KINDS = new Set(['join', 'event', 'club', 'ladders']);
+const PAGE_PATH = {
+  join: (q) => `/join/${q.get('id')}?t=${q.get('t')}`,
+  event: (q) => `/c/${q.get('slug')}/${q.get('id')}`,
+  club: (q) => `/c/${q.get('slug')}`,
+  ladders: () => '/ladders',
+};
+
+async function ladderLink(req, res, url, origin) {
+  const q = url.searchParams;
+  const kind = q.get('p');
+  const args = { kind, id: q.get('id'), slug: q.get('slug'), token: q.get('t') };
+  let preview = LADDERS;
+  try { preview = (await loadPreview(args)) || LADDERS; } catch (err) { console.error('ladder preview', err); }
+
+  if (q.has('img')) {
+    try {
+      const png = Buffer.from(await renderLadderCard(preview.card).arrayBuffer());
+      return send(res, 200, 'image/png', png, 'public, max-age=60, s-maxage=60, stale-while-revalidate=600');
+    } catch (err) {
+      console.error('ladder card', err);
+      return redirect(res, '/og-image.jpg');
+    }
+  }
+
+  let html;
+  try {
+    const r = await fetch(`${origin}/index.html`);
+    if (!r.ok) throw new Error(`index.html ${r.status}`);
+    html = await r.text();
+  } catch (err) {
+    console.error('ladder page', err);
+    return redirect(res, PAGE_PATH[kind](q));
+  }
+  const img = new URLSearchParams({ p: kind, img: '1', s: preview.stamp });
+  for (const k of ['id', 'slug', 't']) if (q.get(k)) img.set(k, q.get(k));
+  html = swapMeta(html, { ...preview, image: `${origin}/api/live?${img}` })
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${esc(origin + PAGE_PATH[kind](q))}`)
+    .replace(/(<meta property="og:site_name" content=")[^"]*/, '$1Ladders by Dink Over Coffee')
+    .replace(/(<meta property="og:image:type" content=")[^"]*/, '$1image/png');
+  return send(res, 200, 'text/html; charset=utf-8', html, 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
   const url = new URL(req.url, 'http://x');
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const origin = `${req.headers['x-forwarded-proto'] || 'https'}://${host}`;
+  if (PREVIEW_KINDS.has(url.searchParams.get('p'))) return ladderLink(req, res, url, origin);
 
   if (url.searchParams.has('img')) {
     try {
