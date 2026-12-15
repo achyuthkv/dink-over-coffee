@@ -1,5 +1,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import { useClubs } from '../lib/useClubs.js'
+import { DOC_COMMUNITY } from '../lib/communities.js'
 
 // Shared brand pieces. Where each one belongs, and how loud a page should
 // be, is written down in docs/design-principles.md.
@@ -89,7 +91,7 @@ export function PerksStrip() {
 export function SiteFooter({ className = '' }) {
   return (
     <footer className={`on-block bg-block text-on-block shadow-[var(--block-edge)] ${className}`}>
-      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 pb-8 pt-12 sm:px-10 md:grid-cols-[2fr_1fr_1.3fr] md:pt-16">
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 pb-8 pt-12 sm:px-10 md:grid-cols-[1.6fr_1.5fr_1.2fr] md:pt-16">
         <div className="flex flex-col gap-4">
           <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <span className="text-[clamp(2.1rem,4vw,3.4rem)] font-black leading-none tracking-[-0.01em]">Dink·Over·Coffee</span>
@@ -102,13 +104,16 @@ export function SiteFooter({ className = '' }) {
           </p>
           <p className="-rotate-[1.5deg] self-start rounded bg-lime px-3.5 py-2 text-[13px] font-extrabold text-on-lime">PLAY. CONNECT. BELONG.</p>
         </div>
-        <nav aria-label="Footer" className="flex flex-col">
-          <p className="eyebrow mb-2 text-[#A8EDD0]">Explore</p>
-          <Link to="/events" className="py-2 font-bold hover:text-lime">Sessions</Link>
-          <Link to="/shop" className="py-2 font-bold hover:text-lime">Shop merch</Link>
-          <Link to="/live" className="py-2 font-bold hover:text-lime">Live scores</Link>
-          <Link to="/fame" className="py-2 font-bold hover:text-lime">Wall of fame</Link>
-        </nav>
+        <div className="grid grid-cols-2 gap-6">
+          <nav aria-label="Footer" className="flex flex-col">
+            <p className="eyebrow mb-2 text-[#A8EDD0]">Explore</p>
+            <Link to="/events" className="py-2 font-bold hover:text-lime">Sessions</Link>
+            <Link to="/shop" className="py-2 font-bold hover:text-lime">Shop merch</Link>
+            <Link to="/live" className="py-2 font-bold hover:text-lime">Live scores</Link>
+            <Link to="/fame" className="py-2 font-bold hover:text-lime">Wall of fame</Link>
+          </nav>
+          <FooterClubs />
+        </div>
         <div className="flex flex-col gap-4">
           <p className="text-[clamp(1.75rem,3vw,2.5rem)] font-black leading-none text-[#A8EDD0]">Let&apos;s be friends</p>
           <div className="flex gap-3">
@@ -127,6 +132,23 @@ export function SiteFooter({ className = '' }) {
         <Link to="/privacy" className="underline underline-offset-4 hover:text-lime">Privacy</Link>
       </div>
     </footer>
+  )
+}
+
+// Other clubs running ladders here: a few by name, then the full list and
+// a way in for new ones. Dink Over Coffee itself is the rest of the site.
+const FOOTER_CLUBS = 5
+function FooterClubs() {
+  const clubs = (useClubs() || []).filter(c => c.slug !== DOC_COMMUNITY)
+  return (
+    <nav aria-label="Clubs" className="flex min-w-0 flex-col">
+      <p className="eyebrow mb-2 text-[#A8EDD0]">Clubs</p>
+      {clubs.slice(0, FOOTER_CLUBS).map(c => (
+        <Link key={c.slug} to={`/c/${c.slug}`} className="truncate py-2 font-bold hover:text-lime">{c.name}</Link>
+      ))}
+      <Link to="/clubs" className="py-2 font-bold hover:text-lime">{clubs.length > 0 ? 'All clubs' : 'Find a club'}</Link>
+      <Link to="/host" className="py-2 font-bold text-lime hover:opacity-80">Start a club</Link>
+    </nav>
   )
 }
 

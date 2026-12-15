@@ -6,6 +6,8 @@ import { sitOutsByRound } from '../lib/roster.js'
 import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium } from '../components/ladder/parts.jsx'
 import { currentRound } from '../lib/ladder.js'
 import Logo from '../components/Logo.jsx'
+import { useClubs } from '../lib/useClubs.js'
+import { DOC_COMMUNITY } from '../lib/communities.js'
 
 // Public pages for a community: /c/:slug lists its events, and
 // /c/:slug/:eventId shows one with live standings and games.
@@ -26,6 +28,7 @@ export function PublicShell({ children, community }) {
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-8 text-center">
           <PoweredBy />
           <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/host" className="font-bold text-secondary underline underline-offset-4">Start free</Link></p>
+          <Link to="/clubs" className="text-sm font-bold text-primary underline underline-offset-4">More clubs</Link>
         </div>
       </footer>
     </div>
@@ -178,5 +181,41 @@ function NotListed() {
         <Link to="/" className="btn-primary mt-5 inline-flex">Go to Dink Over Coffee</Link>
       </div>
     </PublicShell>
+  )
+}
+
+// /clubs: every approved club, Dink Over Coffee first, then a way in for
+// groups that want their own page.
+export function ClubsPage() {
+  const clubs = useClubs()
+  useTitle('Pickleball clubs · Dink Over Coffee')
+  const list = clubs ? [...clubs].sort((a, b) => (b.slug === DOC_COMMUNITY) - (a.slug === DOC_COMMUNITY)) : null
+  return (
+    <>
+      <p className="eyebrow text-secondary">Clubs</p>
+      <h1 className="heading-lg mt-1 text-primary">Find a club</h1>
+      <p className="mt-3 text-[15px] text-muted">Pickleball groups running their ladders here. Open one for results, standings and games as they happen.</p>
+      <div className="mt-8 space-y-3">
+        {!list && <p className="card text-center text-sm text-muted">Loading…</p>}
+        {list && list.length === 0 && <p className="card text-center text-[15px] text-muted">No clubs listed yet.</p>}
+        {list?.map(c => (
+          <Link key={c.slug} to={`/c/${c.slug}`} className="card flex items-center justify-between gap-3 transition hover:border-border-strong">
+            <span className="min-w-0">
+              <span className="block truncate text-[15px] font-extrabold text-primary">{c.name}</span>
+              <span className="mt-0.5 block truncate text-sm text-muted">
+                {[c.city, c.slug === DOC_COMMUNITY ? 'Hosts this site' : null].filter(Boolean).join(' · ') || 'Pickleball'}
+              </span>
+              {c.about && <span className="mt-1.5 line-clamp-2 block text-sm text-muted">{c.about}</span>}
+            </span>
+            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>
+          </Link>
+        ))}
+      </div>
+      <section className="card mt-10 text-center">
+        <h2 className="heading-md text-primary">Run a group?</h2>
+        <p className="mt-2 text-[15px] text-muted">Get your own page with sign-up links, court scoring and live standings. Singles, doubles, Americano or King of the Court, with or without DUPR.</p>
+        <Link to="/host" className="btn-primary mt-5">Start a club</Link>
+      </section>
+    </>
   )
 }

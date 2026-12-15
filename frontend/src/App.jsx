@@ -13,6 +13,7 @@ import { SiteHeader, SiteFooter } from './components/brand.jsx'
 // Community pages (other groups' ladders) load on demand.
 const CommunityPage = lazy(() => import('./pages/Community.jsx').then(m => ({ default: m.CommunityPage })))
 const EventPage = lazy(() => import('./pages/Community.jsx').then(m => ({ default: m.EventPage })))
+const ClubsPage = lazy(() => import('./pages/Community.jsx').then(m => ({ default: m.ClubsPage })))
 const JoinPage = lazy(() => import('./pages/JoinScore.jsx').then(m => ({ default: m.JoinPage })))
 const ScorePage = lazy(() => import('./pages/JoinScore.jsx').then(m => ({ default: m.ScorePage })))
 const lazyPage = (el) => <Suspense fallback={<div className="min-h-screen bg-bg" />}>{el}</Suspense>
@@ -41,6 +42,7 @@ export default function App() {
       <Route path="/live" element={<PageLayout><LiveTab /></PageLayout>} />
       <Route path="/fame" element={<PageLayout><FameTab /></PageLayout>} />
       <Route path="/tournament" element={<Navigate to="/live" replace />} />
+      <Route path="/clubs" element={<PageLayout>{lazyPage(<ClubsPage />)}</PageLayout>} />
       <Route path="/c/:slug" element={lazyPage(<CommunityPage />)} />
       <Route path="/c/:slug/:eventId" element={lazyPage(<EventPage />)} />
       <Route path="/join/:eventId" element={lazyPage(<JoinPage />)} />
