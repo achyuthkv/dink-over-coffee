@@ -5,6 +5,8 @@ import { FORMATS } from '../lib/formats.js'
 import { fmtEventDate } from '../components/ladder/parts.jsx'
 import { HostShell, Field, Notice, CopyButton } from './ui.jsx'
 import HostEvent from './HostEvent.jsx'
+import ClubSettings from './ClubSettings.jsx'
+import { LINK_ERROR_KEY } from '../lib/authLanding.js'
 
 // /host: where other communities run their ladders. Anyone can make an
 // account and ask for a community; it stays pending (private) until a
@@ -30,7 +32,13 @@ function HostAuth() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState(() => {
+    try {
+      const code = sessionStorage.getItem(LINK_ERROR_KEY)
+      sessionStorage.removeItem(LINK_ERROR_KEY)
+      return code ? 'That email link has expired or was already used. If you confirmed already, sign in below. Otherwise create the account again for a fresh link.' : null
+    } catch { return null }
+  })
   const [sent, setSent] = useState(null)
 
   async function submit(e) {
@@ -101,6 +109,8 @@ function HostHome({ session }) {
   const [requesting, setRequesting] = useState(false)
 
   const load = useCallback(async () => {
+    // Joins any club that invited this email as an organiser.
+    await supabase.rpc('claim_community_invites').then(() => {}, () => {})
     let list
     if (isOrganizer) {
       const { data } = await supabase.from('communities').select('*').order('name')
@@ -129,6 +139,8 @@ function HostHome({ session }) {
       onRequestAnother={isOrganizer ? null : () => setRequesting(true)}
       onChanged={load}
       onSignOut={signOut}
+      userId={session.user.id}
+      isOrganizer={isOrganizer}
     />
   )
 }
@@ -180,17 +192,17 @@ const STATUS_NOTE = {
   suspended: { kind: 'error', text: 'This community is suspended, so its pages are hidden. Contact Dink Over Coffee to sort it out.' }
 }
 
-function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, onChanged, onSignOut }) {
+function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, onChanged, onSignOut, userId, isOrganizer }) {
   const [events, setEvents] = useState(null)
   const [openId, setOpenId] = useState(null)
-  const [editing, setEditing] = useState(false)
+  const [settings, setSettings] = useState(false)
 
   const loadEvents = useCallback(async () => {
     const { data } = await supabase.from('ladder_events').select('*, ladder_players(count)').eq('community_id', c.id)
       .order('event_date', { ascending: false, nullsFirst: true }).order('created_at', { ascending: false })
     setEvents(data || [])
   }, [c.id])
-  useEffect(() => { setEvents(null); setOpenId(null); loadEvents() }, [loadEvents])
+  useEffect(() => { setEvents(null); setOpenId(null); setSettings(false); loadEvents() }, [loadEvents])
 
   async function newEvent() {
     const { data, error } = await supabase.from('ladder_events')
@@ -199,6 +211,10 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
     if (!error) setOpenId(data.id)
   }
 
+  if (settings) {
+    return <ClubSettings community={c} userId={userId} isOrganizer={isOrganizer} onSignOut={onSignOut}
+      onBack={() => setSettings(false)} onChanged={onChanged} onLeft={() => { setSettings(false); onChanged() }} />
+  }
   if (openId) return <HostEvent eventId={openId} community={c} onBack={() => { setOpenId(null); loadEvents() }} onSignOut={onSignOut} />
 
   return (
@@ -216,7 +232,7 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
           <h1 className="heading-lg truncate text-primary">{c.name}</h1>
           <p className="mt-1 text-sm text-muted">{[c.city, `${window.location.host}/c/${c.slug}`].filter(Boolean).join(' · ')}</p>
         </div>
-        <button className="btn-ghost min-h-[44px] shrink-0 px-4 text-sm font-bold" onClick={() => setEditing(v => !v)}>{editing ? 'Close' : 'Edit'}</button>
+        <button className="btn-ghost min-h-[44px] shrink-0 px-4 text-sm font-bold" onClick={() => setSettings(true)}>Club settings</button>
       </div>
       {STATUS_NOTE[c.status] && <Notice kind={STATUS_NOTE[c.status].kind} className="mt-4">{STATUS_NOTE[c.status].text}</Notice>}
       {c.status === 'approved' && (
@@ -225,7 +241,6 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
           <CopyButton text={communityUrl(c.slug)} label="Copy page link" />
         </div>
       )}
-      {editing && <EditCommunity community={c} onSaved={() => { setEditing(false); onChanged() }} />}
 
       <div className="mt-8 flex items-center justify-between gap-3">
         <h2 className="heading-md text-primary">Events</h2>
@@ -250,29 +265,5 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
       </div>
       {onRequestAnother && <button className="mt-8 text-sm font-bold text-muted underline underline-offset-4" onClick={onRequestAnother}>Request another community</button>}
     </HostShell>
-  )
-}
-
-function EditCommunity({ community: c, onSaved }) {
-  const [form, setForm] = useState({ name: c.name, city: c.city || '', about: c.about || '', dupr_club_id: c.dupr_club_id || '' })
-  const [error, setError] = useState(null)
-  const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
-  async function save(e) {
-    e.preventDefault()
-    const patch = { name: form.name.trim(), city: form.city.trim() || null, about: form.about.trim() || null, dupr_club_id: form.dupr_club_id.trim() || null }
-    const { error } = await supabase.from('communities').update(patch).eq('id', c.id)
-    if (error) setError(error.message); else onSaved()
-  }
-  return (
-    <form onSubmit={save} className="card mt-4 space-y-4">
-      <Field label="Name"><input required maxLength={60} className="input" value={form.name} onChange={set('name')} /></Field>
-      <Field label="City"><input maxLength={60} className="input" value={form.city} onChange={set('city')} /></Field>
-      <Field label="About"><textarea maxLength={400} rows={3} className="input" value={form.about} onChange={set('about')} /></Field>
-      <Field label="DUPR club ID" hint="From your club's DUPR page link. Used in the DUPR upload file.">
-        <input inputMode="numeric" className="input" value={form.dupr_club_id} onChange={e => setForm(f => ({ ...f, dupr_club_id: e.target.value.replace(/\D/g, '') }))} />
-      </Field>
-      {error && <p role="alert" className="text-sm text-error">{error}</p>}
-      <button className="btn-primary w-full">Save</button>
-    </form>
   )
 }
