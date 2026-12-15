@@ -9,6 +9,10 @@ import HostEvent from './HostEvent.jsx'
 import ClubSettings from './ClubSettings.jsx'
 import { LINK_ERROR_KEY } from '../lib/authLanding.js'
 import GoogleButton from './GoogleButton.jsx'
+import LockScreen from '../admin/LockScreen.jsx'
+import { HOST_LOCK_MINUTES } from './LockSetting.jsx'
+import { useAppLock } from '../lib/useAppLock.js'
+import { isBiometricEnabled } from '../lib/webauthnLock.js'
 import { useLaddersTab } from '../components/LaddersLogo.jsx'
 
 // /host: where other communities run their ladders. Anyone can make an
@@ -26,7 +30,20 @@ export default function HostApp() {
 
   if (session === undefined) return <HostShell><p className="text-center text-sm text-muted">Loading…</p></HostShell>
   if (!session) return <HostAuth />
-  return <HostHome session={session} />
+  return <LockedHostHome session={session} />
+}
+
+// The optional Face ID lock (turned on per phone in Club settings). No
+// idle lock: on match day the phone sits untouched between games.
+function LockedHostHome({ session }) {
+  const [lockOn, setLockOn] = useState(() => isBiometricEnabled('host'))
+  const { locked, unlock } = useAppLock({ enabled: lockOn, idleMinutes: null, backgroundMinutes: HOST_LOCK_MINUTES, forceSignOutHours: null })
+  return (
+    <>
+      <HostHome session={session} lock={{ on: lockOn, set: setLockOn }} />
+      {locked && <LockScreen area="host" onUnlock={unlock} />}
+    </>
+  )
 }
 
 // ── Sign in / create account ───────────────────────────────────────────
@@ -120,7 +137,7 @@ function hostPath(pathname) {
   return { slug, sub }
 }
 
-function HostHome({ session }) {
+function HostHome({ session, lock }) {
   const isOrganizer = session.user.app_metadata?.role === 'admin'
   const [communities, setCommunities] = useState(null)
   const { pathname } = useLocation()
@@ -170,7 +187,9 @@ function HostHome({ session }) {
       onChanged={load}
       onSignOut={signOut}
       userId={session.user.id}
+      email={session.user.email}
       isOrganizer={isOrganizer}
+      lock={lock}
     />
   )
 }
@@ -234,7 +253,7 @@ const STATUS_NOTE = {
   suspended: { kind: 'error', text: 'This community is suspended, so its pages are hidden. Contact Dink Over Coffee to sort it out.' }
 }
 
-function CommunityHome({ community: c, communities, sub, onSwitch, onRequestAnother, onChanged, onSignOut, userId, isOrganizer }) {
+function CommunityHome({ community: c, communities, sub, onSwitch, onRequestAnother, onChanged, onSignOut, userId, email, isOrganizer, lock }) {
   const [events, setEvents] = useState(null)
   const navigate = useNavigate()
   const home = `/host/${c.slug}`
@@ -261,7 +280,7 @@ function CommunityHome({ community: c, communities, sub, onSwitch, onRequestAnot
   }
 
   if (settings) {
-    return <ClubSettings community={c} userId={userId} isOrganizer={isOrganizer} onSignOut={onSignOut}
+    return <ClubSettings community={c} userId={userId} email={email} lock={lock} isOrganizer={isOrganizer} onSignOut={onSignOut}
       onBack={back} onChanged={onChanged} onLeft={() => { onChanged(); navigate('/host', { replace: true }) }} />
   }
   if (openId) return <HostEvent key={openId} eventId={openId} community={c} onBack={back} onSignOut={onSignOut} />
