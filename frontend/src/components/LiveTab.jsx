@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { DOC_COMMUNITY } from '../lib/communities.js'
 import { supabase } from '../supabase.js'
 import { computeLadderStandings, currentRound } from '../lib/ladder.js'
 import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium, GameCard } from './ladder/parts.jsx'
@@ -23,7 +24,8 @@ export default function LiveTab() {
   async function load() {
     const { data, error } = await supabase
       .from('ladder_events')
-      .select('*')
+      .select('*, communities!inner(slug)')
+      .eq('communities.slug', DOC_COMMUNITY)
       .neq('status', 'draft')
       .order('event_date', { ascending: false, nullsFirst: false })
       .order('created_at', { ascending: false })
