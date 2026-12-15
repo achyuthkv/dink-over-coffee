@@ -88,7 +88,7 @@ export default function LadderDetail({ eventId, onBack }) {
         // Match day: scores first, setup folded away.
         <div className="space-y-4">
           <LockBar event={event} hasFixtures={hasFixtures} scored={scored} patchEvent={patchEvent} />
-          <Scores fixtures={fixtures} names={names} locked />
+          <Scores fixtures={fixtures} names={names} locked final={event.status === 'completed'} />
           {scored > 0 && (
             <section>
               <h2 className="mb-3 mt-8 heading-md text-primary">Points table</h2>
@@ -355,12 +355,12 @@ function LockBar({ event, hasFixtures, scored, patchEvent }) {
 // ── 4. Scores ───────────────────────────────────────────────────────────
 // Scoring is organised by court, not round: each scorer picks their court
 // (remembered on the phone) and works down that court's queue.
-function Scores({ n, fixtures, names, locked }) {
+function Scores({ n, fixtures, names, locked, final = false }) {
   const eventId = fixtures[0]?.event_id
   const [court, setCourt] = useCourtChoice(eventId)
   const [openId, setOpenId] = useState(null)
   const closeSheet = useCallback(() => setOpenId(null), [])
-  const open = locked ? fixtures.find(f => f.id === openId) : null
+  const open = locked && !final ? fixtures.find(f => f.id === openId) : null
 
   if (!fixtures.length) return <Step n={n} title="Scores"><p className="text-[15px] text-muted">Generate and lock the fixtures first.</p></Step>
   if (!locked) return <Step n={n} title="Scores"><p className="text-[15px] text-muted">Lock the fixtures to start entering scores.</p></Step>
@@ -369,10 +369,13 @@ function Scores({ n, fixtures, names, locked }) {
   const pick = (f) => setOpenId(f.id)
   return (
     <Step n={n} title="Scores" done={allDone}>
-      <p className="mb-2 text-sm font-semibold text-muted">Which court are you scoring?</p>
-      <CourtGames fixtures={fixtures} names={names} court={court} setCourt={setCourt} onScore={pick} onEdit={pick} doneHint="tap to fix" />
+      {final
+        ? <p className="mb-4 rounded-3xl bg-surface-alt px-5 py-3 text-sm font-semibold text-primary">This ladder is Final, so scores are locked. To fix one, set it back to Live first.</p>
+        : <p className="mb-2 text-sm font-semibold text-muted">Which court are you scoring?</p>}
+      <CourtGames fixtures={fixtures} names={names} court={court} setCourt={setCourt}
+        onScore={final ? undefined : pick} onEdit={final ? undefined : pick} doneHint={final ? null : 'tap to fix'} />
       {open && <ScoreSheet key={`${open.id}-${open.updated_at}`} fixture={open} names={names} onClose={closeSheet} />}
-      {allDone && <p className="hand mt-4 text-center text-[1.8rem] text-coffee">every score is in. set the ladder to Final!</p>}
+      {allDone && !final && <p className="hand mt-4 text-center text-[1.8rem] text-coffee">every score is in. set the ladder to Final!</p>}
     </Step>
   )
 }
