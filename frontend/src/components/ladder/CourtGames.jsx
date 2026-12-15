@@ -157,38 +157,41 @@ function Stack({ list, names, onTap, sitOuts, timeOf, flat }) {
   )
 }
 
+// A compact game row: a small label line (court, stage, Edit), then each
+// side on its own line with full names. Names wrap rather than cut off,
+// so a partner's name is always readable on a phone.
 export function ScoreRow({ fixture: f, names, onTap, showRound }) {
   const n = (id) => names.get(id) || 'Player'
   const done = f.status === 'completed'
   const aWon = done && f.score_a > f.score_b
   const bWon = done && f.score_b > f.score_a
   const side = (x, y) => (y ? `${n(x)} & ${n(y)}` : n(x))
-  const line = (who, score, won, lost) => (
-    <span className="flex items-baseline justify-between gap-3">
-      <span className={`min-w-0 truncate text-[15px] ${won ? 'font-extrabold text-primary' : lost ? 'font-semibold text-muted' : 'font-semibold text-primary'}`}>{who}</span>
-      {done && <span className={`shrink-0 text-lg font-black leading-none tabular-nums ${won ? 'text-primary' : 'text-muted'}`}>{score}</span>}
+  const line = (x, y, score, won, lost) => (
+    <span className="flex items-start justify-between gap-3">
+      <span className={`min-w-0 text-[15px] leading-snug [overflow-wrap:anywhere] ${won ? 'font-extrabold text-primary' : lost ? 'font-semibold text-muted' : 'font-semibold text-primary'}`}>
+        {n(x)}{y && <><span className="font-normal text-muted"> &amp; </span>{n(y)}</>}
+      </span>
+      {done && <span className={`shrink-0 text-lg font-black leading-snug tabular-nums ${won ? 'text-primary' : 'text-muted'}`}>{score}</span>}
     </span>
   )
-  const label = groupLabel(f)
+  const tag = [groupLabel(f), showRound ? `Round ${f.round}` : null, `Court ${f.court}`].filter(Boolean).join(' · ')
   const body = (
     <>
-      <span className="w-14 shrink-0 text-[11px] font-extrabold uppercase leading-tight tracking-[0.06em] text-secondary">
-        {label && <span className="block">{label}</span>}{showRound && <span className="block">Rd {f.round}</span>}Ct {f.court}
+      <span className="mb-1.5 flex items-center justify-between gap-3">
+        <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-secondary">{tag}</span>
+        {onTap && <span className="shrink-0 text-xs font-bold text-secondary underline underline-offset-4">{done ? 'Edit' : 'Score'}</span>}
       </span>
-      <span className="min-w-0 flex-1 space-y-1">
-        {line(side(f.a1, f.a2), f.score_a, aWon, bWon)}
-        {line(side(f.b1, f.b2), f.score_b, bWon, aWon)}
+      <span className="block space-y-1">
+        {line(f.a1, f.a2, f.score_a, aWon, bWon)}
+        {line(f.b1, f.b2, f.score_b, bWon, aWon)}
       </span>
-      {onTap && (
-        <span className="shrink-0 text-xs font-bold text-secondary underline underline-offset-4">{done ? 'Edit' : 'Score'}</span>
-      )}
     </>
   )
-  const cls = 'flex w-full items-center gap-3 px-4 py-3 text-left'
+  const cls = 'block w-full px-4 py-3 text-left'
   if (!onTap) return <div className={cls}>{body}</div>
   return (
-    <button type="button" onClick={() => onTap(f)} className={`${cls} min-h-[56px] transition hover:bg-surface-alt active:bg-surface-alt`}
-      aria-label={`Round ${f.round}, court ${f.court}: ${side(f.a1, f.a2)} versus ${side(f.b1, f.b2)}. ${done ? `${f.score_a} to ${f.score_b}. Tap to edit.` : 'Tap to enter the score.'}`}>
+    <button type="button" onClick={() => onTap(f)} className={`${cls} transition hover:bg-surface-alt active:bg-surface-alt`}
+      aria-label={`${tag}, round ${f.round}: ${side(f.a1, f.a2)} versus ${side(f.b1, f.b2)}. ${done ? `${f.score_a} to ${f.score_b}. Tap to edit.` : 'Tap to enter the score.'}`}>
       {body}
     </button>
   )
