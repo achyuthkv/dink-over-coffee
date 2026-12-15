@@ -12,9 +12,10 @@ import { parseRoster, freshRows, rowsFromSignups, teamsFromRoster, sitOutsByRoun
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
 import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinals, groupLetter, finalTable, seedsFromFinal } from '../lib/stages.js'
 import { GroupResults } from '../components/ladder/groups.jsx'
-import { eventUrl, signupUrl, scoreUrl } from '../lib/communities.js'
+import { eventUrl, signupUrl, scoreUrl, courtScoreUrl } from '../lib/communities.js'
 import { useLadder, namesOf, fmtEventDate, GameCard, StandingsTable } from '../components/ladder/parts.jsx'
 import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
+import CourtGames, { useCourtChoice } from '../components/ladder/CourtGames.jsx'
 import { HostShell, Field, Notice, CopyButton, Toggle, Section } from './ui.jsx'
 
 const FORMAT_ORDER = ['rotating', 'americano', 'kotc', 'doubles', 'singles']
@@ -465,11 +466,11 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail,
   const rows = useMemo(() => standings(event.format, shown, fixtures), [event.format, shown, fixtures])
   const sitOuts = useMemo(() => sitOutsByRound(activeOnly(players), fixtures), [players, fixtures])
   const timeOf = (r) => { const t = roundStart(event.start_time, eventSlotMinutes(event), r); return t == null ? null : fmtClock(t) }
-  const rounds = [...new Set(fixtures.map(f => f.round))].sort((a, b) => b - a) // newest first
+  const [court, setCourt] = useCourtChoice(event.id)
   const [open, setOpen] = useState(null)
   const openFixture = fixtures.find(f => f.id === open)
   const [busy, setBusy] = useState(false)
-  const lastRound = rounds[0]
+  const lastRound = Math.max(...fixtures.map(f => f.round))
   const left = fixtures.filter(f => f.round === lastRound && f.status !== 'completed').length
 
   async function nextRound() {
@@ -499,7 +500,7 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail,
         <div className="mt-5">
           <Toggle checked={event.score_link_on} onChange={on => patch({ score_link_on: on })} label="Scoring link"
             hint="Players at the courts enter their own scores, no sign-in. Works while the event is Live." />
-          {event.score_link_on && links && <CopyButton text={scoreUrl(event.id, links.score_token)} label="Copy scoring link" className="mt-3" />}
+          {event.score_link_on && links && <ScoreLinks event={event} links={links} />}
         </div>
         <ShareRow event={event} community={community} players={shown} fixtures={fixtures} rows={rows} names={names} sitOuts={sitOuts} timeOf={timeOf} />
       </section>
@@ -514,21 +515,11 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail,
           : <button className="btn-primary w-full" disabled={busy} onClick={nextRound}>Make round {lastRound + 1}</button>
       )}
 
-      <div className="space-y-6">
-        {rounds.map(r => (
-          <section key={r} aria-label={`Round ${r}`}>
-            <h2 className="mb-2 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Round {r}{timeOf(r) && <span className="ml-2 font-semibold normal-case tracking-normal text-muted">about {timeOf(r)}</span>}</h2>
-            {sitOuts.get(r)?.length > 0 && <p className="-mt-1 mb-2 text-sm text-muted">Sitting out: {sitOuts.get(r).join(', ')}</p>}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {fixtures.filter(f => f.round === r).map(f => (
-                <button key={f.id} className="rounded-[24px] text-left" onClick={() => setOpen(f.id)} aria-label={`${f.status === 'completed' ? 'Edit' : 'Enter'} score, round ${r} court ${f.court}`}>
-                  <GameCard fixture={f} names={names} cta={f.status === 'completed' ? null : 'Tap to score'} />
-                </button>
-              ))}
-            </div>
-          </section>
-        ))}
-      </div>
+      <section className="card">
+        <h2 className="mb-4 text-lg font-extrabold tracking-tight text-primary">Games</h2>
+        <CourtGames fixtures={fixtures} names={names} court={court} setCourt={setCourt}
+          onScore={f => setOpen(f.id)} onEdit={f => setOpen(f.id)} timeOf={timeOf} sitOuts={sitOuts} doneHint="tap to fix" />
+      </section>
 
       {openFixture && (
         <ScoreSheet key={`${openFixture.id}-${openFixture.updated_at}`} fixture={openFixture} names={names}
@@ -568,6 +559,50 @@ function TimeFields({ event, patch, minutes }) {
 }
 
 // ── Sharing to WhatsApp ────────────────────────────────────────────────
+// The event's scoring link, and on request one link per court: each court
+// then sees and scores only its own games (the database checks the court).
+function ScoreLinks({ event, links }) {
+  const [perCourt, setPerCourt] = useState(false)
+  const [courtLinks, setCourtLinks] = useState(null)
+  const [error, setError] = useState(null)
+  useEffect(() => {
+    if (!perCourt) return
+    supabase.rpc('ladder_court_links', { p_event: event.id }).then(({ data, error }) => {
+      if (error) setError(error.message); else { setCourtLinks(data || []); setError(null) }
+    })
+  }, [perCourt, event.id, event.courts])
+  const url = (c) => courtScoreUrl(event.id, c.token, c.court)
+  return (
+    <div className="mt-3">
+      <div className="flex flex-wrap gap-2">
+        <CopyButton text={scoreUrl(event.id, links.score_token)} label="Copy link for all courts" />
+        <button type="button" aria-expanded={perCourt} onClick={() => setPerCourt(v => !v)}
+          className="btn-ghost min-h-[44px] px-4 text-sm font-bold">{perCourt ? 'Hide court links' : 'One link per court'}</button>
+      </div>
+      {perCourt && (
+        <div className="mt-3 rounded-3xl bg-surface-alt p-4">
+          <p className="text-sm text-muted">Give each court its own link. It opens on that court's games, and can only score games on that court.</p>
+          {error && <p role="alert" className="mt-2 text-sm text-error">{error}</p>}
+          {!courtLinks && !error && <p className="mt-3 text-sm text-muted">Loading…</p>}
+          {courtLinks && (
+            <ul className="mt-3 space-y-2">
+              {courtLinks.map(c => (
+                <li key={c.court} className="flex items-center gap-2">
+                  <span className="min-w-[4.5rem] flex-1 text-[15px] font-extrabold text-primary">Court {c.court}</span>
+                  <CopyButton text={url(c)} label="Copy" />
+                  <a className="btn-ghost inline-flex min-h-[44px] items-center px-4 text-sm font-bold" target="_blank" rel="noreferrer"
+                    href={whatsappUrl(`Scoring for Court ${c.court}, ${event.name}: ${url(c)}`)} aria-label={`Share the Court ${c.court} link on WhatsApp`}>WhatsApp</a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-3 text-xs text-muted">Turning the scoring link off closes every court link too.</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
 function ShareRow({ event, community, players, fixtures, rows, names, sitOuts, timeOf }) {
   const url = community.status === 'approved' && event.status !== 'draft' ? eventUrl(community.slug, event.id) : null
   const round = currentRound(fixtures) ?? Math.max(...fixtures.map(f => f.round))

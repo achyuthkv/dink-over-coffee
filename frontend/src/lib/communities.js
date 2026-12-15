@@ -27,3 +27,4 @@ export const communityUrl = (slug) => `${siteOrigin()}/c/${slug}`
 export const eventUrl = (slug, id) => `${siteOrigin()}/c/${slug}/${id}`
 export const signupUrl = (id, token) => `${siteOrigin()}/join/${id}?t=${token}`
 export const scoreUrl = (id, token) => `${siteOrigin()}/score/${id}?t=${token}`
+export const courtScoreUrl = (id, token, court) => `${siteOrigin()}/score/${id}?t=${token}&court=${court}`
