@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { FORMATS } from '../lib/formats.js'
-import { currentRound } from '../lib/ladder.js'
-import { useLadder, namesOf, fmtEventDate, GameCard } from '../components/ladder/parts.jsx'
+import { useLadder, namesOf, fmtEventDate } from '../components/ladder/parts.jsx'
 import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
+import CourtGames, { useCourtChoice } from '../components/ladder/CourtGames.jsx'
 import { PublicShell } from './Community.jsx'
 import { CourtLines } from '../components/brand.jsx'
 
@@ -88,13 +88,17 @@ export function JoinPage() {
 }
 
 // /score/:eventId?t=<token>: players at the courts enter scores.
+// With &court=N (a court's own link) the page shows only that court, and
+// the database only takes scores for that court's games.
 export function ScorePage() {
   const { eventId } = useParams()
   const [params] = useSearchParams()
   const token = params.get('t')
+  const fixedCourt = Number(params.get('court')) > 0 ? Number(params.get('court')) : null
   const [event, setEvent] = useState(undefined)
   const [open, setOpen] = useState(null)
   const [saved, setSaved] = useState(null)
+  const [chosen, setChosen] = useCourtChoice(eventId)
   const { players, fixtures, loading, reload } = useLadder(eventId)
   const names = useMemo(() => namesOf(players), [players])
 
@@ -105,39 +109,23 @@ export function ScorePage() {
   if (event === undefined || loading) return <PublicShell><p className="text-center text-sm text-muted">Loading…</p></PublicShell>
   if (!event || !token || !event.score_link_on || event.status !== 'live') return <Closed what="scoring link" />
 
-  const round = currentRound(fixtures)
-  const open1 = fixtures.filter(f => f.status !== 'completed')
-  const recent = fixtures.filter(f => f.status === 'completed' && f.round >= (round ?? Infinity) - 1)
   const openFixture = fixtures.find(f => f.id === open)
   const save = (f, a, b) => supabase.rpc('ladder_score_by_link', { p_event: eventId, p_token: token, p_fixture: f.id, p_a: a, p_b: b })
 
   return (
     <PublicShell community={event.communities}>
-      <p className="eyebrow text-secondary">Scoring</p>
+      <p className="eyebrow text-secondary">{fixedCourt ? `Scoring · Court ${fixedCourt}` : 'Scoring'}</p>
       <h1 className="heading-lg mt-1 text-primary">{event.name}</h1>
       <p className="mt-1 text-sm text-muted">Tap your game, enter both scores, save. Everyone's page updates at once.</p>
       {saved && <p role="status" className="mt-4 rounded-3xl bg-mint px-5 py-3 text-sm font-semibold text-on-mint">{saved}</p>}
 
-      {!round && <p className="card mt-6 text-center text-[15px] text-muted">All games are scored.</p>}
-      {[...new Set(open1.map(f => f.round))].map(r => (
-        <section key={r} className="mt-6" aria-label={`Round ${r}`}>
-          <h2 className="text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Round {r}{r === round && <span className="text-[11px] tracking-[0.08em] text-secondary"> · now</span>}</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {open1.filter(f => f.round === r).map(f => (
-              <button key={f.id} className="rounded-[24px] text-left" onClick={() => { setOpen(f.id); setSaved(null) }} aria-label={`Enter score, round ${f.round} court ${f.court}`}>
-                <GameCard fixture={f} names={names} cta="Tap to score" />
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-      {recent.length > 0 && (
-        <>
-          <h2 className="mt-8 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Just scored</h2>
-          <p className="mt-1 text-sm text-muted">A mistake? Ask the organizer to fix it.</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">{recent.slice(-6).reverse().map(f => <GameCard key={f.id} fixture={f} names={names} />)}</div>
-        </>
-      )}
+      <div className="mt-6">
+        <CourtGames fixtures={fixtures} names={names}
+          court={fixedCourt ?? chosen} setCourt={fixedCourt ? undefined : setChosen}
+          onScore={f => { setOpen(f.id); setSaved(null) }}
+          doneHint="a mistake? ask the organizer" />
+      </div>
+
       {openFixture && (
         <ScoreSheet key={openFixture.id} fixture={openFixture} names={names} save={save} canClear={false}
           format={event.format}

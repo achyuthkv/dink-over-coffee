@@ -75,7 +75,8 @@ function Side({ names, score, won, dim, highlight }) {
 // One game: court, the two sides (one player each in singles), and the
 // score once it's in. A tie (allowed in Americano) bolds neither side.
 // `cta` (e.g. "Enter score") marks an unscored card as tappable.
-export function GameCard({ fixture: f, names, highlight, live = false, cta }) {
+// `round` adds the round to the label, for lists that mix rounds.
+export function GameCard({ fixture: f, names, highlight, live = false, cta, round }) {
   const n = (id) => names.get(id) || 'Player'
   const side = (x, y) => (y ? [n(x), n(y)] : [n(x)])
   const done = f.status === 'completed'
@@ -84,7 +85,7 @@ export function GameCard({ fixture: f, names, highlight, live = false, cta }) {
   return (
     <div className={`rounded-[24px] border-[1.5px] px-5 py-4 transition ${(live || cta) && !done ? 'border-border-strong bg-surface' : 'border-border bg-surface'} ${cta ? 'hover:bg-surface-alt' : ''}`}>
       <div className="mb-2.5 flex items-center justify-between">
-        <span className="eyebrow text-secondary">{groupLabel(f) ? `${groupLabel(f)} · Court ${f.court}` : `Court ${f.court}`}</span>
+        <span className="eyebrow text-secondary">{[groupLabel(f), round != null ? `Round ${round}` : null, `Court ${f.court}`].filter(Boolean).join(' · ')}</span>
         {done
           ? <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Done</span>
           : cta ? <span className="inline-flex items-center gap-1 rounded-full bg-interactive px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-inverse">{cta}<span aria-hidden="true">›</span></span>

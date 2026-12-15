@@ -8,6 +8,7 @@ import { useLadder, namesOf, fmtEventDate, StandingsTable } from '../components/
 import { AdminShell, STATUS, importEntries } from './Ladders.jsx'
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
 import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
+import CourtGames, { useCourtChoice } from '../components/ladder/CourtGames.jsx'
 import { FAME_BUCKET, famePhotoUrl, shrinkPhoto } from '../lib/photo.js'
 
 const MINUTES_PER_ROUND = 15
@@ -356,12 +357,7 @@ function LockBar({ event, hasFixtures, scored, patchEvent }) {
 // (remembered on the phone) and works down that court's queue.
 function Scores({ n, fixtures, names, locked }) {
   const eventId = fixtures[0]?.event_id
-  const courts = [...new Set(fixtures.map(f => f.court))].sort((a, b) => a - b)
-  const key = `ladder-court-${eventId}`
-  const [court, setCourtState] = useState(() => {
-    try { const v = Number(localStorage.getItem(key)); return v > 0 ? v : 0 } catch { return 0 }
-  })
-  const setCourt = (c) => { setCourtState(c); try { localStorage.setItem(key, String(c)) } catch { /* private mode */ } }
+  const [court, setCourt] = useCourtChoice(eventId)
   const [openId, setOpenId] = useState(null)
   const closeSheet = useCallback(() => setOpenId(null), [])
   const open = locked ? fixtures.find(f => f.id === openId) : null
@@ -370,109 +366,14 @@ function Scores({ n, fixtures, names, locked }) {
   if (!locked) return <Step n={n} title="Scores"><p className="text-[15px] text-muted">Lock the fixtures to start entering scores.</p></Step>
 
   const allDone = fixtures.every(f => f.status === 'completed')
-  const active = courts.includes(court) ? [court] : courts
-  const order = (x, y) => x.round - y.round || x.court - y.court
-  const pending = fixtures.filter(f => f.status !== 'completed').sort(order)
-  const nowGames = active.map(c => pending.find(f => f.court === c)).filter(Boolean)
-  const nowIds = new Set(nowGames.map(f => f.id))
-  const upNext = pending.filter(f => active.includes(f.court) && !nowIds.has(f.id))
-  const done = fixtures.filter(f => f.status === 'completed' && active.includes(f.court)).sort((x, y) => order(y, x))
-
-  // Courts drift apart: a player in this court's next game may still be
-  // playing an earlier round on another court.
-  const waitingOn = (f) => {
-    const ids = new Set([f.a1, f.a2, f.b1, f.b2])
-    const busy = pending.filter(g => g.id !== f.id && g.round < f.round && [g.a1, g.a2, g.b1, g.b2].some(id => ids.has(id)))
-    if (!busy.length) return null
-    const who = [...new Set(busy.flatMap(g => [g.a1, g.a2, g.b1, g.b2].filter(id => ids.has(id))))].map(id => names.get(id) || 'Player')
-    return `Waiting for ${who.join(', ')} to finish on Court ${[...new Set(busy.map(g => g.court))].join(' & ')}`
-  }
-  const isOn = (c) => court === c || (c === 0 && !courts.includes(court))
-  const pill = (c, label, finished) => (
-    <button key={c} type="button" aria-pressed={isOn(c)} aria-label={finished ? `${label}, all scored` : label} onClick={() => setCourt(c)}
-      className={`min-h-[48px] flex-1 whitespace-nowrap rounded-full border-[1.5px] px-3 text-[15px] font-extrabold transition ${isOn(c) ? 'border-transparent bg-interactive text-inverse' : 'border-border text-primary'}`}>
-      {finished && <span aria-hidden="true">✓ </span>}{label}
-    </button>
-  )
-  const left = (c) => pending.filter(f => f.court === c).length
-
+  const pick = (f) => setOpenId(f.id)
   return (
     <Step n={n} title="Scores" done={allDone}>
-      <p className="mb-2 text-sm font-semibold text-muted" id="court-pick">Which court are you scoring?</p>
-      <div className="flex gap-2" role="group" aria-labelledby="court-pick">
-        {courts.length > 1 && pill(0, 'All')}
-        {courts.map(c => pill(c, `Court ${c}`, left(c) === 0))}
-      </div>
-
-      {nowGames.length > 0 && (
-        <section className="mt-5" aria-label="On court now">
-          <h3 className="mb-2 flex items-baseline justify-between gap-3">
-            <span className="eyebrow text-secondary">On court now</span>
-            <span className="text-sm font-semibold text-muted tabular-nums">{pending.filter(f => active.includes(f.court)).length} left{active.length === 1 ? ` on Court ${active[0]}` : ''}</span>
-          </h3>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {nowGames.map(f => <GameTile key={f.id} fixture={f} names={names} onOpen={setOpenId} note={waitingOn(f)} />)}
-          </div>
-        </section>
-      )}
-      {!nowGames.length && !allDone && (
-        <p className="hand mt-5 text-center text-[1.6rem] text-coffee">this court is done. nice work!</p>
-      )}
-
-      {upNext.length > 0 && (
-        <details className="group mt-5">
-          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-2xl px-1 text-[15px] font-extrabold text-primary">
-            Up next <span className="text-sm font-semibold text-muted">{upNext.length} game{upNext.length === 1 ? '' : 's'} <span className="inline-block transition group-open:rotate-180">▾</span></span>
-          </summary>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            {upNext.map(f => <GameTile key={f.id} fixture={f} names={names} onOpen={setOpenId} quiet />)}
-          </div>
-        </details>
-      )}
-
-      {done.length > 0 && (
-        <details className="group mt-3">
-          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-2xl px-1 text-[15px] font-extrabold text-primary">
-            Done <span className="text-sm font-semibold text-muted">{done.length} · tap to fix a score <span className="inline-block transition group-open:rotate-180">▾</span></span>
-          </summary>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2">
-            {done.map(f => <GameTile key={f.id} fixture={f} names={names} onOpen={setOpenId} />)}
-          </div>
-        </details>
-      )}
-
+      <p className="mb-2 text-sm font-semibold text-muted">Which court are you scoring?</p>
+      <CourtGames fixtures={fixtures} names={names} court={court} setCourt={setCourt} onScore={pick} onEdit={pick} doneHint="tap to fix" />
       {open && <ScoreSheet key={`${open.id}-${open.updated_at}`} fixture={open} names={names} onClose={closeSheet} />}
       {allDone && <p className="hand mt-4 text-center text-[1.8rem] text-coffee">every score is in. set the ladder to Final!</p>}
     </Step>
-  )
-}
-
-// One tappable tile per game; scoring happens in a bottom sheet so the
-// person on court gets big targets and the keyboard never covers the list.
-function GameTile({ fixture: f, names, onOpen, note, quiet }) {
-  const done = f.status === 'completed'
-  const n = (id) => names.get(id) || 'Player'
-  const line = (p1, p2, score, won) => (
-    <div className="flex items-center justify-between gap-3">
-      <span className={`min-w-0 text-[15px] leading-snug text-primary ${won ? 'font-extrabold' : 'font-semibold'}`}>{n(p1)} <span className="font-normal text-muted">&amp;</span> {n(p2)}</span>
-      {done && <span className={`shrink-0 text-[1.75rem] font-black leading-none tabular-nums ${won ? 'text-primary' : 'text-muted'}`}>{score}</span>}
-    </div>
-  )
-  return (
-    <button type="button" onClick={() => onOpen(f.id)}
-      aria-label={`Round ${f.round}, court ${f.court}: ${n(f.a1)} and ${n(f.a2)} versus ${n(f.b1)} and ${n(f.b2)}. ${done ? `Final ${f.score_a} to ${f.score_b}. Tap to edit.` : 'Tap to enter the score.'}`}
-      className={`block w-full rounded-[24px] border-[1.5px] px-5 py-4 text-left transition active:scale-[0.99] ${done || quiet ? 'border-border bg-bg' : 'border-border-strong bg-surface hover:border-primary'}`}>
-      <div className="mb-2 flex items-center justify-between">
-        <span className="eyebrow text-secondary">Round {f.round} · Court {f.court}</span>
-        {done
-          ? <span className="text-xs font-bold text-secondary underline underline-offset-4">Edit</span>
-          : !quiet && <span className="rounded-full bg-lime px-3 py-1 text-xs font-extrabold text-on-lime">Tap to score</span>}
-      </div>
-      {line(f.a1, f.a2, f.score_a, done && f.score_a > f.score_b)}
-      <div className="my-2 h-px bg-border" aria-hidden="true" />
-      {line(f.b1, f.b2, f.score_b, done && f.score_b > f.score_a)}
-      {note && <p className="mt-3 rounded-xl bg-surface-alt px-3 py-2 text-sm font-semibold text-secondary">⏳ {note}</p>}
-    </button>
   )
 }
 
