@@ -36,7 +36,7 @@ export function PublicShell({ children, community }) {
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-8 text-center">
           <Link to="/ladders" aria-label="Ladders by Dink Over Coffee"><LaddersLogo size="md" /></Link>
-          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Start free</Link></p>
+          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Get started</Link></p>
           <Link to="/clubs" className="text-sm font-bold text-primary underline underline-offset-4">More clubs</Link>
         </div>
       </footer>
