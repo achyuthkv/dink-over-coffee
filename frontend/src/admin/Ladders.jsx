@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DOC_COMMUNITY } from '../lib/communities.js'
 import { supabase } from '../supabase.js'
 import { rosterFromEntries } from '../lib/ladder.js'
 import { fmtEventDate } from '../components/ladder/parts.jsx'
@@ -51,7 +52,7 @@ export default function Ladders({ onBack }) {
   const [creating, setCreating] = useState(false)
 
   async function load() {
-    const { data } = await supabase.from('ladder_events').select('*, ladder_players(count)').order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false })
+    const { data } = await supabase.from('ladder_events').select('*, ladder_players(count), communities!inner(slug)').eq('communities.slug', DOC_COMMUNITY).order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false })
     setEvents(data || [])
   }
   useEffect(() => { load() }, [])

@@ -9,6 +9,7 @@ import Venues from './Venues.jsx'
 import ShopOrders from './ShopOrders.jsx'
 import Security from './Security.jsx'
 import Ladders from './Ladders.jsx'
+import Communities from './Communities.jsx'
 import ShareSessionModal from './ShareSessionModal.jsx'
 
 function DateStrip({ selectedDate, onSelect, sessionDates }) {
@@ -288,6 +289,8 @@ export default function Dashboard() {
   const [showShopOrders, setShowShopOrders] = useState(false)
   const [showSecurity, setShowSecurity] = useState(false)
   const [showLadders, setShowLadders] = useState(false)
+  const [showCommunities, setShowCommunities] = useState(false)
+  const [pendingCommunities, setPendingCommunities] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sharing, setSharing] = useState(null)
 
@@ -316,6 +319,12 @@ export default function Dashboard() {
   }
 
   useEffect(() => { loadSessions() }, [])
+
+  // Community requests waiting for approval, shown on the menu item.
+  useEffect(() => {
+    supabase.from('communities').select('id', { count: 'exact', head: true }).eq('status', 'pending')
+      .then(({ count }) => setPendingCommunities(count || 0))
+  }, [showCommunities])
 
   const sessionDates = useMemo(() => {
     const set = new Set()
@@ -431,6 +440,10 @@ export default function Dashboard() {
     return <Ladders onBack={() => setShowLadders(false)} />
   }
 
+  if (showCommunities) {
+    return <Communities onBack={() => setShowCommunities(false)} />
+  }
+
   if (viewPlayers) {
     return <PlayerList session={viewPlayers} onBack={() => setViewPlayers(null)} />
   }
@@ -485,11 +498,12 @@ export default function Dashboard() {
         <div className="flex items-center justify-end gap-2 mb-4 relative">
           <button
             onClick={() => setMenuOpen(v => !v)}
-            aria-label="Manage"
+            aria-label={pendingCommunities ? `Manage, ${pendingCommunities} community request${pendingCommunities > 1 ? "s" : ""} waiting` : "Manage"}
             aria-expanded={menuOpen}
-            className={`w-9 h-9 flex items-center justify-center rounded-full border transition ${menuOpen ? 'border-interactive text-interactive bg-interactive/5' : 'border-border text-primary active:bg-bg'}`}
+            className={`relative w-9 h-9 flex items-center justify-center rounded-full border transition ${menuOpen ? 'border-interactive text-interactive bg-interactive/5' : 'border-border text-primary active:bg-bg'}`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            {pendingCommunities > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-error ring-2 ring-bg" aria-hidden="true" />}
           </button>
           <ManageMenu
             open={menuOpen}
@@ -503,6 +517,10 @@ export default function Dashboard() {
               {
                 label: 'DUPR Ladder', hint: 'Rotating-partner fixtures and live scores', onClick: () => setShowLadders(true),
                 icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>
+              },
+              {
+                label: pendingCommunities ? `Communities (${pendingCommunities})` : 'Communities', hint: pendingCommunities ? `${pendingCommunities} waiting for approval` : 'Approve groups running their own ladders', onClick: () => setShowCommunities(true),
+                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               },
               {
                 label: 'All Sessions', hint: 'Every session, past and upcoming', onClick: () => setShowAllSessions(true),

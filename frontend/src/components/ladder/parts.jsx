@@ -71,26 +71,31 @@ function Side({ names, score, won, dim, highlight }) {
   )
 }
 
-// One doubles game: court, the two pairs, and the score once it's in.
-export function GameCard({ fixture: f, names, highlight, live = false }) {
+// One game: court, the two sides (one player each in singles), and the
+// score once it's in. A tie (allowed in Americano) bolds neither side.
+// `cta` (e.g. "Enter score") marks an unscored card as tappable.
+export function GameCard({ fixture: f, names, highlight, live = false, cta }) {
   const n = (id) => names.get(id) || 'Player'
+  const side = (x, y) => (y ? [n(x), n(y)] : [n(x)])
   const done = f.status === 'completed'
   const aWon = done && f.score_a > f.score_b
+  const bWon = done && f.score_b > f.score_a
   return (
-    <div className={`rounded-[24px] border-[1.5px] px-5 py-4 ${live ? 'border-border-strong bg-surface' : 'border-border bg-surface'}`}>
+    <div className={`rounded-[24px] border-[1.5px] px-5 py-4 transition ${(live || cta) && !done ? 'border-border-strong bg-surface' : 'border-border bg-surface'} ${cta ? 'hover:bg-surface-alt' : ''}`}>
       <div className="mb-2.5 flex items-center justify-between">
         <span className="eyebrow text-secondary">Court {f.court}</span>
         {done
           ? <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted">Final</span>
+          : cta ? <span className="inline-flex items-center gap-1 rounded-full bg-interactive px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-inverse">{cta}<span aria-hidden="true">›</span></span>
           : live && <span className="inline-flex items-center gap-1.5 rounded-full bg-lime px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />On court</span>}
       </div>
-      <Side names={[n(f.a1), n(f.a2)]} score={done ? f.score_a : null} won={aWon} dim={done && !aWon} highlight={highlight} />
+      <Side names={side(f.a1, f.a2)} score={done ? f.score_a : null} won={aWon} dim={bWon} highlight={highlight} />
       <div className="my-2 flex items-center gap-3" aria-hidden="true">
         <span className="h-px flex-1 bg-border" />
         <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted">vs</span>
         <span className="h-px flex-1 bg-border" />
       </div>
-      <Side names={[n(f.b1), n(f.b2)]} score={done ? f.score_b : null} won={done && !aWon} dim={done && aWon} highlight={highlight} />
+      <Side names={side(f.b1, f.b2)} score={done ? f.score_b : null} won={bWon} dim={aWon} highlight={highlight} />
     </div>
   )
 }
@@ -125,8 +130,12 @@ export function RoundList({ fixtures, names, highlight, liveRound, newestFirst =
   )
 }
 
-// The points table. Highlights a followed player.
-export function StandingsTable({ rows, highlight }) {
+// The points table. Highlights a followed player. `rankBy` adds the
+// column a format is ranked on: total points (Americano) or court points
+// (King of the Court).
+export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Player' }) {
+  const extra = rankBy === 'points' ? { key: 'pf', abbr: 'Pts', title: 'Points scored' }
+    : rankBy === 'court' ? { key: 'courtPts', abbr: 'CP', title: 'Court points' } : null
   return (
     <div className="overflow-hidden rounded-[28px] border-[1.5px] border-border bg-surface">
       <table className="w-full text-left tabular-nums">
@@ -134,7 +143,8 @@ export function StandingsTable({ rows, highlight }) {
         <thead>
           <tr className="border-b-[1.5px] border-border text-[11px] font-bold uppercase tracking-[0.08em] text-muted">
             <th scope="col" className="py-3 pl-5 pr-2 w-10">#</th>
-            <th scope="col" className="py-3 pr-2">Player</th>
+            <th scope="col" className="py-3 pr-2">{unit}</th>
+            {extra && <th scope="col" className="py-3 px-2 text-center"><abbr title={extra.title} className="no-underline">{extra.abbr}</abbr></th>}
             <th scope="col" className="py-3 px-2 text-center"><abbr title="Played" className="no-underline">P</abbr></th>
             <th scope="col" className="py-3 px-2 text-center"><abbr title="Won" className="no-underline">W</abbr></th>
             <th scope="col" className="py-3 px-2 text-center"><abbr title="Lost" className="no-underline">L</abbr></th>
@@ -148,8 +158,9 @@ export function StandingsTable({ rows, highlight }) {
               <tr key={r.id} className={`border-b border-border last:border-0 ${me ? 'bg-lime/40 dark:bg-lime/10' : ''}`}>
                 <td className="py-3 pl-5 pr-2 text-sm font-bold text-muted">{r.rank}</td>
                 <th scope="row" className="py-3 pr-2 text-[15px] font-bold text-primary">{r.name}</th>
+                {extra && <td className="py-3 px-2 text-center text-[15px] font-extrabold text-primary">{r[extra.key]}</td>}
                 <td className="py-3 px-2 text-center text-sm text-muted">{r.played}</td>
-                <td className="py-3 px-2 text-center text-[15px] font-extrabold text-primary">{r.won}</td>
+                <td className={`py-3 px-2 text-center ${extra ? 'text-sm text-muted' : 'text-[15px] font-extrabold text-primary'}`}>{r.won}</td>
                 <td className="py-3 px-2 text-center text-sm text-muted">{r.lost}</td>
                 <td className={`py-3 pl-2 pr-5 text-right text-sm font-bold ${r.pd > 0 ? 'text-secondary' : r.pd < 0 ? 'text-error' : 'text-muted'}`}>
                   {r.pd > 0 ? `+${r.pd}` : r.pd < 0 ? `−${Math.abs(r.pd)}` : '0'}
@@ -164,7 +175,7 @@ export function StandingsTable({ rows, highlight }) {
 }
 
 // Top three as a podium: 2nd · 1st · 3rd, 1st standing tallest.
-export function Podium({ rows, final }) {
+export function Podium({ rows, final, rankBy = 'wins', title = 'king / queen of the court' }) {
   const top = rows.filter(r => r.played > 0).slice(0, 3)
   if (!top.length) return null
   const place = ['1st', '2nd', '3rd']
@@ -177,14 +188,14 @@ export function Podium({ rows, final }) {
     <section aria-label={final ? 'Podium' : 'Leaders so far'}>
       <h2 className="heading-md text-primary">{final ? 'The podium' : 'Leading so far'}</h2>
       {final && <p className="hand -rotate-2 text-[1.7rem] text-coffee">long live the court</p>}
-      {final && top[0] && <p className="mt-1 text-[15px] text-muted"><strong className="text-primary">{top[0].name}</strong> is king / queen of the court.</p>}
+      {final && top[0] && <p className="mt-1 text-[15px] text-muted"><strong className="text-primary">{top[0].name}</strong> is {title}.</p>}
       <ol className="mt-3 grid grid-cols-3 items-start gap-2 sm:gap-3">
         {top.map((r, i) => (
           <li key={r.id} className={`min-w-0 rounded-[24px] px-3 py-4 text-center sm:rounded-[28px] sm:px-5 ${step[i]}`}>
             <p className="text-[11px] font-extrabold uppercase tracking-[0.12em] opacity-80">{place[i]}</p>
             <p className={`mt-1 break-words font-black leading-tight [overflow-wrap:anywhere] ${i === 0 ? 'text-base sm:text-[1.6rem]' : 'text-sm sm:text-xl'}`}>{r.name}</p>
             <p className="mt-1.5 text-xs font-semibold tabular-nums opacity-85 sm:text-sm">
-              {r.won}–{r.lost} · {r.pd > 0 ? `+${r.pd}` : r.pd}
+              {rankBy === 'points' ? `${r.pf} pts` : rankBy === 'court' ? `${r.courtPts} CP · ${r.won}–${r.lost}` : `${r.won}–${r.lost} · ${r.pd > 0 ? `+${r.pd}` : r.pd}`}
             </p>
           </li>
         ))}

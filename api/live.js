@@ -32,7 +32,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 export async function loadLadder() {
   const { data: events, error } = await supabase
     .from('ladder_events')
-    .select('id, name, event_date, venue, courts, status')
+    .select('id, name, event_date, venue, courts, status, communities!inner(slug)')
+    .eq('communities.slug', 'dink-over-coffee')
     .neq('status', 'draft')
     .order('event_date', { ascending: false, nullsFirst: false })
     .order('created_at', { ascending: false })

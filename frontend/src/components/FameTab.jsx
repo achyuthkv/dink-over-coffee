@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { DOC_COMMUNITY } from '../lib/communities.js'
 import { supabase } from '../supabase.js'
 import { buildWall, signed } from '../lib/fame.js'
 import { renderStoryCard } from '../lib/storyImage.js'
@@ -136,7 +137,7 @@ function useWallOfFame() {
   useEffect(() => {
     let live = true
     ;(async () => {
-      const ev = await supabase.from('ladder_events').select('*').eq('status', 'completed')
+      const ev = await supabase.from('ladder_events').select('*, communities!inner(slug)').eq('communities.slug', DOC_COMMUNITY).eq('status', 'completed')
       if (ev.error) { if (live) { setError(ev.error.message); setLoading(false) } return }
       const ids = (ev.data || []).map(e => e.id)
       if (!ids.length) { if (live) { setWall([]); setLoading(false) } return }
