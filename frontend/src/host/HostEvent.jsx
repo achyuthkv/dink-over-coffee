@@ -17,7 +17,7 @@ import { useLadder, namesOf, fmtEventDate, GameCard, StandingsTable } from '../c
 import DateInput from '../components/DateInput.jsx'
 import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
 import CourtGames, { useCourtChoice } from '../components/ladder/CourtGames.jsx'
-import { HostShell, Field, Notice, CopyButton, Toggle, Section } from './ui.jsx'
+import { HostShell, Field, Notice, CopyButton, Toggle, Section, NumberInput, NumberSelect } from './ui.jsx'
 
 const FORMAT_ORDER = ['rotating', 'americano', 'kotc', 'doubles', 'singles']
 const groupsText = (event) => (hasGroups(event) ? `${event.group_count} groups + final` : null)
@@ -273,8 +273,8 @@ function Planner({ event, players, patch, step }) {
     <Section step={step} title="Courts and time">
       <div className="grid grid-cols-2 gap-4">
         <TimeFields event={event} patch={patch} minutes={minutes} />
-        <Field label="Courts"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={maxCourts} onChange={e => setMaxCourts(Math.max(1, Math.min(12, +e.target.value || 1)))} /></Field>
-        <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>
+        <Field label="Courts"><NumberSelect value={maxCourts} min={1} max={12} onChange={setMaxCourts} /></Field>
+        <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><NumberInput min={3} max={90} value={event.game_minutes || 15} onCommit={n => patch({ game_minutes: n })} /></Field>
       </div>
       {roster < minUnits && (
         <div className="mt-4"><Field label={`${unitWord} expected`} hint="Until the roster is in"><input type="number" inputMode="numeric" min={2} max={200} className="input" value={expected} placeholder={String(units)} onChange={e => setExpected(e.target.value)} /></Field></div>
@@ -513,7 +513,7 @@ function Draw({ event, players, fixtures, drawn, reload, fail, ok, step }) {
         <>
           <div className="grid grid-cols-[1fr_auto] items-end gap-3">
             <Field label="Rounds" hint={`${option.rounds} fit in your time${option.fullRotationRounds ? `; a full rotation is ${option.fullRotationRounds}` : ''}`}>
-              <input type="number" inputMode="numeric" min={1} max={60} className="input" value={r} onChange={e => setRounds(Math.max(1, Math.min(60, +e.target.value || 1)))} />
+              <NumberInput min={1} max={60} value={r} onCommit={setRounds} />
             </Field>
             <button className="btn-ghost mb-[1.375rem] min-h-[52px] px-5 text-sm font-bold" onClick={() => setSeed(s => s + 1)}>Shuffle</button>
           </div>
@@ -763,10 +763,10 @@ function RosterChange({ event, players, fixtures, names, reload, fail, ok }) {
       <p className="mt-1 text-sm text-muted">{who}. Redraw the rounds still to play; rounds with scores stay as they are.</p>
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Field label="From round" hint={`Round ${open} is the first with no scores`}>
-          <input type="number" inputMode="numeric" min={open} max={99} className="input" value={start} onChange={e => setFrom(Math.max(open, Math.min(99, +e.target.value || open)))} />
+          <NumberInput min={open} max={99} value={start} onCommit={setFrom} />
         </Field>
         <Field label="Rounds">
-          <input type="number" inputMode="numeric" min={1} max={40} className="input" value={count} onChange={e => setRounds(Math.max(1, Math.min(40, +e.target.value || 1)))} />
+          <NumberInput min={1} max={40} value={count} onCommit={setRounds} />
         </Field>
       </div>
       <p className="mt-1 text-xs text-muted">If round {start} is already on court, start from round {start + 1}.</p>
@@ -816,8 +816,8 @@ function GroupPlanner({ event, players, patch, step }) {
     <Section step={step} title="Courts and time">
       <div className="grid grid-cols-2 gap-4">
         <TimeFields event={event} patch={patch} minutes={minutes} />
-        <Field label="Courts"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={event.courts} onChange={e => patch({ courts: Math.max(1, Math.min(12, +e.target.value || 1)) })} /></Field>
-        <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>
+        <Field label="Courts"><NumberSelect value={event.courts} min={1} max={12} onChange={n => patch({ courts: n })} /></Field>
+        <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><NumberInput min={3} max={90} value={event.game_minutes || 15} onCommit={n => patch({ game_minutes: n })} /></Field>
       </div>
       {players.length < 8 && (
         <div className="mt-4"><Field label="Players expected" hint="Until the roster is in"><input type="number" inputMode="numeric" min={8} max={200} className="input" value={expected} placeholder={String(count)} onChange={e => setExpected(e.target.value)} /></Field></div>

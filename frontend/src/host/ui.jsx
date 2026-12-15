@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LaddersLogo from '../components/LaddersLogo.jsx'
 
@@ -35,6 +35,42 @@ export function Field({ label, hint, children }) {
       {children}
       {hint && <span className="ml-4 mt-1 block text-xs text-muted">{hint}</span>}
     </label>
+  )
+}
+
+// A whole-number field you can clear and retype. It saves as soon as what
+// you've typed is in range, and on leaving the field puts back the nearest
+// valid number (so deleting "1" to type "2" works).
+export function NumberInput({ value, min, max, onCommit, className = 'input', ...rest }) {
+  const [draft, setDraft] = useState(String(value ?? ''))
+  useEffect(() => { setDraft(String(value ?? '')) }, [value])
+  const clamp = (n) => Math.max(min, Math.min(max, Math.round(n)))
+  return (
+    <input type="text" inputMode="numeric" pattern="[0-9]*" className={className} value={draft} {...rest}
+      onChange={e => {
+        const t = e.target.value.replace(/[^0-9]/g, '')
+        setDraft(t)
+        const n = Number(t)
+        if (t !== '' && n >= min && n <= max && n !== value) onCommit(n)
+      }}
+      onBlur={() => {
+        const n = draft === '' ? value : clamp(Number(draft))
+        setDraft(String(n))
+        if (n !== value) onCommit(n)
+      }}
+      onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur() }} />
+  )
+}
+
+// A short drop-down of whole numbers (courts), styled like the inputs.
+export function NumberSelect({ value, min, max, onChange, suffix = '', className = '' }) {
+  return (
+    <span className={`relative block ${className}`}>
+      <select className="input appearance-none pr-12" value={value} onChange={e => onChange(Number(e.target.value))}>
+        {Array.from({ length: max - min + 1 }, (_, i) => min + i).map(n => <option key={n} value={n}>{n}{suffix}</option>)}
+      </select>
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="pointer-events-none absolute right-5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+    </span>
   )
 }
 
