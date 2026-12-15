@@ -122,7 +122,7 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
           ) : <>
             <Details {...common} step={1} />
             {hasGroups(event) ? <GroupPlanner {...common} step={2} /> : <Planner {...common} step={2} />}
-            <button className="btn-primary w-full" onClick={doneBasics}>Done, on to players</button>
+            <button className="btn-ghost min-h-[48px] w-full text-sm font-bold" onClick={doneBasics}>Done, on to players ↓</button>
           </>}
           <div id="players-step" className="scroll-mt-4"><Players {...common} links={links} step={3} /></div>
           {hasGroups(event) ? <GroupDraw {...common} step={4} /> : <Draw {...common} step={4} />}
@@ -133,28 +133,27 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   )
 }
 
-// Steps 1 and 2 folded: one row that says what was set, with Edit.
+// Steps 1 and 2 folded: one quiet "done" row that says what was set, so
+// the roster leads while sign-ups come in. Edit opens both steps again.
 function BasicsSummary({ event, onOpen }) {
   const fmt = FORMATS[event.format]
-  const lines = [
-    [event.name, fmtEventDate(event.event_date) || 'No date yet', event.venue].filter(Boolean).join(' · '),
-    [fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${event.courts} court${event.courts > 1 ? 's' : ''}`, timeRange(event)].filter(Boolean).join(' · ')
-  ]
+  const when = fmtEventDate(event.event_date)
   return (
-    <section className="card">
+    <section className="card !py-4">
       <button className="flex w-full items-center gap-3 text-left" aria-expanded="false" onClick={onOpen}>
-        <span aria-hidden="true" className="flex shrink-0 -space-x-2">
-          {[1, 2].map(n => (
-            <span key={n} className="grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-border-strong bg-surface text-primary">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-            </span>
-          ))}
+        <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mint text-on-mint">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-lg font-extrabold tracking-tight text-primary">Event, courts and time</span>
-          {lines.map((l, i) => <span key={i} className="mt-0.5 block text-sm text-muted">{l}</span>)}
+          <span className="block text-xs font-bold uppercase tracking-[0.08em] text-muted">Steps 1 and 2 · Set</span>
+          <span className="mt-0.5 block text-[15px] font-bold text-primary">
+            {when || <span className="text-error">No date yet</span>}{event.venue ? ` · ${event.venue}` : ''}
+          </span>
+          <span className="mt-0.5 block text-sm text-muted">
+            {[fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${event.courts} court${event.courts > 1 ? 's' : ''}`, timeRange(event)].filter(Boolean).join(' · ')}
+          </span>
         </span>
-        <span className="shrink-0 text-sm font-bold text-primary underline decoration-2 underline-offset-4">Edit</span>
+        <span className="btn-ghost inline-flex min-h-[40px] shrink-0 items-center px-4 text-sm font-bold">Edit</span>
       </button>
     </section>
   )
@@ -341,7 +340,7 @@ function Players({ event, players, fixtures, signups, links, drawn, patch, reloa
   const share = links && signupUrl(event.id, links.signup_token)
   const heading = (
     <span className="text-right text-sm font-bold text-muted">
-      {activeOnly(players).length}{missing > 0 && <span className="block text-xs font-bold text-error">{missing} missing DUPR ID{missing > 1 ? 's' : ''}</span>}
+      {activeOnly(players).length} player{activeOnly(players).length === 1 ? '' : 's'}{missing > 0 && <span className="block text-xs font-bold text-error">{missing} missing DUPR ID{missing > 1 ? 's' : ''}</span>}
     </span>
   )
 
