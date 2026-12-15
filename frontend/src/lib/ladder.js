@@ -105,7 +105,11 @@ function arrangeRound(playing, games, partners, opponents, rand) {
   return best.games
 }
 
-function buildSchedule(ids, courts, rounds, rand) {
+// `history`: games already played (a redraw after the roster changed), so
+// new rounds avoid repeat partners and share games fairly. Players new to
+// the event start level with the fewest games so far, so they join the
+// rotation rather than play every round until they catch up.
+function buildSchedule(ids, courts, rounds, rand, history = [], startRound = 1) {
   const n = ids.length
   const games = gamesPerRound(n, courts)
   const played = new Map(ids.map(id => [id, 0]))
@@ -114,7 +118,21 @@ function buildSchedule(ids, courts, rounds, rand) {
   const opponents = new Map()
   const fixtures = []
 
-  for (let r = 1; r <= rounds; r++) {
+  if (history.length) {
+    for (const f of history) {
+      for (const [x, y] of [[f.a1, f.a2], [f.b1, f.b2]]) partners.set(key(x, y), (partners.get(key(x, y)) || 0) + 1)
+      for (const [x, y] of [[f.a1, f.b1], [f.a1, f.b2], [f.a2, f.b1], [f.a2, f.b2]]) opponents.set(key(x, y), (opponents.get(key(x, y)) || 0) + 1)
+      for (const p of [f.a1, f.a2, f.b1, f.b2]) if (played.has(p)) played.set(p, played.get(p) + 1)
+    }
+    const veterans = new Set(history.flatMap(f => [f.a1, f.a2, f.b1, f.b2]))
+    const floor = Math.min(...ids.filter(id => veterans.has(id)).map(id => played.get(id)), Infinity)
+    if (Number.isFinite(floor)) for (const id of ids) if (!veterans.has(id)) played.set(id, floor)
+    const last = Math.max(...history.map(f => f.round))
+    const onLast = new Set(history.filter(f => f.round === last).flatMap(f => [f.a1, f.a2, f.b1, f.b2]))
+    for (const id of ids) if (veterans.has(id) && !onLast.has(id)) satLast.add(id)
+  }
+
+  for (let r = startRound; r < startRound + rounds; r++) {
     // Who plays: fewest games first; those who sat out last round next;
     // random among equals.
     const ranked = shuffle(ids, rand).sort((a, b) =>
@@ -161,7 +179,7 @@ export function scheduleStats(ids, fixtures) {
 
 // Build the whole draw. `ids` are ladder_players ids in any order.
 // Tries many full schedules and keeps the most even one.
-export function generateFixtures(ids, { courts = 2, rounds, seed = 1, attempts = 60 } = {}) {
+export function generateFixtures(ids, { courts = 2, rounds, seed = 1, attempts = 60, history = [], startRound = 1 } = {}) {
   if (ids.length < 4) throw new Error('Need at least 4 players for doubles.')
   if (new Set(ids).size !== ids.length) throw new Error('A player is on the roster twice.')
   const r = rounds ?? suggestRounds(ids.length, courts)
@@ -169,8 +187,8 @@ export function generateFixtures(ids, { courts = 2, rounds, seed = 1, attempts =
   const rand = rng(seed)
   let best = null
   for (let i = 0; i < attempts; i++) {
-    const fixtures = buildSchedule(ids, courts, r, rand)
-    const stats = scheduleStats(ids, fixtures)
+    const fixtures = buildSchedule(ids, courts, r, rand, history, startRound)
+    const stats = scheduleStats(ids, history.length ? [...history, ...fixtures] : fixtures)
     if (!best || stats.cost < best.stats.cost) best = { fixtures, stats }
   }
   return best.fixtures

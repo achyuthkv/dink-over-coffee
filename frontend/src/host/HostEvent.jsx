@@ -2,11 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase.js'
 import {
   FORMATS, planEvent, generateDraw, kotcNextRound, standings,
-  americanoTarget, GAME_MINUTES
+  americanoTarget, eventGameMinutes, eventSlotMinutes
 } from '../lib/formats.js'
+import { currentRound } from '../lib/ladder.js'
+import { firstOpenRound, rosterDrift, groupForNewcomer, redrawFrom, tablePlayers, activeOnly } from '../lib/redraw.js'
+import { fmtClock, toMinutes, windowMinutes, fmtDuration, roundStart } from '../lib/clock.js'
+import { roundText, standingsText, whatsappUrl } from '../lib/share.js'
 import { parseRoster, freshRows, rowsFromSignups, teamsFromRoster, sitOutsByRound } from '../lib/roster.js'
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
-import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinal, groupLetter } from '../lib/stages.js'
+import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinal, groupLetter, finalTable, seedsFromFinal } from '../lib/stages.js'
 import { GroupResults } from '../components/ladder/groups.jsx'
 import { eventUrl, signupUrl, scoreUrl } from '../lib/communities.js'
 import { useLadder, namesOf, fmtEventDate, GameCard, StandingsTable } from '../components/ladder/parts.jsx'
@@ -15,7 +19,9 @@ import { HostShell, Field, Notice, CopyButton, Toggle, Section } from './ui.jsx'
 
 const FORMAT_ORDER = ['rotating', 'americano', 'kotc', 'doubles', 'singles']
 const groupsText = (event) => (hasGroups(event) ? `${event.group_count} groups + final` : null)
-const gameMinutesOf = (event) => (event.format === 'americano' && event.points_total ? Math.round(event.points_total * 0.6) : (event.game_minutes || GAME_MINUTES[11]))
+const gameMinutesOf = eventGameMinutes
+const timeRange = (event) => (event.start_time && event.end_time ? `${fmtClock(event.start_time)} to ${fmtClock(event.end_time)}` : event.start_time ? `from ${fmtClock(event.start_time)}` : null)
+const doneBy = (event, minutesUsed) => (event.start_time && minutesUsed ? `, done about ${fmtClock(toMinutes(event.start_time) + minutesUsed)}` : '')
 
 // One event, two modes. Before the draw: set-up steps in order. After the
 // draw it's match day: Play leads (rounds, scoring, standings) and set-up
@@ -61,7 +67,7 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   return (
     <HostShell onBack={onBack} onSignOut={onSignOut} wide>
       <h1 className="heading-lg text-primary">{event.name}</h1>
-      <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${players.length} players`].filter(Boolean).join(' · ')}</p>
+      <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), timeRange(event), fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${activeOnly(players).length} players`].filter(Boolean).join(' · ')}</p>
       {isPublic && (
         <div className="mt-3 flex flex-wrap gap-2">
           <a className="btn-ghost min-h-[44px] px-4 text-sm font-bold" href={`/c/${community.slug}/${event.id}`} target="_blank" rel="noreferrer">Open public page</a>
@@ -187,12 +193,12 @@ function Planner({ event, players, patch, step }) {
 
   return (
     <Section step={step} title="Courts and time">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Courts available"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={maxCourts} onChange={e => setMaxCourts(Math.max(1, Math.min(12, +e.target.value || 1)))} /></Field>
-        <Field label="Time (minutes)"><input type="number" inputMode="numeric" min={15} max={720} step={15} className="input" value={minutes} onChange={e => patch({ time_window_minutes: Math.max(15, Math.min(720, +e.target.value || 15)) })} /></Field>
+      <div className="grid grid-cols-2 gap-4">
+        <TimeFields event={event} patch={patch} minutes={minutes} />
+        <Field label="Courts"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={maxCourts} onChange={e => setMaxCourts(Math.max(1, Math.min(12, +e.target.value || 1)))} /></Field>
         {event.format === 'americano'
-          ? <Field label="Minutes per game" hint="From the points total"><input className="input" value={gameMin} readOnly /></Field>
-          : <Field label="Minutes per game" hint="A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>}
+          ? <Field label="Game length" hint="Minutes, from the points total"><input className="input" value={gameMin} readOnly /></Field>
+          : <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>}
       </div>
       {roster < minUnits && (
         <div className="mt-4"><Field label={`${unitWord} expected`} hint="Until the roster is in"><input type="number" inputMode="numeric" min={2} max={200} className="input" value={expected} placeholder={String(units)} onChange={e => setExpected(e.target.value)} /></Field></div>
@@ -218,7 +224,7 @@ function Planner({ event, players, patch, step }) {
                       : <button className="min-h-[40px] rounded-full border-[1.5px] border-border-strong px-4 text-sm font-bold text-primary" onClick={() => patch({ courts: o.courts })}>Use</button>}
                   </div>
                   <p className="mt-1 text-sm text-muted">
-                    {o.rounds} rounds · {o.gamesEach} games each · {o.sittingOut ? `${o.sittingOut} sit out a round` : 'nobody sits out'}
+                    {o.rounds} rounds · {o.gamesEach} games each · {o.sittingOut ? `${o.sittingOut} sit out a round` : 'nobody sits out'}{doneBy(event, o.minutesUsed)}
                   </p>
                   {event.format !== 'kotc' && (
                     <p className="mt-0.5 text-sm text-muted">{o.completesRotation ? 'Everyone meets everyone' : `Full rotation needs ${o.fullRotationRounds} rounds (${Math.round(o.fullRotationMinutes)} min)`}</p>
@@ -238,7 +244,7 @@ function Planner({ event, players, patch, step }) {
 }
 
 // ── Players: one list, sign-ups waiting on top ─────────────────────────
-function Players({ event, players, signups, links, drawn, patch, reload, reloadSignups, fail, ok, step }) {
+function Players({ event, players, fixtures, signups, links, drawn, patch, reload, reloadSignups, fail, ok, step }) {
   const fmt = FORMATS[event.format]
   const [paste, setPaste] = useState('')
   const waiting = signups.filter(s => !s.ladder_player_id)
@@ -249,19 +255,37 @@ function Players({ event, players, signups, links, drawn, patch, reload, reloadS
     const fresh = freshRows(rows, players)
     if (!fresh.length) { ok('Everyone is already on the roster.'); return }
     const start = players.reduce((m, p) => Math.max(m, p.sort_order), 0) + 1
+    // After a group draw, late arrivals join the smallest group.
+    let roster = players.slice()
+    const inserts = fresh.map((r, i) => {
+      const row = { event_id: event.id, name: r.name, dupr_id: r.dupr_id || null, sort_order: start + i }
+      if (drawn && hasGroups(event)) { row.group_no = groupForNewcomer(roster, event.group_count); roster = [...roster, { active: true, group_no: row.group_no }] }
+      return row
+    })
     const { data, error } = await supabase.from('ladder_players')
-      .insert(fresh.map((r, i) => ({ event_id: event.id, name: r.name, dupr_id: r.dupr_id || null, sort_order: start + i })))
+      .insert(inserts)
       .select('id, name')
     if (error) return fail(error)
     const byName = new Map(data.map(p => [p.name.toLowerCase(), p.id]))
     await Promise.all(fresh.filter(r => r.signup_id).map(r =>
       supabase.from('ladder_signups').update({ ladder_player_id: byName.get(r.name.toLowerCase()) }).eq('id', r.signup_id)))
-    ok(`Added ${fresh.length} to the roster.`)
+    ok(drawn ? `Added ${fresh.length}. ${event.format === 'kotc' ? 'They join from the next round.' : 'Redraw the rounds still to play to fit them in.'}` : `Added ${fresh.length} to the roster.`)
     reload(); reloadSignups()
   }
   async function remove(p) {
+    if (fixtures.some(f => [f.a1, f.a2, f.b1, f.b2].includes(p.id))) {
+      if (!window.confirm(`Mark ${p.name} as left? Games they've played still count.`)) return
+      const { error } = await supabase.from('ladder_players').update({ active: false }).eq('id', p.id)
+      if (error) return fail(error)
+      ok(event.format === 'kotc' ? `${p.name} has left. The next round fills their place.` : `${p.name} has left. Redraw the rounds still to play.`)
+      return reload()
+    }
     const { error } = await supabase.from('ladder_players').delete().eq('id', p.id)
     if (error) fail(error.message.includes('foreign key') ? `${p.name} is in the draw. Clear the draw first.` : error); else { reload(); reloadSignups() }
+  }
+  async function rejoin(p) {
+    const { error } = await supabase.from('ladder_players').update({ active: true }).eq('id', p.id)
+    if (error) fail(error); else reload()
   }
   async function setDuprId(p, v) {
     const id = v.replace(/\s/g, '').toUpperCase() || null
@@ -281,7 +305,7 @@ function Players({ event, players, signups, links, drawn, patch, reload, reloadS
   const share = links && signupUrl(event.id, links.signup_token)
   const heading = (
     <span className="text-right text-sm font-bold text-muted">
-      {players.length}{missing > 0 && <span className="block text-xs font-bold text-error">{missing} missing DUPR ID{missing > 1 ? 's' : ''}</span>}
+      {activeOnly(players).length}{missing > 0 && <span className="block text-xs font-bold text-error">{missing} missing DUPR ID{missing > 1 ? 's' : ''}</span>}
     </span>
   )
 
@@ -300,7 +324,7 @@ function Players({ event, players, signups, links, drawn, patch, reload, reloadS
         <div className="mt-5 rounded-3xl bg-surface-alt p-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-extrabold text-primary">{waiting.length} new sign-up{waiting.length > 1 ? 's' : ''}</p>
-            {!drawn && <button className="btn-primary min-h-[40px] px-4 text-sm" onClick={() => addRows(rowsFromSignups(waiting))}>Add to roster</button>}
+            {(!drawn || !fmt.fixedTeams) && <button className="btn-primary min-h-[40px] px-4 text-sm" onClick={() => addRows(rowsFromSignups(waiting))}>Add to roster</button>}
           </div>
           <ul className="mt-2 space-y-1">
             {waiting.map(s => (
@@ -311,13 +335,13 @@ function Players({ event, players, signups, links, drawn, patch, reload, reloadS
               </li>
             ))}
           </ul>
-          {drawn && <p className="mt-2 text-xs text-muted">Clear the draw to add them.</p>}
+          {drawn && fmt.fixedTeams && <p className="mt-2 text-xs text-muted">Clear the draw to add teams.</p>}
         </div>
       )}
 
-      {!drawn && (
+      {(!drawn || !fmt.fixedTeams) && (
         <div className="mt-5">
-          <Field label="Add players" hint={fmt.fixedTeams ? 'One team per line: "Jane & Alex". Add a DUPR ID in brackets: "Jane (AB12C3) & Alex".' : 'One per line. Add a DUPR ID after a comma: "Jane Doe, AB12C3". A numbered WhatsApp list works too.'}>
+          <Field label={drawn ? 'Add a late arrival' : 'Add players'} hint={fmt.fixedTeams ? 'One team per line: "Jane & Alex". Add a DUPR ID in brackets: "Jane (AB12C3) & Alex".' : 'One per line. Add a DUPR ID after a comma: "Jane Doe, AB12C3". A numbered WhatsApp list works too.'}>
             <textarea rows={4} className="input" value={paste} onChange={e => setPaste(e.target.value)} placeholder={fmt.fixedTeams ? 'e.g. Jane & Alex' : 'e.g. Jane Doe, AB12C3'} />
           </Field>
           <button className="btn-ghost mt-2 min-h-[44px] w-full text-sm font-bold" disabled={!paste.trim()} onClick={async () => { await addRows(parseRoster(paste)); setPaste('') }}>Add to roster</button>
@@ -330,7 +354,7 @@ function Players({ event, players, signups, links, drawn, patch, reload, reloadS
             <li key={p.id} className={`flex items-center gap-2 py-2 ${fmt.fixedTeams && i % 2 === 1 ? 'border-t-0' : ''}`}>
               <span className="w-7 shrink-0 text-right text-xs font-bold text-muted tabular-nums">{fmt.fixedTeams ? (i % 2 === 0 ? `T${i / 2 + 1}` : '') : i + 1}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-bold text-primary">{p.name}</span>
+                <span className={`block truncate text-[15px] font-bold ${p.active === false ? 'text-muted line-through' : 'text-primary'}`}>{p.name}</span>
                 {phoneOf.get(p.id) && <a href={`tel:${phoneOf.get(p.id)}`} className="block text-xs text-muted tabular-nums">{phoneOf.get(p.id)}</a>}
               </span>
               {event.is_dupr && (
@@ -342,7 +366,9 @@ function Players({ event, players, signups, links, drawn, patch, reload, reloadS
                 <button aria-label={`Move ${p.name} up`} className="grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-surface-alt" onClick={() => move(i, -1)}>↑</button>
                 <button aria-label={`Move ${p.name} down`} className="grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-surface-alt" onClick={() => move(i, 1)}>↓</button>
               </>}
-              {!drawn && <button aria-label={`Remove ${p.name}`} className="grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-surface-alt hover:text-error" onClick={() => remove(p)}>×</button>}
+              {p.active === false
+                ? <button className="min-h-[40px] rounded-full border-[1.5px] border-border px-3 text-xs font-bold text-primary" onClick={() => rejoin(p)}>Left · undo</button>
+                : (!drawn || !fmt.fixedTeams) && <button aria-label={drawn ? `${p.name} has left` : `Remove ${p.name}`} title={drawn ? 'Has left' : 'Remove'} className="grid h-10 w-10 place-items-center rounded-full text-muted hover:bg-surface-alt hover:text-error" onClick={() => remove(p)}>×</button>}
             </li>
           ))}
         </ol>
@@ -443,11 +469,13 @@ function DrawSummary({ list, players }) {
 }
 
 // ── Play: status, rounds and scores, standings ─────────────────────────
-function Play({ event, community, players, fixtures, links, patch, reload, fail }) {
+function Play({ event, community, players, fixtures, links, patch, reload, fail, ok }) {
   const fmt = FORMATS[event.format]
   const names = useMemo(() => namesOf(players), [players])
-  const rows = useMemo(() => standings(event.format, players, fixtures), [event.format, players, fixtures])
-  const sitOuts = useMemo(() => sitOutsByRound(players, fixtures), [players, fixtures])
+  const shown = useMemo(() => tablePlayers(players, fixtures), [players, fixtures])
+  const rows = useMemo(() => standings(event.format, shown, fixtures), [event.format, shown, fixtures])
+  const sitOuts = useMemo(() => sitOutsByRound(activeOnly(players), fixtures), [players, fixtures])
+  const timeOf = (r) => { const t = roundStart(event.start_time, eventSlotMinutes(event), r); return t == null ? null : fmtClock(t) }
   const rounds = [...new Set(fixtures.map(f => f.round))].sort((a, b) => b - a) // newest first
   const [open, setOpen] = useState(null)
   const openFixture = fixtures.find(f => f.id === open)
@@ -458,7 +486,7 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
   async function nextRound() {
     setBusy(true)
     try {
-      const list = kotcNextRound(players.map(p => p.id), fixtures)
+      const list = kotcNextRound(activeOnly(players).map(p => p.id), fixtures)
       const { error } = await supabase.from('ladder_fixtures').insert(list.map(f => ({ ...f, event_id: event.id })))
       if (error) throw error
       reload()
@@ -484,9 +512,12 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
             hint="Players at the courts enter their own scores, no sign-in. Works while the event is Live." />
           {event.score_link_on && links && <CopyButton text={scoreUrl(event.id, links.score_token)} label="Copy scoring link" className="mt-3" />}
         </div>
+        <ShareRow event={event} community={community} players={shown} fixtures={fixtures} rows={rows} names={names} sitOuts={sitOuts} timeOf={timeOf} />
       </section>
 
-      {hasGroups(event) && <GroupStage event={event} players={players} fixtures={fixtures} reload={reload} fail={fail} />}
+      <RosterChange event={event} players={players} fixtures={fixtures} names={names} reload={reload} fail={fail} ok={ok} />
+
+      {hasGroups(event) && <GroupStage event={event} players={shown} fixtures={fixtures} reload={reload} fail={fail} />}
 
       {event.format === 'kotc' && event.status !== 'completed' && (
         left > 0
@@ -497,7 +528,7 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
       <div className="space-y-6">
         {rounds.map(r => (
           <section key={r} aria-label={`Round ${r}`}>
-            <h2 className="mb-2 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Round {r}</h2>
+            <h2 className="mb-2 text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Round {r}{timeOf(r) && <span className="ml-2 font-semibold normal-case tracking-normal text-muted">about {timeOf(r)}</span>}</h2>
             {sitOuts.get(r)?.length > 0 && <p className="-mt-1 mb-2 text-sm text-muted">Sitting out: {sitOuts.get(r).join(', ')}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
               {fixtures.filter(f => f.round === r).map(f => (
@@ -519,11 +550,114 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
       <section className="card">
         <h2 className="mb-3 text-lg font-extrabold tracking-tight text-primary">Standings</h2>
         {hasGroups(event)
-          ? <GroupResults event={event} players={players} fixtures={fixtures} />
+          ? <GroupResults event={event} players={shown} fixtures={fixtures} />
           : <StandingsTable rows={rows} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />}
         {fmt.rankBy === 'court' && <p className="mt-2 text-xs text-muted">Court points: a win on court 1 of {event.courts} is worth {event.courts}, on the bottom court 1.</p>}
       </section>
     </>
+  )
+}
+
+// ── Start and finish ───────────────────────────────────────────────────
+function TimeFields({ event, patch, minutes }) {
+  const w = windowMinutes(event.start_time, event.end_time)
+  function set(key, value) {
+    const next = { ...event, [key]: value || null }
+    const p = { [key]: value || null }
+    const m = windowMinutes(next.start_time, next.end_time)
+    if (m) p.time_window_minutes = Math.max(15, Math.min(720, m))
+    patch(p)
+  }
+  return (
+    <>
+      <Field label="Start"><input type="time" className="input" value={(event.start_time || '').slice(0, 5)} onChange={e => set('start_time', e.target.value)} /></Field>
+      <Field label="Finish by" hint={w ? `${fmtDuration(Math.min(w, 720))} to play` : `Planning for ${fmtDuration(minutes)}`}>
+        <input type="time" className="input" value={(event.end_time || '').slice(0, 5)} onChange={e => set('end_time', e.target.value)} />
+      </Field>
+    </>
+  )
+}
+
+// ── Sharing to WhatsApp ────────────────────────────────────────────────
+function ShareRow({ event, community, players, fixtures, rows, names, sitOuts, timeOf }) {
+  const url = community.status === 'approved' && event.status !== 'draft' ? eventUrl(community.slug, event.id) : null
+  const round = currentRound(fixtures) ?? Math.max(...fixtures.map(f => f.round))
+  const roundMsg = roundText({ event, names, fixtures, round, sitOuts, url, time: timeOf(round) })
+  let tableMsg
+  if (hasGroups(event)) {
+    const final = finalTable(event.format, players, fixtures, seedsFromFinal(fixtures))
+    tableMsg = final.length
+      ? standingsText({ event, rows: final, title: 'the final', url })
+      : [...groupTables(event.format, players, fixtures).map(t => standingsText({ event, rows: t.rows, title: `group ${groupLetter(t.group)}` })), url ? `Full results: ${url}` : ''].filter(Boolean).join('\n\n')
+  } else tableMsg = standingsText({ event, rows, url })
+  const btn = 'btn-ghost inline-flex min-h-[44px] w-full items-center justify-center px-4 text-sm font-bold'
+  return (
+    <div className="mt-5 border-t border-border pt-4">
+      <p className="text-sm font-bold text-primary">Share on WhatsApp</p>
+      <div className="mt-2 grid grid-cols-2 gap-2">
+        <a className={btn} href={whatsappUrl(roundMsg)} target="_blank" rel="noreferrer">Round {round}</a>
+        <a className={btn} href={whatsappUrl(tableMsg)} target="_blank" rel="noreferrer">Standings</a>
+      </div>
+      {!url && <p className="mt-2 text-xs text-muted">The link to live scores is added once the event is Live.</p>}
+    </div>
+  )
+}
+
+// ── Roster changed after the draw: redraw the rounds still to play ─────
+function RosterChange({ event, players, fixtures, names, reload, fail, ok }) {
+  const open = firstOpenRound(fixtures)
+  const drift = useMemo(() => rosterDrift(players, fixtures, open), [players, fixtures, open])
+  const lastRound = Math.max(...fixtures.filter(f => f.stage !== 'final').map(f => f.round))
+  const [from, setFrom] = useState(null)
+  const [rounds, setRounds] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const start = from ?? open
+  const count = rounds ?? Math.max(1, lastRound - start + 1)
+
+  if (!drift.joined.length && !drift.left.length) return null
+  const who = [
+    drift.joined.length ? `${drift.joined.map(p => p.name).join(', ')} joined` : null,
+    drift.left.length ? `${drift.left.map(p => p.name).join(', ')} left` : null
+  ].filter(Boolean).join('; ')
+  if (event.format === 'kotc') {
+    return <Notice kind="ok">{who}. The next round picks this up.</Notice>
+  }
+  if (fixtures.some(f => f.stage === 'final')) {
+    return <Notice kind="error">{who}, but the final is already drawn. Use Change finalists to make a new final.</Notice>
+  }
+
+  async function redraw() {
+    setBusy(true)
+    try {
+      const { remove, add } = redrawFrom({ event, players, fixtures, from: start, rounds: count, seed: Date.now() % 100000, teams: teamsFromRoster(activeOnly(players)) })
+      if (remove.length) {
+        const { error } = await supabase.from('ladder_fixtures').delete().in('id', remove)
+        if (error) throw error
+      }
+      const { error } = await supabase.from('ladder_fixtures').insert(add.map(f => ({ ...f, event_id: event.id })))
+      if (error) throw error
+      ok(`Rounds ${start} to ${start + count - 1} redrawn for ${activeOnly(players).length} players.`)
+      setFrom(null); setRounds(null)
+      reload()
+    } catch (e) { fail(e) }
+    setBusy(false)
+  }
+
+  return (
+    <section className="card border-border-strong">
+      <h2 className="text-lg font-extrabold tracking-tight text-primary">Roster changed</h2>
+      <p className="mt-1 text-sm text-muted">{who}. Redraw the rounds still to play; rounds with scores stay as they are.</p>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Field label="From round" hint={`Round ${open} is the first with no scores`}>
+          <input type="number" inputMode="numeric" min={open} max={99} className="input" value={start} onChange={e => setFrom(Math.max(open, Math.min(99, +e.target.value || open)))} />
+        </Field>
+        <Field label="Rounds">
+          <input type="number" inputMode="numeric" min={1} max={40} className="input" value={count} onChange={e => setRounds(Math.max(1, Math.min(40, +e.target.value || 1)))} />
+        </Field>
+      </div>
+      <p className="mt-1 text-xs text-muted">If round {start} is already on court, start from round {start + 1}.</p>
+      <button className="btn-primary mt-4 w-full" disabled={busy} onClick={redraw}>Redraw rounds {start} to {start + count - 1}</button>
+    </section>
   )
 }
 
@@ -566,12 +700,12 @@ function GroupPlanner({ event, players, patch, step }) {
 
   return (
     <Section step={step} title="Courts and time">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-4">
+        <TimeFields event={event} patch={patch} minutes={minutes} />
         <Field label="Courts"><input type="number" inputMode="numeric" min={1} max={12} className="input" value={event.courts} onChange={e => patch({ courts: Math.max(1, Math.min(12, +e.target.value || 1)) })} /></Field>
-        <Field label="Time (minutes)"><input type="number" inputMode="numeric" min={15} max={720} step={15} className="input" value={minutes} onChange={e => patch({ time_window_minutes: Math.max(15, Math.min(720, +e.target.value || 15)) })} /></Field>
         {event.format === 'americano'
-          ? <Field label="Minutes per game" hint="From the points total"><input className="input" value={gameMin} readOnly /></Field>
-          : <Field label="Minutes per game" hint="A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>}
+          ? <Field label="Game length" hint="Minutes, from the points total"><input className="input" value={gameMin} readOnly /></Field>
+          : <Field label="Game length" hint="Minutes. A game to 11 takes about 15"><input type="number" inputMode="numeric" min={3} max={90} className="input" value={event.game_minutes || 15} onChange={e => patch({ game_minutes: Math.max(3, Math.min(90, +e.target.value || 15)) })} /></Field>}
       </div>
       {players.length < 8 && (
         <div className="mt-4"><Field label="Players expected" hint="Until the roster is in"><input type="number" inputMode="numeric" min={8} max={200} className="input" value={expected} placeholder={String(count)} onChange={e => setExpected(e.target.value)} /></Field></div>
@@ -593,7 +727,7 @@ function GroupPlanner({ event, players, patch, step }) {
               </p>
             </li>
           </ul>
-          <p className="mt-3 text-sm text-muted">{plan.totalRounds} rounds in about {plan.minutesUsed} of your {minutes} minutes, {plan.slotMinutes} minutes a round with changeover.</p>
+          <p className="mt-3 text-sm text-muted">{plan.totalRounds} rounds in about {plan.minutesUsed} of your {minutes} minutes, {plan.slotMinutes} minutes a round with changeover{doneBy(event, plan.minutesUsed)}.</p>
           {!plan.fits && <Notice kind="error" className="mt-3">Not enough time for the groups and the final. Add time, or play shorter games.</Notice>}
         </>
       )}

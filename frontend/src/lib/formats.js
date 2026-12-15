@@ -63,6 +63,11 @@ export const CHANGEOVER_MINUTES = 2
 // Americano games are to a points total; about 35 seconds a rally point.
 export const MINUTES_PER_RALLY_POINT = 0.6
 
+// Minutes one game takes for an event: from the points total in Americano,
+// otherwise the host's setting (15 for a game to 11).
+export const eventGameMinutes = (event) => (event.format === 'americano' && event.points_total ? Math.round(event.points_total * MINUTES_PER_RALLY_POINT) : (event.game_minutes || GAME_MINUTES[11]))
+export const eventSlotMinutes = (event) => eventGameMinutes(event) + CHANGEOVER_MINUTES
+
 // How many players a game takes, and how many "units" (players, or teams
 // in fixed doubles) meet on one court.
 const seatsPerCourt = (format) => (FORMATS[format].perSide === 1 || FORMATS[format].fixedTeams ? 2 : 4)
@@ -271,7 +276,7 @@ export function kotcNextRound(players, fixtures) {
 
   // Bottom court: its losers and the bench compete for two places.
   const onCourt = new Set(round.flatMap(f => [f.a1, f.a2, f.b1, f.b2]))
-  const pool = [...L[C - 1], ...players.filter(p => !onCourt.has(p))]
+  const pool = [...L[C - 1], ...players.filter(p => !onCourt.has(p))].filter(p => players.includes(p))
   pool.sort((a, b) => (played.get(a) - played.get(b)) || (lastPlayed.get(a) - lastPlayed.get(b)))
   const bottomIn = pool.slice(0, 2)
 
@@ -284,6 +289,17 @@ export function kotcNextRound(players, fixtures) {
     else { p = L[k - 1]; q = W[k + 1] }
     const [[a1, a2], [b1, b2]] = splitPairs(p, q, partners)
     out.push({ round: last + 1, court: k + 1, a1, a2, b1, b2 })
+  }
+  // Anyone who has left the roster since the last round gives their place
+  // to the bench player with the fewest games.
+  const active = new Set(players)
+  const bench = players.filter(p => !out.some(f => [f.a1, f.a2, f.b1, f.b2].includes(p)))
+    .sort((a, b) => (played.get(a) - played.get(b)) || (lastPlayed.get(a) - lastPlayed.get(b)))
+  for (const f of out) for (const k of ['a1', 'a2', 'b1', 'b2']) {
+    if (!active.has(f[k])) {
+      if (!bench.length) throw new Error('Not enough players left for every court. Use fewer courts or add a player.')
+      f[k] = bench.shift()
+    }
   }
   return out
 }

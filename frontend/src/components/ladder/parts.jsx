@@ -102,7 +102,7 @@ export function GameCard({ fixture: f, names, highlight, live = false, cta }) {
 }
 
 // Games grouped under "Round N" headings.
-export function RoundList({ fixtures, names, highlight, liveRound, newestFirst = false, empty, sitOuts }) {
+export function RoundList({ fixtures, names, highlight, liveRound, newestFirst = false, empty, sitOuts, timeOf }) {
   const rounds = [...new Set(fixtures.map(f => f.round))].sort((a, b) => newestFirst ? b - a : a - b)
   if (!rounds.length) return <p className="card text-center text-[15px] text-muted">{empty}</p>
   return (
@@ -113,6 +113,7 @@ export function RoundList({ fixtures, names, highlight, liveRound, newestFirst =
             Round {r}
             {fixtures.some(f => f.round === r && f.stage === 'final') && <span className="text-secondary">· Final</span>}
             {r === liveRound && <span className="text-[11px] tracking-[0.08em] text-secondary">· now</span>}
+            {timeOf?.(r) && <span className="font-semibold normal-case tracking-normal text-muted">about {timeOf(r)}</span>}
           </h3>
           {sitOuts?.get(r)?.length > 0 && (
             <p className="-mt-1 mb-2.5 text-sm text-muted">
