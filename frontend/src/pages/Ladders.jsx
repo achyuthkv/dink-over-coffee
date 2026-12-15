@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteHeader, SiteFooter, CourtLines } from '../components/brand.jsx'
-import { FORMATS, planEvent, americanoPointsFor, GAME_MINUTES } from '../lib/formats.js'
+import { FORMATS, planEvent, GAME_MINUTES } from '../lib/formats.js'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
 
@@ -21,7 +21,7 @@ const STEPS = [
 const FAQ = [
   ['Is it free?', 'Yes. Ladders is free for pickleball groups.'],
   ['Do players need an account?', 'No. They join with the sign-up link and score with the court link. Only hosts sign in.'],
-  ['Does every event have to go to DUPR?', 'No. Turn DUPR on for an event and it asks for DUPR IDs, refuses tied scores and gives you the upload file. Leave it off to play for fun.'],
+  ['Does every event have to go to DUPR?', 'No. Turn DUPR on for an event and it asks for DUPR IDs and gives you the upload file. Leave it off to play for fun.'],
   ['What goes on our club page?', 'Your events, live standings, results and podiums, at one link you can pin in the group chat.']
 ]
 
@@ -167,7 +167,6 @@ function PlannerDemo() {
     const bits = []
     if (format === 'kotc') bits.push('Winners move up a court every round')
     else if (best.completesRotation) bits.push(format === 'singles' || teams ? `Every ${who} meets every other ${who}` : 'Everyone partners everyone once')
-    if (format === 'americano') bits.push(`games to ${americanoPointsFor(gameMinutes)} points`)
     if (fewerCourts) bits.push(`${courts - best.courts} ${courts - best.courts === 1 ? 'court' : 'courts'} free`)
     line = bits.join(' · ')
   }

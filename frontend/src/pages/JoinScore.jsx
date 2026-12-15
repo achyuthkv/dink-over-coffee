@@ -140,7 +140,7 @@ export function ScorePage() {
       )}
       {openFixture && (
         <ScoreSheet key={openFixture.id} fixture={openFixture} names={names} save={save} canClear={false}
-          format={event.format} pointsTotal={event.points_total} dupr={event.is_dupr}
+          format={event.format}
           onClose={() => setOpen(null)}
           onSaved={() => { setOpen(null); setSaved(`Saved round ${openFixture.round}, court ${openFixture.court}.`); reload() }} />
       )}
