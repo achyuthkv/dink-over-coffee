@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-const IDLE_LOCK_MINUTES = 10
-const BACKGROUND_LOCK_MINUTES = 2
-const FORCE_SIGNOUT_HOURS = 24
+// Defaults are the organizer dashboard's. The host app passes its own:
+// no idle lock (the phone sits untouched between games on match day).
+const DEFAULTS = { idleMinutes: 10, backgroundMinutes: 2, forceSignOutHours: 24 }
 
 const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'scroll']
 
@@ -12,7 +12,7 @@ const ACTIVITY_EVENTS = ['mousedown', 'keydown', 'touchstart', 'scroll']
  * on mobile, where "idle" alone rarely happens (people switch apps instead
  * of leaving a tab open and untouched).
  */
-export function useAppLock({ enabled, onForceSignOut }) {
+export function useAppLock({ enabled, onForceSignOut, idleMinutes = DEFAULTS.idleMinutes, backgroundMinutes = DEFAULTS.backgroundMinutes, forceSignOutHours = DEFAULTS.forceSignOutHours }) {
   const [locked, setLocked] = useState(false)
   const lastActiveRef = useRef(Date.now())
   const hiddenAtRef = useRef(null)
@@ -29,7 +29,7 @@ export function useAppLock({ enabled, onForceSignOut }) {
 
   function armIdleTimer() {
     clearTimeout(idleTimerRef.current)
-    idleTimerRef.current = setTimeout(lock, IDLE_LOCK_MINUTES * 60 * 1000)
+    if (idleMinutes) idleTimerRef.current = setTimeout(lock, idleMinutes * 60 * 1000)
   }
 
   useEffect(() => {
@@ -48,11 +48,11 @@ export function useAppLock({ enabled, onForceSignOut }) {
       }
       const hiddenFor = hiddenAtRef.current ? Date.now() - hiddenAtRef.current : 0
       hiddenAtRef.current = null
-      if (hiddenFor > FORCE_SIGNOUT_HOURS * 60 * 60 * 1000) {
+      if (forceSignOutHours && hiddenFor > forceSignOutHours * 60 * 60 * 1000) {
         onForceSignOut?.()
         return
       }
-      if (hiddenFor > BACKGROUND_LOCK_MINUTES * 60 * 1000) {
+      if (hiddenFor > backgroundMinutes * 60 * 1000) {
         lock()
       } else {
         handleActivity()

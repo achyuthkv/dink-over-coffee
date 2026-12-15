@@ -1,7 +1,9 @@
-const STORAGE_KEY = 'doc_admin_biometric_enabled'
+// Set per device and per area: the organizer dashboard ('admin') and the
+// host app ('host') each have their own switch.
+const keyFor = (area = 'admin') => `doc_${area}_biometric_enabled`
 
-export function isBiometricEnabled() {
-  return localStorage.getItem(STORAGE_KEY) === 'true'
+export function isBiometricEnabled(area = 'admin') {
+  try { return localStorage.getItem(keyFor(area)) === 'true' } catch { return false }
 }
 
 export async function isBiometricAvailable() {
@@ -24,17 +26,17 @@ function randomBytes(length) {
  * "is the device owner physically present" gate in front of the Supabase
  * session that's already persisted in this browser.
  */
-export async function registerBiometric(email) {
+export async function registerBiometric(email, area = 'admin') {
   const publicKey = {
     challenge: randomBytes(32),
-    rp: { name: 'Dink Over Coffee Admin', id: window.location.hostname },
+    rp: { name: area === 'host' ? 'Dink Over Coffee Ladders' : 'Dink Over Coffee Admin', id: window.location.hostname },
     user: { id: randomBytes(16), name: email || 'organizer', displayName: email || 'Organizer' },
     pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
     authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'required' },
     timeout: 60000
   }
   await navigator.credentials.create({ publicKey })
-  localStorage.setItem(STORAGE_KEY, 'true')
+  localStorage.setItem(keyFor(area), 'true')
 }
 
 export async function verifyBiometric() {
@@ -48,6 +50,6 @@ export async function verifyBiometric() {
   return true
 }
 
-export function disableBiometric() {
-  localStorage.removeItem(STORAGE_KEY)
+export function disableBiometric(area = 'admin') {
+  localStorage.removeItem(keyFor(area))
 }

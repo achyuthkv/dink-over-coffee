@@ -3,6 +3,7 @@ import { supabase } from '../supabase.js'
 import { communityUrl } from '../lib/communities.js'
 import { whatsappUrl } from '../lib/share.js'
 import { HostShell, Field, Notice, CopyButton, Section } from './ui.jsx'
+import LockSetting from './LockSetting.jsx'
 
 // Club settings: the club's details, and who runs it. Owners invite
 // organisers by email, remove them and hand over ownership; organisers
@@ -11,7 +12,7 @@ import { HostShell, Field, Notice, CopyButton, Section } from './ui.jsx'
 
 const ROLE = { owner: 'Owner', host: 'Organiser' }
 
-export default function ClubSettings({ community: c, userId, isOrganizer, onBack, onSignOut, onChanged, onLeft }) {
+export default function ClubSettings({ community: c, userId, email, lock, isOrganizer, onBack, onSignOut, onChanged, onLeft }) {
   const [people, setPeople] = useState(null)
   const [error, setError] = useState(null)
 
@@ -41,6 +42,7 @@ export default function ClubSettings({ community: c, userId, isOrganizer, onBack
             : <People people={people} userId={userId} canManage={canManage} community={c} onChanged={load} onLeft={onLeft} />}
           {canManage && <Invite community={c} onInvited={load} />}
         </Section>
+        {lock && <LockSetting email={email} on={lock.on} onChange={lock.set} />}
       </div>
     </HostShell>
   )
