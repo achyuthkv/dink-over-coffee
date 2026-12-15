@@ -60,7 +60,7 @@ function buildHtml(session, body) {
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;">
 
 <tr><td align="center" style="padding-bottom:32px;">
-<img src="https://dinkovercoffee.com/logo-full.svg" alt="Dink Over Coffee" width="160" style="display:block;" />
+<img src="https://www.dinkovercoffee.com/email/logo.png" alt="Dink Over Coffee" width="160" height="119" style="display:block;" />
 </td></tr>
 
 <tr><td style="background-color:#ffffff;border-radius:16px;border:1px solid #e8f5f0;overflow:hidden;">

@@ -15,7 +15,7 @@ envContent.split('\n').forEach(line => {
 
 const routes = {};
 async function loadRoutes() {
-  const files = ['sessions', 'players', 'register', 'waitlist', 'create-order', 'confirm-payment', 'send-email', 'waiver', 'shop', 'live'];
+  const files = ['sessions', 'players', 'register', 'waitlist', 'create-order', 'confirm-payment', 'send-email', 'waiver', 'shop', 'live', 'host-request'];
   for (const f of files) {
     const mod = await import(`./${f}.js`);
     routes[f] = mod.default;

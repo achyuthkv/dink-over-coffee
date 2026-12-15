@@ -1,3 +1,5 @@
+// First: moves auth email landings to the right page before anything reads the address.
+import './lib/authLanding.js'
 import React, { lazy, Suspense } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
