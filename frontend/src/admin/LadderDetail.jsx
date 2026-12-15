@@ -6,6 +6,7 @@ import {
 } from '../lib/ladder.js'
 import { useLadder, namesOf, fmtEventDate, StandingsTable } from '../components/ladder/parts.jsx'
 import { AdminShell, STATUS, importEntries } from './Ladders.jsx'
+import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
 import { FAME_BUCKET, famePhotoUrl, shrinkPhoto } from '../lib/photo.js'
 
 const MINUTES_PER_ROUND = 15
@@ -577,14 +578,14 @@ function Extras({ event, players, fixtures, locked, setMsg, onDeleted }) {
       const p = byId.get(pid); const src = p && dupr.get(p.source_player_id)
       return (src && (p.is_partner ? src.partner_dupr_id : src.dupr_id)) || ''
     }
-    const nm = (pid) => byId.get(pid)?.name || ''
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
-    const head = ['Date', 'Round', 'Court', 'Team A player 1', 'DUPR ID', 'Team A player 2', 'DUPR ID', 'Team B player 1', 'DUPR ID', 'Team B player 2', 'DUPR ID', 'Team A score', 'Team B score']
-    const lines = done.map(f => [event.event_date, f.round, f.court, nm(f.a1), id(f.a1), nm(f.a2), id(f.a2), nm(f.b1), id(f.b1), nm(f.b2), id(f.b2), f.score_a, f.score_b])
-    const csv = [head, ...lines].map(r => r.map(q).join(',')).join('\n')
+    const csv = buildDuprCsv({ event, players, fixtures, duprId: id })
+    const missing = missingDuprIds({ players, fixtures, duprId: id })
+    setMsg(missing.length
+      ? { kind: 'error', text: `Downloaded, but DUPR IDs are missing for ${missing.join(', ')}. Add them in the CSV before uploading.` }
+      : { kind: 'ok', text: `Downloaded ${done.length} matches in DUPR bulk-upload format.` })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }))
-    a.download = `${event.name.replace(/[^\w-]+/g, '_')}_${event.event_date || 'results'}.csv`
+    a.download = `${event.name.replace(/[^\w-]+/g, '_')}_${event.event_date || 'results'}_dupr.csv`
     a.click()
   }
 
@@ -597,7 +598,7 @@ function Extras({ event, players, fixtures, locked, setMsg, onDeleted }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 pt-6">
       <button className="btn-ghost min-h-[48px] px-5 text-sm font-bold uppercase tracking-[0.08em]" disabled={!done.length} onClick={download}>
-        Results CSV for DUPR
+        DUPR bulk upload CSV
       </button>
       <button className="text-sm font-bold text-error underline underline-offset-4 disabled:opacity-40" disabled={locked} title={locked ? 'Unlock the fixtures first' : ''} onClick={remove}>
         Delete ladder
