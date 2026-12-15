@@ -11,8 +11,9 @@ import Security from './Security.jsx'
 import Ladders from './Ladders.jsx'
 import Communities from './Communities.jsx'
 import ShareSessionModal from './ShareSessionModal.jsx'
+import AdminNav, { navItems, ICONS } from './AdminNav.jsx'
 
-function DateStrip({ selectedDate, onSelect, sessionDates }) {
+function DateStrip({ selectedDate, onSelect, sessionDates, onNew }) {
   const scrollRef = useRef(null)
   const selectedRef = useRef(null)
   const [viewMonth, setViewMonth] = useState(() => {
@@ -89,7 +90,7 @@ function DateStrip({ selectedDate, onSelect, sessionDates }) {
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-primary font-bold text-lg">Schedule</h1>
+        <h1 className="text-primary font-bold text-lg lg:text-2xl">Schedule</h1>
         <div className="flex items-center gap-1">
           {!isCurrentMonth && (
             <button onClick={goToToday} className="text-2xs text-interactive font-medium px-2 py-1 rounded-full active:opacity-70 transition mr-1">
@@ -103,9 +104,14 @@ function DateStrip({ selectedDate, onSelect, sessionDates }) {
           <button onClick={nextMonth} className="w-7 h-7 flex items-center justify-center rounded-full text-muted active:bg-bg transition">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
+          {/* Wide screens: the new-session button sits here instead of floating. */}
+          <button onClick={onNew} className="btn-primary ml-4 hidden lg:inline-flex items-center gap-2 px-5 text-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New session
+          </button>
         </div>
       </div>
-      <div ref={scrollRef} className="flex gap-1.5 overflow-x-auto pb-2 scrollbar-hide -mx-5 px-5">
+      <div ref={scrollRef} className="flex gap-1.5 overflow-x-auto pb-2 scrollbar-hide -mx-5 px-5 lg:mx-0 lg:px-0">
         {days.map(d => {
           const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
           const isSelected = ds === selectedDate
@@ -142,8 +148,10 @@ function DateStrip({ selectedDate, onSelect, sessionDates }) {
   )
 }
 
-function ManageMenu({ open, onClose, items, onLogout }) {
+// The phone menu: every section but the schedule (the home screen).
+function ManageMenu({ open, onClose, pending, onGo, onLogout }) {
   if (!open) return null
+  const items = navItems(pending).filter(i => i.id !== 'schedule')
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
@@ -151,13 +159,13 @@ function ManageMenu({ open, onClose, items, onLogout }) {
         <div className="py-1.5">
           {items.map(item => (
             <button
-              key={item.label}
-              onClick={() => { item.onClick(); onClose() }}
+              key={item.id}
+              onClick={() => { onGo(item.id); onClose() }}
               className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-primary active:bg-bg transition"
             >
-              <span className="w-7 h-7 rounded-full bg-interactive/10 text-interactive flex items-center justify-center shrink-0">{item.icon}</span>
+              <span className="w-7 h-7 rounded-full bg-interactive/10 text-interactive flex items-center justify-center shrink-0">{ICONS[item.id]}</span>
               <span className="flex-1 min-w-0">
-                <span className="block font-medium truncate">{item.label}</span>
+                <span className="block font-medium truncate">{item.badge ? `${item.label} (${item.badge})` : item.label}</span>
                 {item.hint && <span className="block text-2xs text-muted truncate">{item.hint}</span>}
               </span>
             </button>
@@ -168,9 +176,7 @@ function ManageMenu({ open, onClose, items, onLogout }) {
             onClick={() => { onLogout(); onClose() }}
             className="w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm text-muted active:bg-bg transition"
           >
-            <span className="w-7 h-7 rounded-full bg-bg flex items-center justify-center shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-            </span>
+            <span className="w-7 h-7 rounded-full bg-bg flex items-center justify-center shrink-0">{ICONS.logout}</span>
             <span className="font-medium">Log out</span>
           </button>
         </div>
@@ -179,7 +185,7 @@ function ManageMenu({ open, onClose, items, onLogout }) {
   )
 }
 
-function SessionCard({ session, playerCount, paidCount, onViewPlayers, onEdit, onDuplicate, onToggleActive, onDelete, onExport, onShare }) {
+function SessionCard({ session, showDate, playerCount, paidCount, onViewPlayers, onEdit, onDuplicate, onToggleActive, onDelete, onExport, onShare }) {
   const [expanded, setExpanded] = useState(false)
   const total = Number(session.max_slots || 0)
 
@@ -192,7 +198,10 @@ function SessionCard({ session, playerCount, paidCount, onViewPlayers, onEdit, o
       >
         <div className="flex items-start justify-between">
           <div className="min-w-0">
-            <div className="text-interactive font-bold text-base">{session.time}</div>
+            <div className="text-interactive font-bold text-base">
+              {showDate && session.date && <span>{new Date(session.date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · </span>}
+              {session.time}
+            </div>
             <div className="text-primary font-semibold text-sm mt-0.5 truncate">{session.title || session.venue}</div>
           </div>
           <div className="text-right shrink-0 ml-3">
@@ -281,15 +290,8 @@ export default function Dashboard() {
   })
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [deletePlayerCount, setDeletePlayerCount] = useState(0)
-  const [showUpi, setShowUpi] = useState(false)
-  const [showWaivers, setShowWaivers] = useState(false)
-  const [showFinances, setShowFinances] = useState(false)
-  const [showVenues, setShowVenues] = useState(false)
-  const [showAllSessions, setShowAllSessions] = useState(false)
-  const [showShopOrders, setShowShopOrders] = useState(false)
-  const [showSecurity, setShowSecurity] = useState(false)
-  const [showLadders, setShowLadders] = useState(false)
-  const [showCommunities, setShowCommunities] = useState(false)
+  // The section shown: one of the AdminNav ids.
+  const [view, setView] = useState('schedule')
   const [pendingCommunities, setPendingCommunities] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sharing, setSharing] = useState(null)
@@ -324,7 +326,7 @@ export default function Dashboard() {
   useEffect(() => {
     supabase.from('communities').select('id', { count: 'exact', head: true }).eq('status', 'pending')
       .then(({ count }) => setPendingCommunities(count || 0))
-  }, [showCommunities])
+  }, [view])
 
   const sessionDates = useMemo(() => {
     const set = new Set()
@@ -412,90 +414,74 @@ export default function Dashboard() {
     await supabase.auth.signOut()
   }
 
-  if (showFinances) {
-    return <Finances onBack={() => setShowFinances(false)} />
+  function go(id) {
+    setView(id); setViewPlayers(null); setShowForm(false); setEditing(null); setMenuOpen(false)
+    window.scrollTo(0, 0)
   }
-
-  if (showWaivers) {
-    return <Waivers onBack={() => setShowWaivers(false)} />
-  }
-
-  if (showVenues) {
-    return <Venues onBack={() => setShowVenues(false)} />
-  }
-
-  if (showUpi) {
-    return <UpiAccounts onBack={() => setShowUpi(false)} />
-  }
-
-  if (showShopOrders) {
-    return <ShopOrders onBack={() => setShowShopOrders(false)} />
-  }
-
-  if (showSecurity) {
-    return <Security onBack={() => setShowSecurity(false)} />
-  }
-
-  if (showLadders) {
-    return <Ladders onBack={() => setShowLadders(false)} />
-  }
-
-  if (showCommunities) {
-    return <Communities onBack={() => setShowCommunities(false)} />
-  }
-
-  if (viewPlayers) {
-    return <PlayerList session={viewPlayers} onBack={() => setViewPlayers(null)} />
-  }
-
-  if (showForm) {
-    return <SessionForm session={editing} onSave={handleSaved} onCancel={() => { setShowForm(false); setEditing(null) }} />
-  }
-
-  if (showAllSessions) {
-    const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date))
+  const home = () => go('schedule')
+  const card = (s, showDate = false) => {
+    const counts = playerCounts[s.id] || { total: 0, paid: 0 }
     return (
-      <div className="min-h-screen bg-pattern">
-        {sharing && <ShareSessionModal sessionId={sharing.id} isNew={sharing.isNew} onClose={() => setSharing(null)} />}
-        <div className="max-w-xl mx-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-          <div className="flex items-center gap-3 mb-5">
-            <button onClick={() => setShowAllSessions(false)} className="w-9 h-9 flex items-center justify-center rounded-full border border-border text-muted active:bg-surface transition">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <h1 className="text-primary font-bold text-lg">All Sessions</h1>
-          </div>
-          <div className="space-y-2">
-            {sorted.map(s => {
-              const counts = playerCounts[s.id] || { total: 0, paid: 0 }
-              return (
-                <SessionCard
-                  key={s.id}
-                  session={s}
-                  playerCount={counts.total}
-                  paidCount={counts.paid}
-                  onViewPlayers={setViewPlayers}
-                  onEdit={handleEdit}
-                  onDuplicate={duplicateSession}
-                  onToggleActive={toggleActive}
-                  onDelete={deleteSession}
-                  onExport={exportCSV}
-                  onShare={s => setSharing({ id: s.id })}
-                />
-              )
-            })}
-          </div>
-        </div>
-      </div>
+      <SessionCard
+        key={s.id}
+        session={s}
+        showDate={showDate}
+        playerCount={counts.total}
+        paidCount={counts.paid}
+        onViewPlayers={setViewPlayers}
+        onEdit={handleEdit}
+        onDuplicate={duplicateSession}
+        onToggleActive={toggleActive}
+        onDelete={deleteSession}
+        onExport={exportCSV}
+        onShare={s => setSharing({ id: s.id })}
+      />
     )
   }
 
+  let page
+  if (viewPlayers) page = <PlayerList session={viewPlayers} onBack={() => setViewPlayers(null)} />
+  else if (showForm) page = <SessionForm session={editing} onSave={handleSaved} onCancel={() => { setShowForm(false); setEditing(null) }} />
+  else if (view === 'finances') page = <Finances onBack={home} />
+  else if (view === 'waivers') page = <Waivers onBack={home} />
+  else if (view === 'venues') page = <Venues onBack={home} />
+  else if (view === 'upi') page = <UpiAccounts onBack={home} />
+  else if (view === 'shop') page = <ShopOrders onBack={home} />
+  else if (view === 'security') page = <Security onBack={home} />
+  else if (view === 'ladders') page = <Ladders onBack={home} />
+  else if (view === 'communities') page = <Communities onBack={home} />
+  else if (view === 'all') page = (
+    <div className="min-h-screen bg-pattern">
+      <div className="max-w-xl lg:max-w-5xl mx-auto px-5 lg:px-10 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] lg:pt-10">
+        <div className="flex items-center gap-3 mb-5">
+          <button onClick={home} aria-label="Back" className="lg:hidden w-9 h-9 flex items-center justify-center rounded-full border border-border text-muted active:bg-surface transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h1 className="text-primary font-bold text-lg lg:text-2xl">All Sessions</h1>
+        </div>
+        <div className="grid gap-2 lg:grid-cols-2 lg:gap-3 lg:items-start">
+          {[...sessions].sort((a, b) => b.date.localeCompare(a.date)).map(s => card(s, true))}
+        </div>
+      </div>
+    </div>
+  )
+  else page = schedulePage()
+
+  return (
+    <div className="lg:flex">
+      <AdminNav view={viewPlayers || showForm ? (view === 'all' ? 'all' : 'schedule') : view} onGo={go} pending={pendingCommunities} onLogout={handleLogout} />
+      <main className="min-w-0 flex-1">{page}</main>
+      {sharing && <ShareSessionModal sessionId={sharing.id} isNew={sharing.isNew} onClose={() => setSharing(null)} />}
+    </div>
+  )
+
+  function schedulePage() {
   return (
     <div className="min-h-screen bg-pattern">
-      {sharing && <ShareSessionModal sessionId={sharing.id} isNew={sharing.isNew} onClose={() => setSharing(null)} />}
-      <div className="max-w-xl mx-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <div className="max-w-xl lg:max-w-5xl mx-auto px-5 lg:px-10 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] lg:pt-10">
 
-        {/* Toolbar */}
-        <div className="flex items-center justify-end gap-2 mb-4 relative">
+        {/* Toolbar: the menu on phones; wide screens have the side navigation. */}
+        <div className="flex items-center justify-end gap-2 mb-4 relative lg:hidden">
           <button
             onClick={() => setMenuOpen(v => !v)}
             aria-label={pendingCommunities ? `Manage, ${pendingCommunities} community request${pendingCommunities > 1 ? "s" : ""} waiting` : "Manage"}
@@ -509,49 +495,13 @@ export default function Dashboard() {
             open={menuOpen}
             onClose={() => setMenuOpen(false)}
             onLogout={handleLogout}
-            items={[
-              {
-                label: 'Shop Orders', hint: 'View, ship, and manage orders', onClick: () => setShowShopOrders(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-              },
-              {
-                label: 'DUPR Ladder', hint: 'Rotating-partner fixtures and live scores', onClick: () => setShowLadders(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg>
-              },
-              {
-                label: pendingCommunities ? `Communities (${pendingCommunities})` : 'Communities', hint: pendingCommunities ? `${pendingCommunities} waiting for approval` : 'Approve groups running their own ladders', onClick: () => setShowCommunities(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              },
-              {
-                label: 'All Sessions', hint: 'Every session, past and upcoming', onClick: () => setShowAllSessions(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-              },
-              {
-                label: 'Finances', hint: 'Revenue and expenses', onClick: () => setShowFinances(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-              },
-              {
-                label: 'Payment Methods', hint: 'UPI accounts for checkout', onClick: () => setShowUpi(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-              },
-              {
-                label: 'Waivers', hint: 'Signed liability waivers', onClick: () => setShowWaivers(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-              },
-              {
-                label: 'Venues', hint: 'Court locations', onClick: () => setShowVenues(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              },
-              {
-                label: 'Security', hint: 'Auto-lock and biometric unlock', onClick: () => setShowSecurity(true),
-                icon: <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              }
-            ]}
+            pending={pendingCommunities}
+            onGo={go}
           />
         </div>
 
         {/* Date strip */}
-        <DateStrip selectedDate={selectedDate} onSelect={setSelectedDate} sessionDates={sessionDates} />
+        <DateStrip selectedDate={selectedDate} onSelect={setSelectedDate} sessionDates={sessionDates} onNew={handleNew} />
 
         {loading && <p className="text-muted text-sm text-center py-8">Loading...</p>}
 
@@ -575,25 +525,8 @@ export default function Dashboard() {
               </div>
             )}
 
-            <div className="space-y-3">
-              {activeDaySessions.map(s => {
-                const counts = playerCounts[s.id] || { total: 0, paid: 0 }
-                return (
-                  <SessionCard
-                    key={s.id}
-                    session={s}
-                    playerCount={counts.total}
-                    paidCount={counts.paid}
-                    onViewPlayers={setViewPlayers}
-                    onEdit={handleEdit}
-                    onDuplicate={duplicateSession}
-                    onToggleActive={toggleActive}
-                    onDelete={deleteSession}
-                    onExport={exportCSV}
-                  onShare={s => setSharing({ id: s.id })}
-                  />
-                )
-              })}
+            <div className="grid gap-3 lg:grid-cols-2 lg:items-start">
+              {activeDaySessions.map(s => card(s))}
             </div>
 
             {inactiveDaySessions.length > 0 && (
@@ -602,34 +535,18 @@ export default function Dashboard() {
                   <span className="text-2xs font-semibold text-muted uppercase tracking-wider">Inactive</span>
                   <span className="text-2xs text-muted">{inactiveDaySessions.length}</span>
                 </div>
-                <div className="space-y-3 opacity-60">
-                  {inactiveDaySessions.map(s => {
-                    const counts = playerCounts[s.id] || { total: 0, paid: 0 }
-                    return (
-                      <SessionCard
-                        key={s.id}
-                        session={s}
-                        playerCount={counts.total}
-                        paidCount={counts.paid}
-                        onViewPlayers={setViewPlayers}
-                        onEdit={handleEdit}
-                        onDuplicate={duplicateSession}
-                        onToggleActive={toggleActive}
-                        onDelete={deleteSession}
-                        onExport={exportCSV}
-                  onShare={s => setSharing({ id: s.id })}
-                      />
-                    )
-                  })}
+                <div className="grid gap-3 opacity-60 lg:grid-cols-2 lg:items-start">
+                  {inactiveDaySessions.map(s => card(s))}
                 </div>
               </>
             )}
 
             {/* New session FAB */}
             {daySessions.length > 0 && (
-              <div className="fixed bottom-6 right-6">
+              <div className="fixed bottom-6 right-6 lg:hidden">
                 <button
                   onClick={handleNew}
+                  aria-label="New session"
                   className="w-14 h-14 rounded-full bg-interactive text-inverse shadow-lg flex items-center justify-center active:scale-[.98] transition ease-spring"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -662,4 +579,5 @@ export default function Dashboard() {
       </div>
     </div>
   )
+  }
 }

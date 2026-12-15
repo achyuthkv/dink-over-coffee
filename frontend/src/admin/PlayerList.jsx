@@ -224,7 +224,7 @@ export default function PlayerList({ session, onBack }) {
 
   return (
     <div className="min-h-screen bg-pattern">
-      <div className="max-w-xl mx-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+      <div className="max-w-xl lg:max-w-4xl mx-auto px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] lg:px-10 lg:pt-10">
 
         {/* Header */}
         <div className="flex items-center gap-3 mb-5">
