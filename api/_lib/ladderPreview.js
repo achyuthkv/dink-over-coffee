@@ -4,10 +4,13 @@
 //   join    /join/:id?t=token   the sign-up link (token checked, any status)
 //   event   /c/:slug/:id        a club's event page (approved club, not draft)
 //   club    /c/:slug            a club's page (approved club)
+//   score   /score/:id?t=&court= a scoring link (event or court token checked)
+//   clubs   /clubs              the club directory
 //   ladders /ladders            the product page
 // Each returns { title, description, alt, card, stamp }, or null when the
 // link is not one we should describe (then the caller falls back to the
 // generic Ladders preview, never to anything private).
+import { createHash } from 'node:crypto';
 import supabase from './supabase.js';
 import { FORMATS } from '../../frontend/src/lib/formats.js';
 import { fmtClock } from '../../frontend/src/lib/clock.js';
@@ -36,6 +39,21 @@ export const LADDERS = {
   card: { eyebrow: 'For clubs and groups', title: 'Run your ladder here', note: 'built on our own courts', facts: ['Rotating', 'Americano', 'King of the Court', 'DUPR'], cta: 'Start free' },
   stamp: 'ladders-1',
 };
+
+export const CLUBS = {
+  title: 'Clubs on Ladders · Dink Over Coffee',
+  description: 'Pickleball clubs and groups running their ladders on Ladders: fixtures, live scores and results.',
+  alt: 'Clubs on Ladders',
+  card: { eyebrow: 'Ladders', title: 'Clubs using Ladders', note: 'find your people', facts: ['Live scores', 'Results', 'Sign-up links'], cta: 'See clubs →' },
+  stamp: 'clubs-1',
+};
+
+// Same as the database's ladder_court_token (migration 0022):
+// md5(token || ':court:' || n) read as a uuid.
+export function courtToken(token, court) {
+  const hex = createHash('md5').update(`${token}:court:${court}`).digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
 
 // ── Pure: rows in, preview out ───────────────────────────────────────────
 
@@ -70,6 +88,20 @@ export function eventPreview(event, club, count) {
   };
 }
 
+export function scorePreview(event, club, court) {
+  const where = court ? `Court ${court}` : 'All courts';
+  const open = event.score_link_on && event.status === 'live';
+  return {
+    title: `Scoring · ${where} · ${event.name}`,
+    description: open
+      ? `${club.name}. Tap your game on ${court ? `Court ${court}` : 'any court'} and enter the score. No sign-in needed.`
+      : `${club.name}. This scoring link opens when the event is Live.`,
+    alt: `Scoring link for ${where}, ${event.name}`,
+    card: { eyebrow: club.name, title: event.name, note: 'game on!', meta: whenWhere(event), pill: where.toUpperCase(), facts: [open ? 'Scoring open' : 'Opens when Live', 'No sign-in'], cta: 'Enter scores →' },
+    stamp: `s${event.id.slice(0, 8)}-${court || 0}${open ? 'o' : 'c'}`,
+  };
+}
+
 export function clubPreview(club, eventCount) {
   return {
     title: `${club.name} · Ladders`,
@@ -82,7 +114,7 @@ export function clubPreview(club, eventCount) {
 
 // ── Loaders ──────────────────────────────────────────────────────────────
 
-const EVENT_COLS = 'id, name, event_date, start_time, end_time, venue, format, courts, is_dupr, status, signup_open, community_id, communities!inner(name, slug, city, status)';
+const EVENT_COLS = 'id, name, event_date, start_time, end_time, venue, format, courts, is_dupr, status, signup_open, score_link_on, community_id, communities!inner(name, slug, city, status)';
 
 async function rosterCount(eventId) {
   const [{ data: players }, { data: signups }] = await Promise.all([
@@ -94,8 +126,23 @@ async function rosterCount(eventId) {
   return active + waiting;
 }
 
-export async function loadPreview({ kind, id, slug, token }) {
+export async function loadPreview({ kind, id, slug, token, court }) {
   if (kind === 'ladders') return LADDERS;
+  if (kind === 'clubs') return CLUBS;
+
+  if (kind === 'score') {
+    if (!UUID.test(id || '') || !UUID.test(token || '')) return null;
+    const n = court == null || court === '' ? null : Number(court);
+    if (n != null && !(Number.isInteger(n) && n >= 1 && n <= 99)) return null;
+    const [{ data: event }, { data: link }] = await Promise.all([
+      supabase.from('ladder_events').select(EVENT_COLS).eq('id', id).maybeSingle(),
+      supabase.from('ladder_event_links').select('score_token').eq('event_id', id).maybeSingle(),
+    ]);
+    if (!event || !link?.score_token) return null;
+    const ok = n ? token === courtToken(link.score_token, n) || token === link.score_token : token === link.score_token;
+    if (!ok) return null;
+    return scorePreview(event, event.communities, n);
+  }
 
   if (kind === 'join') {
     if (!UUID.test(id || '') || !UUID.test(token || '')) return null;
