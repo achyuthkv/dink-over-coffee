@@ -6,6 +6,7 @@ import { computeLadderStandings, currentRound } from '../lib/ladder.js'
 import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium, GameCard } from './ladder/parts.jsx'
 import { LoadingNote, Skeleton } from './brand.jsx'
 import { renderLadderCard } from '../lib/shareImage.js'
+import { FORMATS } from '../lib/formats.js'
 
 // Finished ladders stay on the Live page for a few days so people can
 // look up their results.
@@ -20,8 +21,24 @@ function isoDaysAgo(days) {
 export default function LiveTab() {
   const [events, setEvents] = useState(null) // null = loading
   const [activeId, setActiveId] = useState(null)
+  const [others, setOthers] = useState([])
+
+  // Other clubs' live events: a short list of links to their own event
+  // pages, kept below ours so this page stays our members' scoreboard.
+  async function loadOthers() {
+    const { data, error } = await supabase
+      .from('ladder_events')
+      .select('id, name, format, is_dupr, venue, communities!inner(slug, name, city, status), ladder_players(count)')
+      .eq('status', 'live')
+      .eq('communities.status', 'approved')
+      .neq('communities.slug', DOC_COMMUNITY)
+      .order('created_at', { ascending: false })
+      .limit(6)
+    setOthers(error ? [] : data || [])
+  }
 
   async function load() {
+    loadOthers()
     const { data, error } = await supabase
       .from('ladder_events')
       .select('*, communities!inner(slug)')
@@ -58,17 +75,18 @@ export default function LiveTab() {
   }
 
   if (!events.length) {
-    return (
+    const empty = (
       <div className="overflow-hidden rounded-[28px] border-[1.5px] border-border bg-surface">
         <img src="/photos/paddle-hit.jpg" alt="" className="aspect-[16/9] w-full object-cover" />
         <div className="px-6 py-6 text-center">
           <p className="hand -rotate-2 text-[1.9rem] text-coffee">warming up for the next one</p>
-          <h1 className="mt-1 heading-md text-primary">Nothing live right now</h1>
-          <p className="mt-2 text-[15px] leading-7 text-muted">Fixtures, scores and the points table show up here on DUPR ladder days. Meanwhile, there&apos;s a session this week.</p>
+          <h1 className="mt-1 heading-md text-primary">{others.length ? 'No Dink Over Coffee ladder on right now' : 'Nothing live right now'}</h1>
+          <p className="mt-2 text-[15px] leading-7 text-muted">Fixtures, scores and the points table show up here on our ladder days. Meanwhile, there&apos;s a session this week.</p>
           <Link to="/events" className="btn-primary mt-5">Book a session</Link>
         </div>
       </div>
     )
+    return others.length ? <div className="space-y-10">{empty}<OtherClubsLive events={others} /></div> : empty
   }
 
   const event = events.find(e => e.id === activeId) || events[0]
@@ -90,7 +108,35 @@ export default function LiveTab() {
         </div>
       )}
       <LadderLive key={event.id} event={event} />
+      {others.length > 0 && <OtherClubsLive events={others} className="border-t-[1.5px] border-border pt-8" />}
     </div>
+  )
+}
+
+function OtherClubsLive({ events, className = '' }) {
+  return (
+    <section aria-labelledby="other-clubs" className={className}>
+      <p className="eyebrow text-secondary">Ladders</p>
+      <h2 id="other-clubs" className="heading-md mt-1 text-primary">Live at other clubs</h2>
+      <p className="mt-1 text-sm text-muted">Groups running their ladders on Dink Over Coffee.</p>
+      <div className="mt-4 grid gap-3">
+        {events.map(e => {
+          const club = e.communities
+          const count = e.ladder_players?.[0]?.count ?? 0
+          return (
+            <Link key={e.id} to={`/c/${club.slug}/${e.id}`} className="card flex items-center justify-between gap-3 transition hover:border-border-strong">
+              <span className="min-w-0">
+                <span className="block truncate text-xs font-extrabold uppercase tracking-[0.08em] text-secondary">{club.name}{club.city ? ` · ${club.city}` : ''}</span>
+                <span className="mt-0.5 block truncate text-[15px] font-extrabold text-primary">{e.name}</span>
+                <span className="mt-0.5 block truncate text-sm text-muted">{[FORMATS[e.format]?.short, e.is_dupr ? 'DUPR' : null, `${count} players`].filter(Boolean).join(' · ')}</span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />Live</span>
+            </Link>
+          )
+        })}
+      </div>
+      <p className="mt-4 text-sm text-muted">Run one for your group? <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Ladders is free</Link></p>
+    </section>
   )
 }
 
@@ -141,7 +187,7 @@ function LadderLive({ event }) {
             : <span className="rounded-full bg-interactive px-3 py-1 text-xs font-extrabold uppercase tracking-[0.1em] text-inverse">Final</span>}
         </div>
         <p className="mt-2 text-[15px] text-muted">{meta}</p>
-        <p className="mt-1 text-sm text-muted">DUPR · rotating partners — everyone plays with and against everyone.</p>
+        <p className="mt-1 text-sm text-muted">{[event.is_dupr ? 'DUPR' : null, FORMATS[event.format]?.label].filter(Boolean).join(' · ')}</p>
         {!loading && anyScores && (
           <button type="button" onClick={() => setSharing(true)} className="btn-ghost mt-4 inline-flex min-h-[44px] items-center gap-2">
             <ShareIcon /> {final ? 'Share results' : 'Share standings'}
