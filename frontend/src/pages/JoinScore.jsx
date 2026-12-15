@@ -4,7 +4,7 @@ import { supabase } from '../supabase.js'
 import { FORMATS } from '../lib/formats.js'
 import { currentRound } from '../lib/ladder.js'
 import { useLadder, namesOf, fmtEventDate, GameCard } from '../components/ladder/parts.jsx'
-import { ScoreEntry } from '../host/HostEvent.jsx'
+import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
 import { PublicShell } from './Community.jsx'
 import { CourtLines } from '../components/brand.jsx'
 
@@ -108,6 +108,7 @@ export function ScorePage() {
   const round = currentRound(fixtures)
   const open1 = fixtures.filter(f => f.status !== 'completed')
   const recent = fixtures.filter(f => f.status === 'completed' && f.round >= (round ?? Infinity) - 1)
+  const openFixture = fixtures.find(f => f.id === open)
   const save = (f, a, b) => supabase.rpc('ladder_score_by_link', { p_event: eventId, p_token: token, p_fixture: f.id, p_a: a, p_b: b })
 
   return (
@@ -123,11 +124,9 @@ export function ScorePage() {
           <h2 className="text-sm font-extrabold uppercase tracking-[0.1em] text-primary">Round {r}{r === round && <span className="text-[11px] tracking-[0.08em] text-secondary"> · now</span>}</h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {open1.filter(f => f.round === r).map(f => (
-              open === f.id
-                ? <ScoreEntry key={f.id} fixture={f} event={event} names={names} save={save} onClose={() => setOpen(null)} onSaved={() => { setOpen(null); setSaved(`Saved round ${f.round}, court ${f.court}.`); reload() }} />
-                : <button key={f.id} className="rounded-[24px] text-left" onClick={() => { setOpen(f.id); setSaved(null) }} aria-label={`Enter score, round ${f.round} court ${f.court}`}>
-                    <GameCard fixture={f} names={names} cta="Tap to score" />
-                  </button>
+              <button key={f.id} className="rounded-[24px] text-left" onClick={() => { setOpen(f.id); setSaved(null) }} aria-label={`Enter score, round ${f.round} court ${f.court}`}>
+                <GameCard fixture={f} names={names} cta="Tap to score" />
+              </button>
             ))}
           </div>
         </section>
@@ -138,6 +137,12 @@ export function ScorePage() {
           <p className="mt-1 text-sm text-muted">A mistake? Ask the organizer to fix it.</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">{recent.slice(-6).reverse().map(f => <GameCard key={f.id} fixture={f} names={names} />)}</div>
         </>
+      )}
+      {openFixture && (
+        <ScoreSheet key={openFixture.id} fixture={openFixture} names={names} save={save} canClear={false}
+          format={event.format} pointsTotal={event.points_total} dupr={event.is_dupr}
+          onClose={() => setOpen(null)}
+          onSaved={() => { setOpen(null); setSaved(`Saved round ${openFixture.round}, court ${openFixture.court}.`); reload() }} />
       )}
       <Link to={`/c/${event.communities.slug}/${event.id}`} className="btn-ghost mt-8 inline-flex min-h-[44px] px-5 text-sm font-bold">See standings</Link>
     </PublicShell>

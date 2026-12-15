@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../supabase.js'
 import {
-  FORMATS, planEvent, generateDraw, kotcNextRound, standings, scoreError,
+  FORMATS, planEvent, generateDraw, kotcNextRound, standings,
   americanoTarget, GAME_MINUTES
 } from '../lib/formats.js'
 import { parseRoster, freshRows, rowsFromSignups, teamsFromRoster, sitOutsByRound } from '../lib/roster.js'
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
 import { eventUrl, signupUrl, scoreUrl } from '../lib/communities.js'
 import { useLadder, namesOf, fmtEventDate, GameCard, StandingsTable } from '../components/ladder/parts.jsx'
+import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
 import { HostShell, Field, Notice, CopyButton, Toggle, Section } from './ui.jsx'
 
 const FORMAT_ORDER = ['rotating', 'americano', 'kotc', 'doubles', 'singles']
@@ -438,15 +439,10 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
   const sitOuts = useMemo(() => sitOutsByRound(players, fixtures), [players, fixtures])
   const rounds = [...new Set(fixtures.map(f => f.round))].sort((a, b) => b - a) // newest first
   const [open, setOpen] = useState(null)
+  const openFixture = fixtures.find(f => f.id === open)
   const [busy, setBusy] = useState(false)
   const lastRound = rounds[0]
   const left = fixtures.filter(f => f.round === lastRound && f.status !== 'completed').length
-
-  // The next unscored game after `f`, in round then court order.
-  const nextAfter = (f) => fixtures
-    .filter(x => x.status !== 'completed' && x.id !== f.id)
-    .sort((a, b) => a.round - b.round || a.court - b.court)
-    .find(x => x.round > f.round || (x.round === f.round && x.court > f.court))?.id ?? null
 
   async function nextRound() {
     setBusy(true)
@@ -492,17 +488,20 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
             {sitOuts.get(r)?.length > 0 && <p className="-mt-1 mb-2 text-sm text-muted">Sitting out: {sitOuts.get(r).join(', ')}</p>}
             <div className="grid gap-3 sm:grid-cols-2">
               {fixtures.filter(f => f.round === r).map(f => (
-                open === f.id
-                  ? <ScoreEntry key={f.id} fixture={f} event={event} names={names} onClose={() => setOpen(null)} fail={fail}
-                      onSaved={() => { setOpen(nextAfter(f)); reload() }} />
-                  : <button key={f.id} className="rounded-[24px] text-left" onClick={() => setOpen(f.id)} aria-label={`${f.status === 'completed' ? 'Change' : 'Enter'} score, round ${r} court ${f.court}`}>
-                      <GameCard fixture={f} names={names} cta={f.status === 'completed' ? null : 'Enter score'} />
-                    </button>
+                <button key={f.id} className="rounded-[24px] text-left" onClick={() => setOpen(f.id)} aria-label={`${f.status === 'completed' ? 'Edit' : 'Enter'} score, round ${r} court ${f.court}`}>
+                  <GameCard fixture={f} names={names} cta={f.status === 'completed' ? null : 'Tap to score'} />
+                </button>
               ))}
             </div>
           </section>
         ))}
       </div>
+
+      {openFixture && (
+        <ScoreSheet key={`${openFixture.id}-${openFixture.updated_at}`} fixture={openFixture} names={names}
+          format={event.format} pointsTotal={event.points_total} dupr={event.is_dupr}
+          onClose={() => setOpen(null)} onSaved={() => { setOpen(null); reload() }} />
+      )}
 
       <section className="card">
         <h2 className="mb-3 text-lg font-extrabold tracking-tight text-primary">Standings</h2>
@@ -510,53 +509,6 @@ function Play({ event, community, players, fixtures, links, patch, reload, fail 
         {fmt.rankBy === 'court' && <p className="mt-2 text-xs text-muted">Court points: a win on court 1 of {event.courts} is worth {event.courts}, on the bottom court 1.</p>}
       </section>
     </>
-  )
-}
-
-// Score entry, shared with the public scoring page (which passes `save`).
-export function ScoreEntry({ fixture: f, event, names, onClose, onSaved, fail, save }) {
-  const [a, setA] = useState(f.score_a ?? '')
-  const [b, setB] = useState(f.score_b ?? '')
-  const [err, setErr] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const n = (id) => names.get(id) || 'Player'
-  const sideA = [f.a1, f.a2].filter(Boolean).map(n).join(' & ')
-  const sideB = [f.b1, f.b2].filter(Boolean).map(n).join(' & ')
-  const digits = (v) => v.replace(/\D/g, '').slice(0, 2)
-
-  async function submit(e) {
-    e.preventDefault()
-    if (a === '' || b === '') { setErr('Enter both scores.'); return }
-    const x = Number(a), y = Number(b)
-    const msg = scoreError(event.format, x, y, { pointsTotal: event.points_total, dupr: event.is_dupr })
-    if (msg) { setErr(msg); return }
-    setBusy(true)
-    const { error } = save ? await save(f, x, y) : await supabase.from('ladder_fixtures').update({ score_a: x, score_b: y, status: 'completed' }).eq('id', f.id)
-    setBusy(false)
-    if (error) setErr(error.message); else onSaved()
-  }
-  async function clearScore() {
-    const { error } = await supabase.from('ladder_fixtures').update({ score_a: null, score_b: null, status: 'scheduled' }).eq('id', f.id)
-    if (error) fail(error); else onSaved()
-  }
-  const box = 'mt-1.5 w-full rounded-2xl border-[1.5px] border-border-strong bg-bg px-4 py-3 text-center text-[2rem] font-black leading-none tabular-nums text-primary focus:outline-none focus:ring-2 focus:ring-interactive'
-  return (
-    <form onSubmit={submit} className="rounded-[24px] border-[1.5px] border-border-strong bg-surface px-5 py-4 sm:col-span-2">
-      <p className="eyebrow mb-3 text-secondary">Round {f.round} · Court {f.court}</p>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block min-w-0"><span className="block truncate text-sm font-bold text-primary">{sideA}</span>
-          <input autoFocus inputMode="numeric" pattern="[0-9]*" className={box} value={a} onChange={e => setA(digits(e.target.value))} aria-label={`${sideA} score`} /></label>
-        <label className="block min-w-0"><span className="block truncate text-sm font-bold text-primary">{sideB}</span>
-          <input inputMode="numeric" pattern="[0-9]*" className={box} value={b} onChange={e => setB(digits(e.target.value))} aria-label={`${sideB} score`} /></label>
-      </div>
-      {event.format === 'americano' && event.points_total && <p className="mt-2 text-xs text-muted">The two scores add up to {event.points_total}.</p>}
-      {err && <p role="alert" className="mt-2 text-sm text-error">{err}</p>}
-      <div className="mt-4 flex items-center gap-4">
-        <button className="btn-primary min-h-[48px] flex-1" disabled={busy}>{busy ? 'Saving…' : 'Save score'}</button>
-        <button type="button" className="min-h-[44px] text-sm font-bold text-muted underline underline-offset-4" onClick={onClose}>Cancel</button>
-        {f.status === 'completed' && !save && <button type="button" className="min-h-[44px] text-sm font-bold text-error underline underline-offset-4" onClick={clearScore}>Clear</button>}
-      </div>
-    </form>
   )
 }
 
