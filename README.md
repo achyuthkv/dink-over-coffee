@@ -100,6 +100,8 @@ VITE_CASHFREE_MODE=sandbox
 VITE_SUPPORT_PHONE=
 ```
 
+`VITE_GOOGLE_CLIENT_ID` is optional: set it to show "Continue with Google" on the host sign-in screen (see `docs/auth-email-setup.md`, section 5).
+
 ### 5. Install and run locally
 
 ```bash

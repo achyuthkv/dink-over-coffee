@@ -7,6 +7,7 @@ import { HostShell, Field, Notice, CopyButton } from './ui.jsx'
 import HostEvent from './HostEvent.jsx'
 import ClubSettings from './ClubSettings.jsx'
 import { LINK_ERROR_KEY } from '../lib/authLanding.js'
+import GoogleButton from './GoogleButton.jsx'
 
 // /host: where other communities run their ladders. Anyone can make an
 // account and ask for a community; it stays pending (private) until a
@@ -81,6 +82,7 @@ function HostAuth() {
                   className={`min-h-[44px] rounded-full text-sm font-bold ${mode === m ? 'bg-interactive text-inverse' : 'border-[1.5px] border-border text-primary'}`}>{l}</button>
               ))}
             </div>
+            {mode !== 'reset' && <GoogleButton onError={setError} />}
             <Field label="Email"><input type="email" required autoComplete="email" className="input" value={email} onChange={e => setEmail(e.target.value)} /></Field>
             {mode !== 'reset' && (
               <Field label="Password" hint={mode === 'signup' ? 'At least 8 characters' : null}>
