@@ -34,7 +34,7 @@ export const FORMATS = {
     blurb: 'New partner every game. Ranked by wins, then point difference.'
   },
   americano: {
-    short: 'Americano', label: 'Americano', perSide: 2, rankBy: 'points', allowTies: true,
+    short: 'Americano', label: 'Americano', perSide: 2, rankBy: 'points',
     blurb: 'Rotating partners, every point counts. Ranked by total points scored.'
   },
   kotc: {
@@ -60,12 +60,10 @@ function shuffle(list, rand) {
 // Rough minutes for one game, by how it's scored. Organizers can override.
 export const GAME_MINUTES = { 11: 15, 15: 20, 21: 25 }
 export const CHANGEOVER_MINUTES = 2
-// Americano games are to a points total; about 35 seconds a rally point.
-export const MINUTES_PER_RALLY_POINT = 0.6
 
-// Minutes one game takes for an event: from the points total in Americano,
-// otherwise the host's setting (15 for a game to 11).
-export const eventGameMinutes = (event) => (event.format === 'americano' && event.points_total ? Math.round(event.points_total * MINUTES_PER_RALLY_POINT) : (event.game_minutes || GAME_MINUTES[11]))
+// Minutes one game takes for an event: the host's setting, 15 for a
+// side-out game to 11.
+export const eventGameMinutes = (event) => event.game_minutes || GAME_MINUTES[11]
 export const eventSlotMinutes = (event) => eventGameMinutes(event) + CHANGEOVER_MINUTES
 
 // How many players a game takes, and how many "units" (players, or teams
@@ -120,12 +118,6 @@ export function planEvent({ format, units, courts, minutes, gameMinutes, changeo
   let best = null
   for (const o of options) if (!best || o.gamesEach > best.gamesEach) best = o
   return { options, recommended: best, slotMinutes: slot }
-}
-
-// Americano: the even points total that fits a round's playing time.
-export function americanoPointsFor(gameMinutes) {
-  const pts = Math.floor(gameMinutes / MINUTES_PER_RALLY_POINT)
-  return Math.max(8, pts - (pts % 2))
 }
 
 // ── One-versus-one schedules (singles, fixed doubles teams) ────────────
@@ -306,24 +298,12 @@ export function kotcNextRound(players, fixtures) {
 
 // ── Scores and standings ────────────────────────────────────────────────
 
-// Any format can be a DUPR event or played just for fun. DUPR does not
-// take tied games, so in a DUPR event even Americano needs a winner (pick
-// an odd points total, such as 21).
-export function scoreError(format, a, b, { pointsTotal, dupr = false } = {}) {
-  if (!FORMATS[format]?.allowTies || dupr) {
-    const e = winLossScoreError(a, b)
-    if (e) return e
-  }
-  const ok = (v) => Number.isInteger(v) && v >= 0 && v <= 99
-  if (!ok(a) || !ok(b)) return 'Scores must be whole numbers from 0 to 99.'
-  if (pointsTotal && a + b !== pointsTotal) return `The two scores should add up to ${pointsTotal}.`
-  return null
-}
-
-// Americano points total for the time available; odd for DUPR events.
-export function americanoTarget(gameMinutes, { dupr = false } = {}) {
-  const even = americanoPointsFor(gameMinutes)
-  return dupr ? even + 1 : even
+// Every format is played with side-out scoring: only the serving side
+// scores, so the two scores don't add up to anything fixed and a game
+// always has a winner (to 11, win by 2, unless the group plays longer).
+// Americano differs only in ranking: by the points each player scores.
+export function scoreError(format, a, b) {
+  return winLossScoreError(a, b)
 }
 
 /**

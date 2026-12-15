@@ -134,13 +134,14 @@ export function SiteFooter({ className = '' }) {
 }
 
 // Ladders, the tool other groups use: the product page for organizers and
-// the club list for players.
+// the club list for players, and the way back in for hosts.
 function FooterLadders() {
   return (
     <nav aria-label="Ladders" className="flex min-w-0 flex-col">
       <p className="eyebrow mb-2 text-[#A8EDD0]">Ladders</p>
       <Link to="/ladders" className="py-2 font-bold hover:text-lime">Run a ladder</Link>
       <Link to="/clubs" className="py-2 font-bold hover:text-lime">Find a club</Link>
+      <Link to="/host" className="py-2 font-bold hover:text-lime">Host sign in</Link>
     </nav>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteHeader, SiteFooter, CourtLines } from '../components/brand.jsx'
-import { FORMATS, planEvent, americanoPointsFor, GAME_MINUTES } from '../lib/formats.js'
+import { FORMATS, planEvent, GAME_MINUTES } from '../lib/formats.js'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
 
@@ -21,7 +21,7 @@ const STEPS = [
 const FAQ = [
   ['Is it free?', 'Yes. Ladders is free for pickleball groups.'],
   ['Do players need an account?', 'No. They join with the sign-up link and score with the court link. Only hosts sign in.'],
-  ['Does every event have to go to DUPR?', 'No. Turn DUPR on for an event and it asks for DUPR IDs, refuses tied scores and gives you the upload file. Leave it off to play for fun.'],
+  ['Does every event have to go to DUPR?', 'No. Turn DUPR on for an event and it asks for DUPR IDs and gives you the upload file. Leave it off to play for fun.'],
   ['What goes on our club page?', 'Your events, live standings, results and podiums, at one link you can pin in the group chat.']
 ]
 
@@ -47,6 +47,7 @@ export default function LaddersPage() {
               <Link to={START} className="btn-lime min-h-[56px] text-base">Start free</Link>
               <Link to="/clubs" className="inline-flex min-h-[56px] items-center justify-center rounded-full border-[1.5px] border-[#A8EDD0] bg-block px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-[#A8EDD0] transition hover:bg-[#A8EDD0] hover:text-[#003D30]">See clubs using it</Link>
             </div>
+            <p className="text-sm text-on-block-muted">Already hosting? <Link to="/host" className="font-bold text-[#A8EDD0] underline underline-offset-4 hover:text-lime">Sign in</Link></p>
           </div>
         </section>
 
@@ -120,6 +121,7 @@ export default function LaddersPage() {
             <h2 className="heading-md text-primary">Your next ladder, sorted</h2>
             <p className="mx-auto mt-2 max-w-[520px] text-[15px] text-muted">Create an account, ask for your club page, and run your first event this week.</p>
             <Link to={START} className="btn-primary mt-5">Start free</Link>
+            <p className="mt-3 text-sm text-muted">Already hosting? <Link to="/host" className="font-bold text-secondary underline underline-offset-4">Sign in</Link></p>
           </section>
         </div>
       </main>
@@ -167,7 +169,6 @@ function PlannerDemo() {
     const bits = []
     if (format === 'kotc') bits.push('Winners move up a court every round')
     else if (best.completesRotation) bits.push(format === 'singles' || teams ? `Every ${who} meets every other ${who}` : 'Everyone partners everyone once')
-    if (format === 'americano') bits.push(`games to ${americanoPointsFor(gameMinutes)} points`)
     if (fewerCourts) bits.push(`${courts - best.courts} ${courts - best.courts === 1 ? 'court' : 'courts'} free`)
     line = bits.join(' · ')
   }
