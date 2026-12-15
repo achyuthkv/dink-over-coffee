@@ -105,6 +105,110 @@
       "destination": "/api/:path*"
     },
     {
+      "source": "/score/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=score&id=:id"
+    },
+    {
+      "source": "/clubs",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=clubs"
+    },
+    {
+      "source": "/fame",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=fame"
+    },
+    {
+      "source": "/shop",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=shop"
+    },
+    {
+      "source": "/events",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        },
+        {
+          "type": "query",
+          "key": "session",
+          "value": "(?<sid>.+)"
+        }
+      ],
+      "destination": "/api/live?p=session&id=:sid"
+    },
+    {
+      "source": "/join/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=join&id=:id"
+    },
+    {
+      "source": "/c/:slug/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=event&slug=:slug&id=:id"
+    },
+    {
+      "source": "/c/:slug",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=club&slug=:slug"
+    },
+    {
+      "source": "/ladders",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=ladders"
+    },
+    {
       "source": "/live",
       "has": [
         {

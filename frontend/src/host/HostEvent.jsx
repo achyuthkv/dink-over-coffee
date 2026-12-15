@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../supabase.js'
 import {
   FORMATS, planEvent, generateDraw, kotcNextRound, standings,
@@ -7,13 +7,14 @@ import {
 import { currentRound } from '../lib/ladder.js'
 import { firstOpenRound, rosterDrift, groupForNewcomer, redrawFrom, tablePlayers, activeOnly } from '../lib/redraw.js'
 import { fmtClock, toMinutes, windowMinutes, fmtDuration, roundStart } from '../lib/clock.js'
-import { roundText, standingsText, whatsappUrl } from '../lib/share.js'
+import { roundText, standingsText, signupText, whatsappUrl } from '../lib/share.js'
 import { parseRoster, freshRows, rowsFromSignups, teamsFromRoster, sitOutsByRound } from '../lib/roster.js'
 import { buildDuprCsv, missingDuprIds } from '../lib/duprCsv.js'
 import { GROUP_FORMATS, hasGroups, planGroups, drawGroups, groupTables, proposeFinalists, drawFinals, groupLetter, finalTable, seedsFromFinal } from '../lib/stages.js'
 import { GroupResults } from '../components/ladder/groups.jsx'
 import { eventUrl, signupUrl, scoreUrl, courtScoreUrl } from '../lib/communities.js'
 import { useLadder, namesOf, fmtEventDate, GameCard, StandingsTable } from '../components/ladder/parts.jsx'
+import DateInput from '../components/DateInput.jsx'
 import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
 import CourtGames, { useCourtChoice } from '../components/ladder/CourtGames.jsx'
 import { HostShell, Field, Notice, CopyButton, Toggle, Section } from './ui.jsx'
@@ -30,19 +31,24 @@ const doneBy = (event, minutesUsed) => (event.start_time && minutesUsed ? `, don
 // leads with scoring).
 export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const [event, setEvent] = useState(null)
+  const [notFound, setNotFound] = useState(false)
   const [links, setLinks] = useState(null)
   const [signups, setSignups] = useState([])
   const [msg, setMsg] = useState(null)
   const [setupOpen, setSetupOpen] = useState(false)
+  const [basicsFold, setBasicsFold] = useState(null)
+  const foldOnOpen = useRef(null)
+  const [drawEarly, setDrawEarly] = useState(false)
   const { players, fixtures, loading, reload } = useLadder(eventId)
 
   const loadEvent = useCallback(async () => {
     const [{ data: e }, { data: l }] = await Promise.all([
-      supabase.from('ladder_events').select('*').eq('id', eventId).single(),
+      supabase.from('ladder_events').select('*').eq('id', eventId).eq('community_id', community.id).maybeSingle(),
       supabase.from('ladder_event_links').select('*').eq('event_id', eventId).maybeSingle()
     ])
+    if (!e) { setNotFound(true); return }
     setEvent(e); setLinks(l)
-  }, [eventId])
+  }, [eventId, community.id])
   const loadSignups = useCallback(async () => {
     const { data } = await supabase.from('ladder_signups').select('*').eq('event_id', eventId).order('created_at')
     setSignups(data || [])
@@ -57,6 +63,14 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const fail = (e) => setMsg({ kind: 'error', text: e?.message || String(e) })
   const ok = (text) => setMsg({ kind: 'ok', text })
 
+  if (notFound) {
+    return (
+      <HostShell onBack={onBack} onSignOut={onSignOut}>
+        <Notice kind="error">This event isn't in {community.name}. It may have been deleted.</Notice>
+        <button className="btn-ghost mt-4 w-full" onClick={onBack}>Back to {community.name}</button>
+      </HostShell>
+    )
+  }
   if (!event || loading) return <HostShell onBack={onBack} onSignOut={onSignOut}><p className="text-center text-sm text-muted">Loading…</p></HostShell>
 
   const fmt = FORMATS[event.format]
@@ -64,6 +78,23 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
   const isPublic = community.status === 'approved' && event.status !== 'draft'
   const missing = event.is_dupr ? players.filter(p => !p.dupr_id).length : 0
   const common = { event, community, players, fixtures, signups, patch, reload, reloadSignups: loadSignups, fail, ok, drawn }
+  // Steps 1 and 2 are done once, then the wait for sign-ups can be days.
+  // Coming back to an event that has a date or players, they fold into one
+  // row so the roster leads. The host can open them again any time.
+  // Decided once, when the page opens, so saving a date on a fresh event
+  // doesn't fold step 2 away mid-setup.
+  if (foldOnOpen.current === null) foldOnOpen.current = Boolean(event.event_date || players.length)
+  const basicsFolded = basicsFold ?? foldOnOpen.current
+  // Fixtures wait for a roster that fills the courts, so nobody draws with
+  // half the sign-ups in. The host can still draw early on purpose.
+  const seats = fmt.perSide === 1 || fmt.fixedTeams ? 2 : 4
+  const needed = event.courts * seats * (fmt.fixedTeams ? 2 : 1)
+  const rosterCount = activeOnly(players).length
+  const drawWaiting = rosterCount < needed && !drawEarly
+  function doneBasics() {
+    setBasicsFold(true)
+    requestAnimationFrame(() => document.getElementById('players-step')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  }
 
   return (
     <HostShell onBack={onBack} onSignOut={onSignOut} wide>
@@ -103,14 +134,69 @@ export default function HostEvent({ eventId, community, onBack, onSignOut }) {
         </div>
       ) : (
         <div className="mt-6 space-y-5">
-          <Details {...common} step={1} />
-          {hasGroups(event) ? <GroupPlanner {...common} step={2} /> : <Planner {...common} step={2} />}
-          <Players {...common} links={links} step={3} />
-          {hasGroups(event) ? <GroupDraw {...common} step={4} /> : <Draw {...common} step={4} />}
+          {basicsFolded ? (
+            <BasicsSummary event={event} onOpen={() => setBasicsFold(false)} />
+          ) : <>
+            <Details {...common} step={1} />
+            {hasGroups(event) ? <GroupPlanner {...common} step={2} /> : <Planner {...common} step={2} />}
+            <button className="btn-ghost min-h-[48px] w-full text-sm font-bold" onClick={doneBasics}>Done, on to players ↓</button>
+          </>}
+          <div id="players-step" className="scroll-mt-4"><Players {...common} links={links} step={3} /></div>
+          {drawWaiting
+            ? <FixturesWaiting have={rosterCount} needed={needed} courts={event.courts} teams={fmt.fixedTeams} onOpen={() => setDrawEarly(true)} />
+            : hasGroups(event) ? <GroupDraw {...common} step={4} /> : <Draw {...common} step={4} />}
           <Finish {...common} onDeleted={onBack} />
         </div>
       )}
     </HostShell>
+  )
+}
+
+// Steps 1 and 2 folded: one quiet "done" row that says what was set, so
+// the roster leads while sign-ups come in. Edit opens both steps again.
+function BasicsSummary({ event, onOpen }) {
+  const fmt = FORMATS[event.format]
+  const when = fmtEventDate(event.event_date)
+  return (
+    <section className="card !py-4">
+      <button className="flex w-full items-center gap-3 text-left" aria-expanded="false" onClick={onOpen}>
+        <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-mint text-on-mint">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold uppercase tracking-[0.08em] text-muted">Steps 1 and 2 · Set</span>
+          <span className="mt-0.5 block text-[15px] font-bold text-primary">
+            {when || <span className="text-error">No date yet</span>}{event.venue ? ` · ${event.venue}` : ''}
+          </span>
+          <span className="mt-0.5 block text-sm text-muted">
+            {[fmt.short, groupsText(event), event.is_dupr ? 'DUPR' : null, `${event.courts} court${event.courts > 1 ? 's' : ''}`, timeRange(event)].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+        <span className="btn-ghost inline-flex min-h-[40px] shrink-0 items-center px-4 text-sm font-bold">Edit</span>
+      </button>
+    </section>
+  )
+}
+
+// Step 4 before the roster fills the courts: progress, not a Save button.
+function FixturesWaiting({ have, needed, courts, teams, onOpen }) {
+  const pct = Math.min(100, Math.round((have / needed) * 100))
+  const unit = (n) => teams ? `${n} player${n === 1 ? '' : 's'} (${Math.floor(n / 2)} teams)` : `${n} player${n === 1 ? '' : 's'}`
+  return (
+    <section className="card !py-4">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-[1.5px] border-border text-sm font-black text-muted">4</span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-xs font-bold uppercase tracking-[0.08em] text-muted">Fixtures · Waiting for players</span>
+          <span className="mt-0.5 block text-[15px] font-bold text-primary tabular-nums">{have} of {needed} to fill {courts} court{courts > 1 ? 's' : ''}</span>
+        </span>
+        <button className="btn-ghost inline-flex min-h-[40px] shrink-0 items-center px-4 text-sm font-bold" onClick={onOpen}>Draw now</button>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-alt" role="progressbar" aria-valuemin={0} aria-valuemax={needed} aria-valuenow={have} aria-label="Roster filled">
+        <div className="h-full rounded-full bg-mint" style={{ width: `${pct}%` }} />
+      </div>
+      <p className="mt-2 text-xs text-muted">Opens by itself at {unit(needed)}. Fewer players can still play: Draw now, or lower the courts in step 2.</p>
+    </section>
   )
 }
 
@@ -133,7 +219,7 @@ function Details({ event, drawn, patch, step }) {
     <Section step={step} title="Event">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Name"><input className="input" maxLength={80} value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} /></Field>
-        <Field label="Date" hint={fmtEventDate(form.event_date) || null}><input type="date" className="input" value={form.event_date} onChange={e => setForm(f => ({ ...f, event_date: e.target.value }))} /></Field>
+        <Field label="Date" hint={fmtEventDate(form.event_date) || null}><DateInput value={form.event_date} onChange={e => setForm(f => ({ ...f, event_date: e.target.value }))} /></Field>
         <div className="sm:col-span-2"><Field label="Venue"><input className="input" maxLength={160} value={form.venue} onChange={e => setForm(f => ({ ...f, venue: e.target.value }))} /></Field></div>
       </div>
       {dirty && <button className="btn-primary mt-4 w-full" onClick={() => patch({ name: form.name.trim() || 'Ladder', event_date: form.event_date || null, venue: form.venue.trim() || null })}>Save details</button>}
@@ -234,7 +320,7 @@ function Planner({ event, players, patch, step }) {
 }
 
 // ── Players: one list, sign-ups waiting on top ─────────────────────────
-function Players({ event, players, fixtures, signups, links, drawn, patch, reload, reloadSignups, fail, ok, step }) {
+function Players({ event, community, players, fixtures, signups, links, drawn, patch, reload, reloadSignups, fail, ok, step }) {
   const fmt = FORMATS[event.format]
   const [paste, setPaste] = useState('')
   const waiting = signups.filter(s => !s.ladder_player_id)
@@ -295,7 +381,7 @@ function Players({ event, players, fixtures, signups, links, drawn, patch, reloa
   const share = links && signupUrl(event.id, links.signup_token)
   const heading = (
     <span className="text-right text-sm font-bold text-muted">
-      {activeOnly(players).length}{missing > 0 && <span className="block text-xs font-bold text-error">{missing} missing DUPR ID{missing > 1 ? 's' : ''}</span>}
+      {activeOnly(players).length} player{activeOnly(players).length === 1 ? '' : 's'}{missing > 0 && <span className="block text-xs font-bold text-error">{missing} missing DUPR ID{missing > 1 ? 's' : ''}</span>}
     </span>
   )
 
@@ -306,7 +392,7 @@ function Players({ event, players, fixtures, signups, links, drawn, patch, reloa
       {event.signup_open && share && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <CopyButton text={share} label="Copy link" className="w-full justify-center" />
-          <a className="btn-ghost inline-flex min-h-[44px] w-full items-center justify-center px-4 text-sm font-bold" href={`https://wa.me/?text=${encodeURIComponent(`Sign up for ${event.name}: ${share}`)}`} target="_blank" rel="noreferrer">WhatsApp</a>
+          <a className="btn-ghost inline-flex min-h-[44px] w-full items-center justify-center px-4 text-sm font-bold" href={whatsappUrl(signupText({ event, club: community.name, url: share, count: activeOnly(players).length + waiting.length }))} target="_blank" rel="noreferrer">WhatsApp</a>
         </div>
       )}
 

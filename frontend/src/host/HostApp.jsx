@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate, Navigate } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { slugify, slugError, communityUrl } from '../lib/communities.js'
 import { FORMATS } from '../lib/formats.js'
@@ -12,12 +13,14 @@ import LockScreen from '../admin/LockScreen.jsx'
 import { HOST_LOCK_MINUTES } from './LockSetting.jsx'
 import { useAppLock } from '../lib/useAppLock.js'
 import { isBiometricEnabled } from '../lib/webauthnLock.js'
+import { useLaddersTab } from '../components/LaddersLogo.jsx'
 
 // /host: where other communities run their ladders. Anyone can make an
 // account and ask for a community; it stays pending (private) until a
 // Dink Over Coffee organizer approves it.
 export default function HostApp() {
   const [session, setSession] = useState(undefined)
+  useLaddersTab('Ladders · Host')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -45,7 +48,7 @@ function LockedHostHome({ session }) {
 
 // ── Sign in / create account ───────────────────────────────────────────
 function HostAuth() {
-  // /host?start=1 (the Start free buttons) opens on Create account.
+  // /host?start=1 (the Get started buttons) opens on Create account.
   const [mode, setMode] = useState(() => new URLSearchParams(window.location.search).has('start') ? 'signup' : 'signin') // signin | signup | reset
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -83,7 +86,7 @@ function HostAuth() {
         <h1 className="heading-lg mt-1 text-primary">Run your ladder here</h1>
         <p className="mt-3 text-[15px] text-muted">
           Singles, doubles, rotating partners, Americano and King of the Court. Fixtures fitted to your courts and time,
-          live scores on a public page, a sign-up link for players, and a DUPR upload file when you need one. Free.
+          live scores on a public page, a sign-up link for players, and a DUPR upload file when you need one.
         </p>
 
         {sent ? (
@@ -121,11 +124,25 @@ function HostAuth() {
 }
 
 // ── After sign-in: pick / request a community ──────────────────────────
+// Where you are lives in the URL, so a reload, the back button or a shared
+// link lands on the same screen:
+//   /host                    → your last club (or the first)
+//   /host/new                → request a community ("new" is a reserved slug)
+//   /host/:slug              → the club's events
+//   /host/:slug/settings     → club settings
+//   /host/:slug/:eventId     → one event
+const LAST_CLUB_KEY = 'doc_host_last_club'
+function hostPath(pathname) {
+  const [slug = null, sub = null] = pathname.replace(/^\/host\/?/, '').split('/').filter(Boolean)
+  return { slug, sub }
+}
+
 function HostHome({ session, lock }) {
   const isOrganizer = session.user.app_metadata?.role === 'admin'
   const [communities, setCommunities] = useState(null)
-  const [activeId, setActiveId] = useState(null)
-  const [requesting, setRequesting] = useState(false)
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const { slug, sub } = hostPath(pathname)
 
   const load = useCallback(async () => {
     // Joins any club that invited this email as an organiser.
@@ -139,23 +156,34 @@ function HostHome({ session, lock }) {
       list = (data || []).map(r => ({ ...r.communities, myRole: r.role })).filter(c => c.id)
     }
     setCommunities(list)
-    setActiveId(id => (list.some(c => c.id === id) ? id : list[0]?.id ?? null))
+    return list
   }, [isOrganizer, session.user.id])
   useEffect(() => { load() }, [load])
 
   const signOut = () => supabase.auth.signOut()
 
   if (communities === null) return <HostShell onSignOut={signOut}><p className="text-center text-sm text-muted">Loading…</p></HostShell>
-  if (requesting || communities.length === 0) {
-    return <RequestCommunity onSignOut={signOut} onCancel={communities.length ? () => setRequesting(false) : null} onDone={async (id) => { setRequesting(false); await load(); setActiveId(id) }} />
+  if (slug === 'new' || communities.length === 0) {
+    return <RequestCommunity onSignOut={signOut} onCancel={communities.length ? () => navigate(-1) : null}
+      onDone={async (id) => { const list = await load(); const c = list.find(x => x.id === id); navigate(c ? `/host/${c.slug}` : '/host', { replace: true }) }} />
   }
-  const active = communities.find(c => c.id === activeId)
+  const active = communities.find(c => c.slug === slug)
+  if (!active) {
+    // /host, or a club you're not part of: go to the last club you used.
+    let last = null
+    try { last = localStorage.getItem(LAST_CLUB_KEY) } catch { /* private mode */ }
+    const to = communities.find(c => c.slug === last) || communities[0]
+    return <Navigate to={`/host/${to.slug}`} replace />
+  }
+  try { localStorage.setItem(LAST_CLUB_KEY, active.slug) } catch { /* private mode */ }
   return (
     <CommunityHome
+      key={active.id}
       community={active}
       communities={communities}
-      onSwitch={setActiveId}
-      onRequestAnother={isOrganizer ? null : () => setRequesting(true)}
+      sub={sub}
+      onSwitch={(id) => navigate(`/host/${communities.find(c => c.id === id)?.slug}`)}
+      onRequestAnother={isOrganizer ? null : () => navigate('/host/new')}
       onChanged={load}
       onSignOut={signOut}
       userId={session.user.id}
@@ -225,17 +253,24 @@ const STATUS_NOTE = {
   suspended: { kind: 'error', text: 'This community is suspended, so its pages are hidden. Contact Dink Over Coffee to sort it out.' }
 }
 
-function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, onChanged, onSignOut, userId, email, isOrganizer, lock }) {
+function CommunityHome({ community: c, communities, sub, onSwitch, onRequestAnother, onChanged, onSignOut, userId, email, isOrganizer, lock }) {
   const [events, setEvents] = useState(null)
-  const [openId, setOpenId] = useState(null)
-  const [settings, setSettings] = useState(false)
+  const navigate = useNavigate()
+  const home = `/host/${c.slug}`
+  const settings = sub === 'settings'
+  const openId = sub && sub !== 'settings' ? sub : null
 
   const loadEvents = useCallback(async () => {
     const { data } = await supabase.from('ladder_events').select('*, ladder_players(count)').eq('community_id', c.id)
       .order('event_date', { ascending: false, nullsFirst: true }).order('created_at', { ascending: false })
     setEvents(data || [])
   }, [c.id])
-  useEffect(() => { setEvents(null); setOpenId(null); setSettings(false); loadEvents() }, [loadEvents])
+  useEffect(() => { loadEvents() }, [loadEvents])
+  // Coming back to the list (back button or Back), refresh it.
+  useEffect(() => { if (!sub) loadEvents() }, [sub, loadEvents])
+
+  const setOpenId = (id) => navigate(`${home}/${id}`)
+  const back = () => navigate(home)
 
   async function newEvent() {
     const { data, error } = await supabase.from('ladder_events')
@@ -246,9 +281,9 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
 
   if (settings) {
     return <ClubSettings community={c} userId={userId} email={email} lock={lock} isOrganizer={isOrganizer} onSignOut={onSignOut}
-      onBack={() => setSettings(false)} onChanged={onChanged} onLeft={() => { setSettings(false); onChanged() }} />
+      onBack={back} onChanged={onChanged} onLeft={() => { onChanged(); navigate('/host', { replace: true }) }} />
   }
-  if (openId) return <HostEvent eventId={openId} community={c} onBack={() => { setOpenId(null); loadEvents() }} onSignOut={onSignOut} />
+  if (openId) return <HostEvent key={openId} eventId={openId} community={c} onBack={back} onSignOut={onSignOut} />
 
   return (
     <HostShell onSignOut={onSignOut}>
@@ -265,7 +300,7 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
           <h1 className="heading-lg truncate text-primary">{c.name}</h1>
           <p className="mt-1 text-sm text-muted">{[c.city, `${window.location.host}/c/${c.slug}`].filter(Boolean).join(' · ')}</p>
         </div>
-        <button className="btn-ghost min-h-[44px] shrink-0 px-4 text-sm font-bold" onClick={() => setSettings(true)}>Club settings</button>
+        <Link className="btn-ghost inline-flex min-h-[44px] shrink-0 items-center px-4 text-sm font-bold" to={`${home}/settings`}>Club settings</Link>
       </div>
       {STATUS_NOTE[c.status] && <Notice kind={STATUS_NOTE[c.status].kind} className="mt-4">{STATUS_NOTE[c.status].text}</Notice>}
       {c.status === 'approved' && (
@@ -283,7 +318,7 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
         {events === null && <p className="text-center text-sm text-muted">Loading…</p>}
         {events?.length === 0 && <p className="card text-center text-[15px] text-muted">No events yet. Make one: pick a format, add players, and the fixtures are drawn for you.</p>}
         {events?.map(e => (
-          <button key={e.id} onClick={() => setOpenId(e.id)} className="card flex w-full items-center justify-between gap-3 text-left transition hover:border-border-strong">
+          <Link key={e.id} to={`${home}/${e.id}`} className="card flex w-full items-center justify-between gap-3 text-left transition hover:border-border-strong">
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-extrabold text-primary">{e.name}</span>
               <span className="mt-0.5 block truncate text-sm text-muted">
@@ -293,7 +328,7 @@ function CommunityHome({ community: c, communities, onSwitch, onRequestAnother, 
             <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] ${e.status === 'live' ? 'bg-lime text-on-lime' : e.status === 'completed' ? 'bg-interactive text-inverse' : 'border-[1.5px] border-border text-muted'}`}>
               {e.status === 'completed' ? 'Final' : e.status === 'live' ? 'Live' : 'Draft'}
             </span>
-          </button>
+          </Link>
         ))}
       </div>
       {onRequestAnother && <button className="mt-8 text-sm font-bold text-muted underline underline-offset-4" onClick={onRequestAnother}>Request another community</button>}

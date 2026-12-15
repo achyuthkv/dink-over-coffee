@@ -11,6 +11,9 @@
 import supabase from './_lib/supabase.js';
 import { renderLiveCard } from './_lib/liveCard.js';
 import { computeLadderStandings, currentRound } from '../frontend/src/lib/ladder.js';
+import { loadPreview, LADDERS } from './_lib/ladderPreview.js';
+import { loadSessionPreview, PAGES } from './_lib/sessionPreview.js';
+import { renderLadderCard, renderSessionCard } from './_lib/ladderCard.js';
 
 const KEEP_FINISHED_DAYS = 3; // same as the Live page
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -106,11 +109,97 @@ function redirect(res, to) {
   res.end();
 }
 
+// Link previews for every page we share (sign-up, scoring, club, event,
+// session, and the static pages). vercel.json sends link-preview bots here
+// with ?p=<kind>; this lives in live.js rather than its own function to stay
+// inside the plan's function count.
+const LADDER_KINDS = new Set(['join', 'score', 'event', 'club', 'clubs', 'ladders']);
+const PREVIEW_KINDS = new Set([...LADDER_KINDS, 'session', 'fame', 'shop']);
+const enc = encodeURIComponent;
+const PAGE_PATH = {
+  join: (q) => `/join/${enc(q.get('id'))}?t=${enc(q.get('t'))}`,
+  score: (q) => `/score/${enc(q.get('id'))}?t=${enc(q.get('t'))}${q.get('court') ? `&court=${enc(q.get('court'))}` : ''}`,
+  event: (q) => `/c/${enc(q.get('slug'))}/${enc(q.get('id'))}`,
+  club: (q) => `/c/${enc(q.get('slug'))}`,
+  clubs: () => '/clubs',
+  ladders: () => '/ladders',
+  session: (q) => `/events?session=${enc(q.get('id'))}`,
+  fame: () => '/fame',
+  shop: () => '/shop',
+};
+
+// The site's index.html, kept for a few minutes per warm instance so a
+// preview needs one round trip less (WhatsApp gives up after a few seconds).
+let shell = null;
+async function siteShell(origin) {
+  if (shell && shell.origin === origin && Date.now() - shell.at < 5 * 60e3) return shell.html;
+  const r = await fetch(`${origin}/index.html`);
+  if (!r.ok) throw new Error(`index.html ${r.status}`);
+  shell = { origin, at: Date.now(), html: await r.text() };
+  return shell.html;
+}
+// If the shell can't be fetched, bots still get the tags they read.
+const BARE = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><title>Dink Over Coffee</title>
+<meta name="description" content="" /><meta property="og:type" content="website" /><meta property="og:site_name" content="Dink Over Coffee" />
+<meta property="og:title" content="" /><meta property="og:description" content="" /><meta property="og:url" content="" />
+<meta property="og:image" content="" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/png" /><meta property="og:image:alt" content="" /><meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="" /><meta name="twitter:description" content="" /><meta name="twitter:image" content="" /></head><body></body></html>`;
+
+async function previewFor(kind, q) {
+  if (kind === 'fame' || kind === 'shop') return PAGES[kind];
+  if (kind === 'session') return loadSessionPreview(q.get('id'));
+  return (await loadPreview({ kind, id: q.get('id'), slug: q.get('slug'), token: q.get('t'), court: q.get('court') })) || LADDERS;
+}
+
+async function linkPreview(req, res, url, origin) {
+  const q = url.searchParams;
+  const kind = q.get('p');
+  const ladders = LADDER_KINDS.has(kind);
+
+  if (q.has('img')) {
+    let preview = null;
+    try { preview = await previewFor(kind, q); } catch (err) { console.error('preview', err); }
+    if (!preview?.card) return redirect(res, ladders ? '/api/live?p=ladders&img=1' : '/og-image.jpg?v=3');
+    try {
+      const png = Buffer.from(await (kind === 'session' ? renderSessionCard : renderLadderCard)(preview.card).arrayBuffer());
+      // The URL carries a stamp that changes with the content, so it can be kept.
+      return send(res, 200, 'image/png', png, 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
+    } catch (err) {
+      console.error('preview card', err);
+      return redirect(res, '/og-image.jpg?v=3');
+    }
+  }
+
+  // Page and data in parallel: both are on the clock.
+  const [page, data] = await Promise.allSettled([siteShell(origin), previewFor(kind, q)]);
+  if (data.status === 'rejected') console.error('preview', data.reason);
+  if (page.status === 'rejected') console.error('preview page', page.reason);
+  const preview = data.status === 'fulfilled' ? data.value : (ladders ? LADDERS : null);
+  let html = page.status === 'fulfilled' ? page.value : BARE;
+  if (!preview) {
+    // Not a session we describe (played, hidden, unknown): the site's own card.
+    return send(res, 200, 'text/html; charset=utf-8', page.status === 'fulfilled' ? html : BARE, 'public, max-age=0, s-maxage=60');
+  }
+  let image = preview.image ? origin + preview.image : null;
+  if (!image) {
+    const img = new URLSearchParams({ p: kind, img: '1', s: preview.stamp });
+    for (const k of ['id', 'slug', 't', 'court']) if (q.get(k)) img.set(k, q.get(k));
+    image = `${origin}/api/live?${img}`;
+  }
+  html = swapMeta(html, { ...preview, image })
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${esc(origin + PAGE_PATH[kind](q))}`);
+  if (ladders) html = html.replace(/(<meta property="og:site_name" content=")[^"]*/, '$1Ladders by Dink Over Coffee');
+  if (!preview.image) html = html.replace(/(<meta property="og:image:type" content=")[^"]*/, '$1image/png');
+  return send(res, 200, 'text/html; charset=utf-8', html, 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'text/plain', 'Method not allowed');
   const url = new URL(req.url, 'http://x');
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const origin = `${req.headers['x-forwarded-proto'] || 'https'}://${host}`;
+  if (PREVIEW_KINDS.has(url.searchParams.get('p'))) return linkPreview(req, res, url, origin);
 
   if (url.searchParams.has('img')) {
     try {

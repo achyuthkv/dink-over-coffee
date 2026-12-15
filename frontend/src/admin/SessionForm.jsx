@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase.js'
+import DateInput from '../components/DateInput.jsx'
 
 export default function SessionForm({ session, onSave, onCancel }) {
   function parseTime(timeStr) {
@@ -118,7 +119,7 @@ export default function SessionForm({ session, onSave, onCancel }) {
 
           <div>
             <label className="text-xs font-semibold text-primary">Date</label>
-            <input type="date" className="input mt-1" value={form.date} onChange={e => update('date', e.target.value)} required />
+            <span className="mt-1 block"><DateInput value={form.date} onChange={e => update('date', e.target.value)} required /></span>
           </div>
 
           <div className="grid grid-cols-2 gap-3">

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteHeader, SiteFooter, CourtLines } from '../components/brand.jsx'
+import LaddersLogo, { useLaddersTab } from '../components/LaddersLogo.jsx'
 import { FORMATS, planEvent, GAME_MINUTES } from '../lib/formats.js'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
@@ -19,7 +20,6 @@ const STEPS = [
 ]
 
 const FAQ = [
-  ['Is it free?', 'Yes. Ladders is free for pickleball groups.'],
   ['Do players need an account?', 'No. They join with the sign-up link and score with the court link. Only hosts sign in.'],
   ['Does every event have to go to DUPR?', 'No. Turn DUPR on for an event and it asks for DUPR IDs and gives you the upload file. Leave it off to play for fun.'],
   ['What goes on our club page?', 'Your events, live standings, results and podiums, at one link you can pin in the group chat.']
@@ -28,7 +28,7 @@ const FAQ = [
 export default function LaddersPage() {
   const clubs = useClubs()
   const others = (clubs || []).filter(c => c.slug !== DOC_COMMUNITY)
-  useEffect(() => { document.title = 'Ladders · Run pickleball ladders for your group · Dink Over Coffee' }, [])
+  useLaddersTab('Ladders · Run pickleball ladders for your group · Dink Over Coffee')
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-bg">
@@ -38,13 +38,13 @@ export default function LaddersPage() {
           <div className="on-block block-panel relative isolate flex flex-col gap-5 p-7 sm:p-12 lg:p-14">
             <CourtLines />
             <p className="hand -mb-3 -rotate-3 self-end text-[2.1rem] text-lime">built on our own courts</p>
-            <p className="eyebrow text-[#A8EDD0]">Ladders by Dink Over Coffee</p>
+            <LaddersLogo size="lg" onBlock className="self-start" />
             <h1 className="display-xl max-w-[900px]">Run the ladder. Skip the spreadsheet.</h1>
             <p className="max-w-[600px] text-[15px] leading-[1.7] text-on-block-muted">
-              Free tools for pickleball groups. Plan the draw around your courts and time, take sign-ups with a link, let players score from the court, and show live standings on your own club page.
+              Tools for pickleball groups. Plan the draw around your courts and time, take sign-ups with a link, let players score from the court, and show live standings on your own club page.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link to={START} className="btn-lime min-h-[56px] text-base">Start free</Link>
+              <Link to={START} className="btn-lime min-h-[56px] text-base">Get started</Link>
               <Link to="/clubs" className="inline-flex min-h-[56px] items-center justify-center rounded-full border-[1.5px] border-[#A8EDD0] bg-block px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-[#A8EDD0] transition hover:bg-[#A8EDD0] hover:text-[#003D30]">See clubs using it</Link>
             </div>
             <p className="text-sm text-on-block-muted">Already hosting? <Link to="/host" className="font-bold text-[#A8EDD0] underline underline-offset-4 hover:text-lime">Sign in</Link></p>
@@ -120,7 +120,7 @@ export default function LaddersPage() {
           <section className="card mt-16 text-center">
             <h2 className="heading-md text-primary">Your next ladder, sorted</h2>
             <p className="mx-auto mt-2 max-w-[520px] text-[15px] text-muted">Create an account, ask for your club page, and run your first event this week.</p>
-            <Link to={START} className="btn-primary mt-5">Start free</Link>
+            <Link to={START} className="btn-primary mt-5">Get started</Link>
             <p className="mt-3 text-sm text-muted">Already hosting? <Link to="/host" className="font-bold text-secondary underline underline-offset-4">Sign in</Link></p>
           </section>
         </div>

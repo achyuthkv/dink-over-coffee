@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
+import { LaddersMark } from './LaddersLogo.jsx'
 
 // Shared brand pieces. Where each one belongs, and how loud a page should
 // be, is written down in docs/design-principles.md.
@@ -138,7 +139,7 @@ export function SiteFooter({ className = '' }) {
 function FooterLadders() {
   return (
     <nav aria-label="Ladders" className="flex min-w-0 flex-col">
-      <p className="eyebrow mb-2 text-[#A8EDD0]">Ladders</p>
+      <p className="eyebrow mb-2 flex items-center gap-2 text-[#A8EDD0]"><LaddersMark className="h-5 w-5" onBlock />Ladders</p>
       <Link to="/ladders" className="py-2 font-bold hover:text-lime">Run a ladder</Link>
       <Link to="/clubs" className="py-2 font-bold hover:text-lime">Find a club</Link>
       <Link to="/host" className="py-2 font-bold hover:text-lime">Host sign in</Link>
