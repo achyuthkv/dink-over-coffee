@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase.js'
+import { useQueryState } from '../lib/useQueryState.js'
 
 export default function Venues({ onBack }) {
   const [venues, setVenues] = useState([])
   const [loading, setLoading] = useState(true)
-  const [editing, setEditing] = useState(null)
+  // The venue being edited ('new' or an id) is in the URL (?edit=), so a
+  // reload keeps the form open.
+  const [editing, setEditing] = useQueryState('edit', null, { push: true })
   const [form, setForm] = useState({ name: '', address: '', google_maps_url: '' })
+  useEffect(() => {
+    const v = editing && editing !== 'new' && venues.find(x => x.id === editing)
+    if (v && !form.name) setForm({ name: v.name, address: v.address || '', google_maps_url: v.google_maps_url || '' })
+  }, [editing, venues]) // eslint-disable-line react-hooks/exhaustive-deps
   const [saving, setSaving] = useState(false)
 
   async function loadVenues() {
