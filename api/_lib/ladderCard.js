@@ -60,10 +60,7 @@ export function ladderCardElement(d) {
     h('div', { alignItems: 'center', justifyContent: 'space-between' },
       h('div', { alignItems: 'center', gap: 18 },
         { type: 'img', props: { src: markSrc, width: 72, height: 72 } },
-        h('div', { flexDirection: 'column' },
-          h('div', { fontSize: 40, fontWeight: 900, letterSpacing: -1, lineHeight: 1 }, 'Playladder'),
-          h('div', { fontSize: 20, fontWeight: 600, color: C.mint, marginTop: 6 }, 'by Dink Over Coffee'),
-        ),
+        h('div', { fontSize: 44, fontWeight: 900, letterSpacing: -1, lineHeight: 1 }, 'Playladder'),
       ),
       // Outline pill: the lime fill is kept for the one call to action.
       d.pill ? h('div', { border: `3px solid ${C.lime}`, color: C.lime, borderRadius: 999, padding: '8px 22px', fontSize: 22, fontWeight: 800, letterSpacing: 2 }, d.pill) : null,

@@ -1,0 +1,14 @@
+{
+  "name": "Playladder",
+  "short_name": "Playladder",
+  "description": "Run pickleball ladders for your group: plan the draw, take sign-ups, score from the court, live standings.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3EEDF",
+  "theme_color": "#F3EEDF",
+  "icons": [
+    { "src": "/playladder-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/playladder-icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/ladders-mark.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

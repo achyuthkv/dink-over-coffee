@@ -15,6 +15,7 @@ const C = {
 const SANS = "Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 const HAND = "Caveat,'Comic Sans MS',cursive";
 export const SITE = 'https://www.dinkovercoffee.com';
+export const PLAYLADDER = 'https://playladder.in';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -40,7 +41,10 @@ export function details(rows) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border-top:1.5px solid ${C.border};border-bottom:1.5px solid ${C.border};margin:6px 0 0;">${tr}</table>`;
 }
 
-export function brandEmail({ eyebrow, title, hand, body, preheader = '' }) {
+// brand 'playladder': the Playladder lockup on a cream bar and its own footer,
+// for emails to hosts (sign-in emails). Everything else stays the same.
+export function brandEmail({ eyebrow, title, hand, body, preheader = '', brand = 'doc' }) {
+  const pl = brand === 'playladder';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -54,12 +58,14 @@ export function brandEmail({ eyebrow, title, hand, body, preheader = '' }) {
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:${C.cream};"><tr><td align="center" style="padding:28px 14px 36px;">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;">
 
-<tr><td style="border-radius:28px;overflow:hidden;background-color:${C.forest};">
+<tr><td style="border-radius:28px;overflow:hidden;background-color:${pl ? C.cream : C.forest};">
 <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-<tr><td style="background-color:${C.lime};padding:12px 24px;border-radius:28px 28px 0 0;">
+${pl ? `<tr><td style="background-color:${C.cream};padding:14px 22px;border-radius:28px 28px 0 0;">
+<a href="${PLAYLADDER}" style="text-decoration:none;"><img src="${SITE}/email/playladder-lockup.png" alt="Playladder" width="194" height="48" style="display:block;border:0;" /></a>
+</td></tr>` : `<tr><td style="background-color:${C.lime};padding:12px 24px;border-radius:28px 28px 0 0;">
 <a href="${SITE}" style="text-decoration:none;"><img src="${SITE}/email/mark.png" alt="Dink Over Coffee" width="61" height="44" style="display:block;border:0;" /></a>
-</td></tr>
-<tr><td style="padding:30px 28px 34px;">
+</td></tr>`}
+<tr><td style="padding:30px 28px 34px;${pl ? `background-color:${C.forest};border-radius:28px;` : ''}">
 ${hand ? `<p style="margin:0 0 4px;font-family:${HAND};font-size:28px;font-weight:700;line-height:1.1;color:${C.lime};">${hand}</p>` : ''}
 ${eyebrow ? `<p style="margin:0 0 8px;font-family:${SANS};font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${C.mint};">${eyebrow}</p>` : ''}
 <h1 style="margin:0;font-family:${SANS};font-size:32px;font-weight:900;line-height:1.05;letter-spacing:-0.3px;text-transform:uppercase;color:${C.cream};">${title}</h1>
@@ -76,11 +82,18 @@ ${body}
 <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
 
 <tr><td style="background-color:${C.forest};border-radius:28px;padding:26px 28px;">
-<p style="margin:0;font-family:${SANS};font-size:26px;font-weight:900;line-height:1;color:${C.cream};">Dink&middot;Over&middot;Coffee</p>
+${pl ? `<p style="margin:0;font-family:${SANS};font-size:26px;font-weight:900;line-height:1;letter-spacing:-0.5px;color:${C.cream};">Playladder</p>
+<p style="margin:16px 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${C.onBlockMuted};">
+<a href="${PLAYLADDER}" style="color:${C.mint};text-decoration:underline;">playladder.in</a> &nbsp;&middot;&nbsp; <a href="mailto:connect@dinkovercoffee.com" style="color:${C.mint};text-decoration:underline;">connect@dinkovercoffee.com</a>
+</p>
+<p style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.6;color:${C.onBlockMuted};">Playladder is a product of Daari Tech &amp; Lifestyle LLP.</p>
+` : `<p style="margin:0;font-family:${SANS};font-size:26px;font-weight:900;line-height:1;color:${C.cream};">Dink&middot;Over&middot;Coffee</p>
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:14px 0 0;"><tr><td style="background-color:${C.lime};border-radius:6px;padding:7px 12px;font-family:${SANS};font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:${C.forest};">Play. Connect. Belong.</td></tr></table>
 <p style="margin:16px 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${C.onBlockMuted};">
 <a href="${SITE}" style="color:${C.mint};text-decoration:underline;">dinkovercoffee.com</a> &nbsp;&middot;&nbsp; <a href="mailto:connect@dinkovercoffee.com" style="color:${C.mint};text-decoration:underline;">connect@dinkovercoffee.com</a>
 </p>
+<p style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.6;color:${C.onBlockMuted};">Dink Over Coffee and Playladder are run by Daari Tech &amp; Lifestyle LLP.</p>
+`}
 </td></tr>
 
 </table>

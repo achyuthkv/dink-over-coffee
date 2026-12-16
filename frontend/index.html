@@ -35,6 +35,24 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
 
+    <!-- On playladder.in the shell is Playladder's from the first paint:
+         title, tab icon, home-screen icon, app manifest, bar colour and the
+         loader below. Keep the host list in step with src/lib/site.js. -->
+    <script>
+      (function() {
+        if (!/^(www\.)?playladder\.in$|^playladder\.localhost$/.test(location.hostname)) return;
+        var d = document, set = function(sel, attr, v) { var el = d.querySelector(sel); if (el) el.setAttribute(attr, v); };
+        d.documentElement.classList.add('pl');
+        d.title = 'Playladder · Run pickleball ladders for your group';
+        set('meta[name="description"]', 'content', 'Plan the draw around your courts and time, take sign-ups with a link, let players score from the court, and show live standings on your club page.');
+        set('link[rel="icon"]', 'href', '/ladders-mark.svg');
+        set('link[rel="apple-touch-icon"]', 'href', '/playladder-touch-icon.png');
+        set('link[rel="manifest"]', 'href', '/playladder.webmanifest');
+        set('meta[name="theme-color"][media*="light"]', 'content', '#F3EEDF');
+        set('meta[property="og:site_name"]', 'content', 'Playladder');
+      })();
+    </script>
+
     <!-- Theme -->
     <meta name="theme-color" content="#DDF870" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0F2018" media="(prefers-color-scheme: dark)" />
@@ -55,6 +73,12 @@
       .boot-ball { width: 16px; height: 16px; border-radius: 50%; background: #DDF870; box-shadow: inset 0 0 0 1.5px rgb(0 61 48 / .25); animation: boot-bounce .9s cubic-bezier(.3,0,.5,1) infinite alternate; }
       .boot-note { margin: 0; font-family: Caveat, cursive; font-weight: 700; font-size: 26px; color: #7A4B2A; transform: rotate(-3deg); }
       html.dark .boot-note { color: #E3B07E; }
+      .boot-pl { display: none; align-items: center; gap: 12px; }
+      .boot-pl svg { width: 48px; height: 48px; }
+      .boot-pl b { display: block; font-size: 30px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+      html.dark .boot-pl rect:first-child { fill: #12352B; stroke: rgb(168 237 208 / .4); }
+      html.pl .boot-pl { display: flex; }
+      html.pl .boot-logo, html.pl .boot-seo { display: none !important; }
       .boot-seo { max-width: 48rem; margin: 0 auto; padding: 2rem 1.5rem; line-height: 1.7; }
       @keyframes boot-bounce { from { transform: translateY(-14px); } to { transform: translateY(6px) scaleY(.9); } }
       @media (prefers-reduced-motion: reduce) { .boot-ball { animation: none; } }
@@ -78,7 +102,11 @@
       "sameAs": [
         "https://www.instagram.com/dinkovercoffee",
         "https://dashboard.dupr.com/dashboard/club/4539630984/info"
-      ]
+      ],
+      "parentOrganization": {
+        "@type": "Organization",
+        "name": "Daari Tech & Lifestyle LLP"
+      }
     }
     </script>
 
@@ -111,6 +139,10 @@
       <div class="boot" role="status">
         <img class="boot-logo boot-light" src="/logo-full.svg" alt="Dink Over Coffee" />
         <img class="boot-logo boot-dark" src="/logo-outline-full.svg" alt="" />
+        <span class="boot-pl" aria-label="Playladder">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="0.75" y="0.75" width="46.5" height="46.5" rx="13" fill="#003D30" stroke="transparent" stroke-width="1.5"/><rect x="11" y="27" width="7" height="11" rx="3.5" fill="#A8EDD0"/><rect x="20.5" y="19" width="7" height="19" rx="3.5" fill="#00B08A"/><rect x="30" y="10" width="7" height="28" rx="3.5" fill="#DDF870"/></svg>
+          <b>Playladder</b>
+        </span>
         <span class="boot-ball" aria-hidden="true"></span>
         <p class="boot-note">warming up…</p>
       </div>

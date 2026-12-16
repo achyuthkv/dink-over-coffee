@@ -6,7 +6,7 @@ import { tablePlayers, activeOnly } from '../lib/redraw.js'
 import { fmtClock, roundStart } from '../lib/clock.js'
 import { standingsText, whatsappUrl } from '../lib/share.js'
 import { sitOutsByRound } from '../lib/roster.js'
-import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium } from '../components/ladder/parts.jsx'
+import { useLadder, namesOf, fmtEventDate, RoundList, StandingsTable, Podium, StatusChip } from '../components/ladder/parts.jsx'
 import { currentRound } from '../lib/ladder.js'
 import { hasGroups } from '../lib/stages.js'
 import { GroupResults, useFinalRows } from '../components/ladder/groups.jsx'
@@ -19,31 +19,46 @@ import { playladderHome, docLink, isPlayladderHost } from '../lib/site.js'
 // Public pages for a community: /c/:slug lists its events, and
 // /c/:slug/:eventId shows one with live standings and games.
 
-export function PublicShell({ children, community }) {
+// Shared look for every public Playladder page: the club leads, Playladder
+// whispers (a small "Made with" mark up top and one quiet line at the
+// bottom). Data pages sit on paper so tables lie flat. `wide` lets the
+// results page use two columns from 1024px.
+export function PublicShell({ children, community, wide = false }) {
   useLaddersTab()
+  const width = wide ? 'max-w-2xl lg:max-w-6xl' : 'max-w-2xl'
   return (
-    <div className="flex min-h-full flex-col bg-bg">
+    <div className="flex min-h-full flex-col bg-surface">
       <header className="border-b border-border">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-5 py-3">
+        <div className={`mx-auto flex items-center justify-between gap-3 px-5 py-3 ${width}`}>
           {community
-            ? <Link to={`/c/${community.slug}`} className="min-w-0 truncate text-base font-extrabold text-primary">{community.name}</Link>
+            ? <Link to={`/c/${community.slug}`} className="flex min-w-0 items-center gap-2.5 text-base font-extrabold text-primary"><ClubTile name={community.name} size="sm" /><span className="truncate">{community.name}</span></Link>
             : <span />}
-          <SiteLink to={playladderHome()} className="flex shrink-0 items-center gap-2 text-xs font-semibold text-muted hover:text-primary" aria-label="Playladder by Dink Over Coffee">
+          <SiteLink to={playladderHome()} className="flex shrink-0 items-center gap-2 text-xs font-semibold text-muted hover:text-primary" aria-label="Made with Playladder">
             <span className="hidden sm:inline">Made with</span>
-            <LaddersLogo size="xs" endorse={false} />
+            <LaddersLogo size="xs" />
           </SiteLink>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16 pt-8">{children}</main>
+      <main className={`mx-auto w-full flex-1 px-5 pb-16 pt-8 ${width}`}>{children}</main>
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-8 text-center">
-          <SiteLink to={playladderHome()} aria-label="Playladder by Dink Over Coffee"><LaddersLogo size="md" /></SiteLink>
-          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <SiteLink to={playladderHome()} className="font-bold text-secondary underline underline-offset-4">Get started</SiteLink></p>
-          <Link to="/clubs" className="text-sm font-bold text-primary underline underline-offset-4">More clubs</Link>
-        </div>
+        <p className={`mx-auto px-5 py-6 text-center text-sm text-muted ${width}`}>
+          Made with <SiteLink to={playladderHome()} className="font-bold text-primary hover:text-secondary">Playladder</SiteLink>
+          <span aria-hidden="true"> · </span>
+          <SiteLink to={playladderHome()} className="font-bold text-secondary underline underline-offset-4">Run your own</SiteLink>
+          <span aria-hidden="true"> · </span>
+          <Link to="/clubs" className="font-bold text-secondary underline underline-offset-4">More clubs</Link>
+        </p>
       </footer>
     </div>
   )
+}
+
+// A club's face until clubs can add a logo: its initials on a mint tile.
+export function ClubTile({ name = '', size = 'md' }) {
+  const words = name.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(w => w && !/^(the|of|and)$/i.test(w))
+  const initials = (words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] || '?').slice(0, 2)).toUpperCase()
+  const box = { sm: 'h-7 w-7 rounded-lg text-[11px]', md: 'h-12 w-12 rounded-2xl text-base', lg: 'h-16 w-16 rounded-[20px] text-xl' }[size]
+  return <span aria-hidden="true" className={`grid shrink-0 place-items-center bg-mint font-black tracking-[-0.02em] text-on-mint ${box}`}>{initials}</span>
 }
 
 function useCommunity(slug) {
@@ -53,15 +68,23 @@ function useCommunity(slug) {
     ;(async () => {
       const { data: c } = await supabase.from('communities').select('id, slug, name, city, about').eq('slug', slug).eq('status', 'approved').maybeSingle()
       if (!c) { if (live) setState({ loading: false, community: null }); return }
-      const { data: events } = await supabase.from('ladder_events')
-        .select('id, name, event_date, venue, status, format, is_dupr, ladder_players(count)')
-        .eq('community_id', c.id).neq('status', 'draft')
-        .order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(50)
-      if (live) setState({ loading: false, community: c, events: events || [] })
+      const [{ data: events }, { data: upcoming }] = await Promise.all([
+        supabase.from('ladder_events')
+          .select('id, name, event_date, start_time, venue, status, format, is_dupr, ladder_players(count)')
+          .eq('community_id', c.id).neq('status', 'draft')
+          .order('event_date', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(50),
+        supabase.rpc('club_upcoming', { p_slug: slug })
+      ])
+      if (live) setState({ loading: false, community: c, events: events || [], upcoming: upcoming || [] })
     })()
     return () => { live = false }
   }, [slug])
   return state
+}
+
+// "Wed 16 Dec · 7:00 pm"
+function when(e) {
+  return [fmtEventDate(e.event_date), e.start_time ? fmtClock(e.start_time) : null].filter(Boolean).join(' · ')
 }
 
 function useTitle(title) {
@@ -70,7 +93,7 @@ function useTitle(title) {
 
 export function CommunityPage() {
   const { slug } = useParams()
-  const { loading, community, events } = useCommunity(slug)
+  const { loading, community, events, upcoming } = useCommunity(slug)
   useTitle(community ? `${community.name} ladders` : null)
   if (loading) return <PublicShell><p className="text-center text-sm text-muted">Loading…</p></PublicShell>
   if (!community) return <NotListed />
@@ -78,10 +101,16 @@ export function CommunityPage() {
   const done = events.filter(e => e.status === 'completed')
   return (
     <PublicShell community={community}>
-      <p className="eyebrow text-secondary">{community.city || 'Pickleball'}</p>
-      <h1 className="heading-lg mt-1 text-primary">{community.name}</h1>
-      {community.about && <p className="mt-3 text-[15px] text-muted">{community.about}</p>}
-      {live.length > 0 && <EventList title="On now" events={live} slug={slug} />}
+      <div className="flex items-center gap-4">
+        <ClubTile name={community.name} size="lg" />
+        <div className="min-w-0">
+          <h1 className="heading-lg text-primary">{community.name}</h1>
+          <p className="mt-1.5 text-sm font-semibold text-muted">{community.city || 'Pickleball'}</p>
+        </div>
+      </div>
+      {community.about && <p className="mt-4 text-[15px] leading-[1.6] text-muted">{community.about}</p>}
+      {live.length > 0 && <EventList title="Live now" events={live} slug={slug} />}
+      {upcoming.length > 0 && <UpcomingList events={upcoming} />}
       <EventList title="Results" events={done} slug={slug} empty="No finished events yet." />
     </PublicShell>
   )
@@ -101,8 +130,35 @@ function EventList({ title, events, slug, empty }) {
                 {[fmtEventDate(e.event_date), FORMATS[e.format]?.short, e.is_dupr ? 'DUPR' : null, `${e.ladder_players?.[0]?.count ?? 0} players`].filter(Boolean).join(' · ')}
               </span>
             </span>
-            {e.status === 'live' && <span className="shrink-0 rounded-full bg-lime px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] text-on-lime">Live</span>}
+            {e.status === 'live'
+              ? <StatusChip kind="live" />
+              : <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>}
           </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// Events still taking sign-ups. They aren't public pages yet (the draw
+// isn't out), so a row only links somewhere when the host chose to show a
+// Sign up button.
+function UpcomingList({ events }) {
+  return (
+    <section className="mt-8">
+      <h2 className="heading-md text-primary">Coming up</h2>
+      <div className="mt-3 space-y-3">
+        {events.map(e => (
+          <div key={e.id} className="card flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+            <span className="min-w-0">
+              <StatusChip kind="open" />
+              <span className="mt-2 block text-[15px] font-extrabold text-primary">{e.name}</span>
+              <span className="mt-0.5 block text-sm text-muted">
+                {[when(e), e.venue, FORMATS[e.format]?.short, e.is_dupr ? 'DUPR' : null, e.players ? `${e.players} in` : null].filter(Boolean).join(' · ')}
+              </span>
+            </span>
+            {e.signup_token && <Link to={`/join/${e.id}?t=${e.signup_token}`} className="btn-primary min-h-[44px] px-5">Sign up</Link>}
+          </div>
         ))}
       </div>
     </section>
@@ -152,47 +208,54 @@ export function EventPage() {
   const shareRows = groups && finalRows.length ? finalRows : rows
   const shareText = standingsText({ event, rows: shareRows, title: groups && finalRows.length ? 'the final' : final ? 'results' : 'live standings', url: typeof window !== 'undefined' ? window.location.href : null })
 
+  const podium = groups
+    ? finalRows.some(r => r.played) && (
+      <div className="mt-8">
+        <Podium rows={finalRows} final={finalDone} rankBy={fmt.rankBy} title="the champion" note={false} />
+        {plateDone && plateRows[0] && <p className="mt-3 text-[15px] text-muted">Plate winner: <strong className="text-primary">{plateRows[0].name}</strong></p>}
+      </div>
+    )
+    : rows.some(r => r.played) && <div className="mt-8"><Podium rows={rows} final={final} rankBy={fmt.rankBy} title={event.format === 'kotc' ? 'king / queen of the court' : 'the champion'} note={false} /></div>
+
   return (
-    <PublicShell community={community}>
+    <PublicShell community={community} wide>
       <p className="eyebrow text-secondary">{[fmt.label, groups ? 'Groups and final' : null, event.is_dupr ? 'DUPR' : null].filter(Boolean).join(' · ')}</p>
       <h1 className="heading-lg mt-1 text-primary">{event.name}</h1>
       <p className="mt-1 text-sm text-muted">{[fmtEventDate(event.event_date), times, event.venue].filter(Boolean).join(' · ')}</p>
-      {!final && event.status === 'live' && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-lime px-3 py-1 text-xs font-extrabold uppercase tracking-[0.08em] text-on-lime"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current motion-reduce:animate-none" />Live scores</p>}
-      {shareRows.some(r => r.played) && <a href={whatsappUrl(shareText)} target="_blank" rel="noreferrer" className="btn-ghost mt-4 flex w-fit min-h-[44px] px-4 text-sm font-bold">Share on WhatsApp</a>}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {final ? <StatusChip kind="final" /> : event.status === 'live' && <StatusChip kind="live">{liveRound ? `Live · Round ${liveRound}` : 'Live'}</StatusChip>}
+        {shareRows.some(r => r.played) && <a href={whatsappUrl(shareText)} target="_blank" rel="noreferrer" className="btn-ghost min-h-[40px] px-4 text-sm font-bold">Share on WhatsApp</a>}
+      </div>
 
-      {players.length > 0 && (
-        <label className="mt-6 block">
-          <span className="mb-1.5 ml-4 block text-xs font-bold uppercase tracking-[0.08em] text-muted">Follow a player</span>
-          <select className="input" value={follow} onChange={e => setFollow(e.target.value)}>
-            <option value="">Everyone</option>
-            {[...shown].sort((a, b) => a.name.localeCompare(b.name)).map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
-          </select>
-        </label>
-      )}
+      {podium}
 
-      {groups
-        ? finalRows.some(r => r.played) && (
-          <div className="mt-8">
-            <Podium rows={finalRows} final={finalDone} rankBy={fmt.rankBy} title="the champion" />
-            {plateDone && plateRows[0] && <p className="mt-3 text-[15px] text-muted">Plate winner: <strong className="text-primary">{plateRows[0].name}</strong></p>}
+      <div className="mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start lg:gap-10">
+        <section className="lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pb-1">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <h2 className="heading-md text-primary">Standings</h2>
+            {players.length > 0 && (
+              <label className="flex items-center gap-2 text-sm font-semibold text-muted">
+                Follow
+                <select className="max-w-[11rem] rounded-full border-[1.5px] border-border bg-surface py-2 pl-3.5 pr-8 text-sm font-semibold text-primary focus:border-border-strong" value={follow} onChange={e => setFollow(e.target.value)}>
+                  <option value="">No one</option>
+                  {[...shown].sort((a, b) => a.name.localeCompare(b.name)).map(p => <option key={p.id} value={p.name}>{p.name}</option>)}
+                </select>
+              </label>
+            )}
           </div>
-        )
-        : rows.some(r => r.played) && <div className="mt-8"><Podium rows={rows} final={final} rankBy={fmt.rankBy} title={event.format === 'kotc' ? 'king / queen of the court' : 'the champion'} /></div>}
+          {groups
+            ? <GroupResults event={event} players={shown} fixtures={fixtures} highlight={follow || null} />
+            : <StandingsTable rows={rows} highlight={follow || null} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />}
+          {groups && <p className="mt-2 text-xs text-muted">The top {event.advance_count} of each group play the final.</p>}
+          {fmt.rankBy === 'points' && <p className="mt-2 text-xs text-muted">Americano: every point you score counts, whoever your partner.</p>}
+          {fmt.rankBy === 'court' && <p className="mt-2 text-xs text-muted">Court points: a win on a higher court is worth more. Court 1 is the top court.</p>}
+        </section>
 
-      <section className="mt-8">
-        <h2 className="heading-md mb-3 text-primary">Standings</h2>
-        {groups
-          ? <GroupResults event={event} players={shown} fixtures={fixtures} highlight={follow || null} />
-          : <StandingsTable rows={rows} highlight={follow || null} rankBy={fmt.rankBy} unit={fmt.fixedTeams ? 'Team' : 'Player'} />}
-        {groups && <p className="mt-2 text-xs text-muted">The top {event.advance_count} of each group play the final.</p>}
-        {fmt.rankBy === 'points' && <p className="mt-2 text-xs text-muted">Americano: every point you score counts, whoever your partner.</p>}
-        {fmt.rankBy === 'court' && <p className="mt-2 text-xs text-muted">Court points: a win on a higher court is worth more. Court 1 is the top court.</p>}
-      </section>
-
-      <section className="mt-8">
-        <h2 className="heading-md mb-3 text-primary">Games</h2>
-        <RoundList fixtures={fixtures} names={names} highlight={follow || null} liveRound={liveRound} newestFirst={!final} sitOuts={sitOuts} timeOf={event.start_time ? timeOf : null} empty="The draw isn't out yet." />
-      </section>
+        <section className="mt-8 lg:mt-0">
+          <h2 className="heading-md mb-3 text-primary">Games</h2>
+          <RoundList compact fixtures={fixtures} names={names} highlight={follow || null} liveRound={liveRound} newestFirst={!final} sitOuts={sitOuts} timeOf={event.start_time ? timeOf : null} empty="The draw isn't out yet." />
+        </section>
+      </div>
     </PublicShell>
   )
 }
@@ -209,10 +272,32 @@ function NotListed() {
   )
 }
 
+// What's on at each club, for the /clubs list: which have a live event,
+// and the next event taking sign-ups.
+function useClubActivity() {
+  const [state, setState] = useState({ live: new Set(), next: new Map() })
+  useEffect(() => {
+    let on = true
+    Promise.all([
+      supabase.from('ladder_events').select('communities!inner(slug)').eq('status', 'live').limit(200),
+      supabase.rpc('club_upcoming', {})
+    ]).then(([l, u]) => {
+      if (!on) return
+      const next = new Map()
+      for (const e of u.data || []) if (!next.has(e.community_slug)) next.set(e.community_slug, e)
+      setState({ live: new Set((l.data || []).map(e => e.communities?.slug)), next })
+    })
+    return () => { on = false }
+  }, [])
+  return state
+}
+
 // /clubs: every approved club, Dink Over Coffee first, then a way in for
 // groups that want their own page.
 export function ClubsPage() {
   const clubs = useClubs()
+  const activity = useClubActivity()
+  useLaddersTab()
   useTitle(isPlayladderHost() ? 'Pickleball clubs · Playladder' : 'Pickleball clubs · Dink Over Coffee')
   const list = clubs ? [...clubs].sort((a, b) => (b.slug === DOC_COMMUNITY) - (a.slug === DOC_COMMUNITY)) : null
   return (
@@ -223,18 +308,28 @@ export function ClubsPage() {
       <div className="mt-8 space-y-3">
         {!list && <p className="card text-center text-sm text-muted">Loading…</p>}
         {list && list.length === 0 && <p className="card text-center text-[15px] text-muted">No clubs listed yet.</p>}
-        {list?.map(c => (
-          <Link key={c.slug} to={`/c/${c.slug}`} className="card flex items-center justify-between gap-3 transition hover:border-border-strong">
-            <span className="min-w-0">
-              <span className="block truncate text-[15px] font-extrabold text-primary">{c.name}</span>
-              <span className="mt-0.5 block truncate text-sm text-muted">
-                {[c.city, c.slug === DOC_COMMUNITY ? (isPlayladderHost() ? 'The club behind Playladder' : 'Hosts this site') : null].filter(Boolean).join(' · ') || 'Pickleball'}
+        {list?.map(c => {
+          const next = activity.next.get(c.slug)
+          return (
+            <Link key={c.slug} to={`/c/${c.slug}`} className="card flex items-center gap-4 transition hover:border-border-strong">
+              <ClubTile name={c.name} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-extrabold text-primary">{c.name}</span>
+                <span className="mt-0.5 block truncate text-sm text-muted">
+                  {[c.city, c.slug === DOC_COMMUNITY ? 'The first club on Playladder' : null].filter(Boolean).join(' · ') || 'Pickleball'}
+                </span>
+                {c.about && <span className="mt-1.5 line-clamp-2 block text-sm text-muted">{c.about}</span>}
+                {(activity.live.has(c.slug) || next) && (
+                  <span className="mt-2 flex flex-wrap items-center gap-2">
+                    {activity.live.has(c.slug) && <StatusChip kind="live">Live now</StatusChip>}
+                    {next && <span className="text-sm font-semibold text-secondary">{next.event_date ? `Next: ${when(next)}` : `Sign-ups open: ${next.name}`}</span>}
+                  </span>
+                )}
               </span>
-              {c.about && <span className="mt-1.5 line-clamp-2 block text-sm text-muted">{c.about}</span>}
-            </span>
-            <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>
-          </Link>
-        ))}
+              <svg aria-hidden="true" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="shrink-0 text-muted"><path d="m9 6 6 6-6 6" /></svg>
+            </Link>
+          )
+        })}
       </div>
       <section className="card mt-10 text-center">
         <h2 className="heading-md text-primary">Run a group?</h2>

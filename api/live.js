@@ -185,8 +185,8 @@ async function linkPreview(req, res, url, origin) {
   }
   let image = preview.image ? origin + preview.image : null;
   if (!image) {
-    // pl1: the cards say Playladder now; older ones are cached under the old stamp.
-    const img = new URLSearchParams({ p: kind, img: '1', s: ladders ? `pl1-${preview.stamp}` : preview.stamp });
+    // pl2: the cards' lockup changed; older ones are cached under the old stamp.
+    const img = new URLSearchParams({ p: kind, img: '1', s: ladders ? `pl2-${preview.stamp}` : preview.stamp });
     for (const k of ['id', 'slug', 't', 'court']) if (q.get(k)) img.set(k, q.get(k));
     image = `${origin}/api/live?${img}`;
   }
@@ -194,7 +194,7 @@ async function linkPreview(req, res, url, origin) {
   html = swapMeta(html, { ...preview, image })
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${pageUrl}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${pageUrl}`);
-  if (ladders) html = html.replace(/(<meta property="og:site_name" content=")[^"]*/, '$1Playladder by Dink Over Coffee');
+  if (ladders) html = html.replace(/(<meta property="og:site_name" content=")[^"]*/, '$1Playladder');
   if (!preview.image) html = html.replace(/(<meta property="og:image:type" content=")[^"]*/, '$1image/png');
   return send(res, 200, 'text/html; charset=utf-8', html, 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
 }

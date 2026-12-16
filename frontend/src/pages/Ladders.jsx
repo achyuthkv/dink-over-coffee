@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { SiteHeader, SiteFooter, CourtLines } from '../components/brand.jsx'
-import LaddersLogo, { useLaddersTab } from '../components/LaddersLogo.jsx'
+import { LaddersMark, useLaddersTab } from '../components/LaddersLogo.jsx'
 import { FORMATS, planEvent, GAME_MINUTES } from '../lib/formats.js'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
@@ -39,19 +39,21 @@ export default function LaddersPage() {
       <SiteHeader tagline={null} />
       <main className="flex-1">
         <section className="mx-auto max-w-[1360px] px-4 pt-6 sm:px-8 sm:pt-8">
-          <div className="on-block block-panel relative isolate flex flex-col gap-5 p-7 sm:p-12 lg:p-14">
-            <CourtLines />
-            <p className="hand -mb-3 -rotate-3 self-end text-[2.1rem] text-lime">built on our own courts</p>
-            <LaddersLogo size="lg" onBlock className="self-start" />
-            <h1 className="display-xl max-w-[900px]">Run the ladder. Skip the spreadsheet.</h1>
-            <p className="max-w-[600px] text-[15px] leading-[1.7] text-on-block-muted">
-              Tools for pickleball groups. Plan the draw around your courts and time, take sign-ups with a link, let players score from the court, and show live standings on your own club page.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Link to={START} className="btn-lime min-h-[56px] text-base">Get started</Link>
-              <Link to="/clubs" className="inline-flex min-h-[56px] items-center justify-center rounded-full border-[1.5px] border-[#A8EDD0] bg-block px-6 text-sm font-extrabold uppercase tracking-[0.1em] text-[#A8EDD0] transition hover:bg-[#A8EDD0] hover:text-[#003D30]">See clubs using it</Link>
+          <div className="on-block block-panel relative isolate grid gap-10 overflow-hidden p-7 sm:p-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-center lg:gap-12 lg:p-14">
+            <CourtLines phone={false} />
+            <div className="flex flex-col gap-5">
+              <p className="hand -mb-2 -rotate-2 self-start text-[1.9rem] text-[#A8EDD0]">born at Dink Over Coffee</p>
+              <h1 className="display-xl max-w-[640px]">Run the ladder. Skip the spreadsheet.</h1>
+              <p className="max-w-[560px] text-[15px] leading-[1.7] text-on-block-muted">
+                Tools for pickleball groups. Plan the draw around your courts and time, take sign-ups with a link, let players score from the court, and show live standings on your own club page.
+              </p>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link to={START} className="btn-paper min-h-[56px] px-7">Get started</Link>
+                <Link to="/clubs" className="py-2 text-[15px] font-bold text-[#A8EDD0] underline underline-offset-4 hover:text-on-block">See clubs using it</Link>
+              </div>
+              <p className="text-sm text-on-block-muted">Already hosting? <Link to="/host" className="font-bold text-[#A8EDD0] underline underline-offset-4 hover:text-on-block">Sign in</Link></p>
             </div>
-            <p className="text-sm text-on-block-muted">Already hosting? <Link to="/host" className="font-bold text-[#A8EDD0] underline underline-offset-4 hover:text-lime">Sign in</Link></p>
+            <PhoneMock />
           </div>
         </section>
 
@@ -130,6 +132,62 @@ export default function LaddersPage() {
         </div>
       </main>
       <SiteFooter />
+    </div>
+  )
+}
+
+// ── The product, on a phone ─────────────────────────────────────────────
+// A club page as players see it mid-event: live standings and the game on
+// court. Fixed art in the light theme, so raw hex is used.
+const MOCK_ROWS = [
+  [1, 'Asha', '4–0', '+19'],
+  [2, 'Kabir', '3–1', '+11'],
+  [3, 'Meera', '3–1', '+6'],
+  [4, 'Rohan', '2–2', '0'],
+  [5, 'Isha', '1–3', '−8']
+]
+
+function PhoneMock() {
+  return (
+    <div role="img" aria-label="A club page on Playladder: live standings in round 4, with the game on court 1" className="mx-auto w-full max-w-[320px] lg:mr-0">
+      <div aria-hidden="true" className="rounded-[46px] bg-[#0A1410] p-2.5 shadow-[0_30px_60px_-20px_rgb(0_0_0/0.55)] ring-1 ring-[#A8EDD0]/20">
+        <div className="overflow-hidden rounded-[38px] bg-[#FBF8EF] text-[#003D30]">
+          <div className="flex items-center justify-between border-b border-[#CED3BE] px-5 pb-3 pt-5">
+            <span className="flex items-center gap-2 text-[13px] font-extrabold">
+              <span className="grid h-6 w-6 place-items-center rounded-md bg-[#A8EDD0] text-[9px] font-black">RP</span>
+              Riverside Picklers
+            </span>
+            <LaddersMark className="h-5 w-5" />
+          </div>
+          <div className="px-5 pb-5 pt-4">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#00805F]">Rotating doubles</p>
+            <p className="mt-0.5 text-[19px] font-black leading-tight">Thursday ladder</p>
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#003D30] px-2.5 py-1 text-[11px] font-bold text-[#F3EEDF]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#DDF870] motion-reduce:animate-none" />Live · Round 4
+            </span>
+            <div className="mt-4 overflow-hidden rounded-[18px] border-[1.5px] border-[#CED3BE]">
+              <div className="grid grid-cols-[1.5rem_1fr_2.5rem_2.25rem] gap-1 border-b-[1.5px] border-[#CED3BE] px-3 py-2 text-[9px] font-bold uppercase tracking-[0.08em] text-[#3C5A50]">
+                <span>#</span><span>Player</span><span className="text-center">W–L</span><span className="text-right">+/−</span>
+              </div>
+              {MOCK_ROWS.map(([rank, name, wl, pd]) => (
+                <div key={name} className={`grid grid-cols-[1.5rem_1fr_2.5rem_2.25rem] items-center gap-1 border-b border-[#CED3BE] px-3 py-2 text-[13px] tabular-nums last:border-0 ${name === 'Kabir' ? 'bg-[#A8EDD0]/60' : ''}`}>
+                  <span className="text-[11px] font-bold text-[#3C5A50]">{rank}</span>
+                  <span className="truncate font-bold">{name}</span>
+                  <span className="text-center font-extrabold">{wl}</span>
+                  <span className={`text-right text-[12px] font-bold ${pd.startsWith('+') ? 'text-[#00805F]' : 'text-[#3C5A50]'}`}>{pd}</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-[12px] font-extrabold">Round 4 <span className="font-semibold text-[#3C5A50]">· on court now</span></p>
+            <div className="mt-1.5 flex items-center gap-2 rounded-[14px] border-[1.5px] border-[#CED3BE] px-3 py-2.5 text-[12px]">
+              <span className="w-5 shrink-0 text-[10px] font-bold text-[#3C5A50]">C1</span>
+              <span className="min-w-0 flex-1 text-right font-extrabold leading-tight">Asha &amp; Kabir</span>
+              <span className="shrink-0 font-black tabular-nums">11–7</span>
+              <span className="min-w-0 flex-1 font-medium leading-tight text-[#3C5A50]">Rohan &amp; Isha</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
@@ -225,7 +283,7 @@ function PlannerDemo() {
               {format === 'singles' ? 'Add at least two players to fill a court.' : teams ? 'Add at least four players, two teams, to fill a court.' : 'Add players: a doubles game needs four.'}
             </p>
           )}
-          <Link to={START} className="btn-lime mt-1">Plan a real one</Link>
+          <Link to={START} className="btn-paper mt-1">Plan a real one</Link>
         </div>
       </div>
     </section>

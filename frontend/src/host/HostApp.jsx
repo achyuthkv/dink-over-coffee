@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, Navigate } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { slugify, slugError, communityUrl } from '../lib/communities.js'
 import { FORMATS } from '../lib/formats.js'
-import { fmtEventDate } from '../components/ladder/parts.jsx'
+import { fmtEventDate, StatusChip } from '../components/ladder/parts.jsx'
 import { HostShell, Field, Notice, CopyButton } from './ui.jsx'
 import HostEvent from './HostEvent.jsx'
 import ClubSettings from './ClubSettings.jsx'
@@ -325,9 +325,7 @@ function CommunityHome({ community: c, communities, sub, onSwitch, onRequestAnot
                 {[fmtEventDate(e.event_date), FORMATS[e.format]?.short, e.is_dupr ? 'DUPR' : null, `${e.ladder_players?.[0]?.count ?? 0} players`].filter(Boolean).join(' · ')}
               </span>
             </span>
-            <span className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.08em] ${e.status === 'live' ? 'bg-lime text-on-lime' : e.status === 'completed' ? 'bg-interactive text-inverse' : 'border-[1.5px] border-border text-muted'}`}>
-              {e.status === 'completed' ? 'Final' : e.status === 'live' ? 'Live' : 'Draft'}
-            </span>
+            <StatusChip kind={e.status === 'completed' ? 'final' : e.status === 'live' ? 'live' : e.signup_open ? 'open' : 'draft'} />
           </Link>
         ))}
       </div>

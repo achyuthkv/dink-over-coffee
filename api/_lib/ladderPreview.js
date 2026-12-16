@@ -33,10 +33,10 @@ export const whenWhere = (e) => [fmtDate(e.event_date), timeText(e), e.venue].fi
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 export const LADDERS = {
-  title: 'Playladder by Dink Over Coffee · Run your pickleball ladder',
+  title: 'Playladder · Run your pickleball ladder',
   description: 'For clubs and groups: fixtures fitted to your courts and time, a sign-up link, live scores from the court and a DUPR upload file.',
-  alt: 'Playladder by Dink Over Coffee',
-  card: { eyebrow: 'For clubs and groups', title: 'Run your ladder here', note: 'built on our own courts', facts: ['Rotating', 'Americano', 'King of the Court', 'DUPR'], cta: 'Get started' },
+  alt: 'Playladder',
+  card: { eyebrow: 'For clubs and groups', title: 'Run your ladder here', note: 'skip the spreadsheet', facts: ['Rotating', 'Americano', 'King of the Court', 'DUPR'], cta: 'Get started' },
   stamp: 'playladder-1',
 };
 

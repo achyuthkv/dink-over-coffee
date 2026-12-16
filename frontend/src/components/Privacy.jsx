@@ -13,7 +13,7 @@ export default function Privacy() {
           <h1 className="heading-lg text-primary">
             Privacy Policy
           </h1>
-          <p className="text-muted text-sm mt-2">Last updated: July 2026</p>
+          <p className="text-muted text-sm mt-2">Last updated: December 2026</p>
         </div>
 
         <div className="space-y-8">
@@ -21,7 +21,7 @@ export default function Privacy() {
           <section>
             <h2 className="text-primary text-xl font-extrabold tracking-tight mb-3">1. Who We Are</h2>
             <p className="text-muted text-[15px] leading-7">
-              Dink Over Coffee ("we", "us", "our") is a community-run pickleball group based in Jayanagar & Basavangudi, Bengaluru, Karnataka, India. This privacy policy explains how we collect, use, and protect your personal information when you use our website at dinkovercoffee.com.
+              Dink Over Coffee, a pickleball community in Jayanagar & Basavangudi, Bengaluru, and Playladder, a tool for pickleball groups to run their ladders, are run by Daari Tech & Lifestyle LLP ("we", "us", "our"), based in Bengaluru, Karnataka, India. This privacy policy explains how we collect, use, and protect your personal information when you use dinkovercoffee.com or playladder.in.
             </p>
           </section>
 
@@ -112,7 +112,8 @@ export default function Privacy() {
               If you have any questions about this privacy policy or how your data is handled, please contact us:
             </p>
             <div className="mt-3 bg-surface rounded-2xl p-5 border border-border">
-              <p className="text-primary text-sm font-semibold">Dink Over Coffee</p>
+              <p className="text-primary text-sm font-semibold">Daari Tech & Lifestyle LLP</p>
+              <p className="text-muted text-sm mt-1">For Dink Over Coffee and Playladder</p>
               <p className="text-muted text-sm mt-1">Jayanagar & Basavangudi, Bengaluru, Karnataka, India</p>
               <p className="text-muted text-sm mt-1">Email: <a href="mailto:connect@dinkovercoffee.com" className="text-interactive font-medium">connect@dinkovercoffee.com</a></p>
             </div>

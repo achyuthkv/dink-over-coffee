@@ -120,7 +120,7 @@ function OtherClubsLive({ events, className = '' }) {
     <section aria-labelledby="other-clubs" className={className}>
       <p className="eyebrow text-secondary">Playladder</p>
       <h2 id="other-clubs" className="heading-md mt-1 text-primary">Live at other clubs</h2>
-      <p className="mt-1 text-sm text-muted">Groups running their ladders on Dink Over Coffee.</p>
+      <p className="mt-1 text-sm text-muted">Other groups running their ladders on Playladder.</p>
       <div className="mt-4 grid gap-3">
         {events.map(e => {
           const club = e.communities

@@ -270,6 +270,7 @@ export default function Terms() {
             We appreciate every member who contributes positively and helps make this space enjoyable for everyone.
           </p>
           <p className="hand text-coffee text-[2.2rem] mt-5 -rotate-2">see you on the court!</p>
+          <p className="text-muted text-xs mt-6">Dink Over Coffee is run by Daari Tech & Lifestyle LLP.</p>
         </section>
 
       </main>

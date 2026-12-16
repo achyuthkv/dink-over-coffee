@@ -86,6 +86,7 @@ export default {
         block: withOpacity('--color-block'),
         'on-block': withOpacity('--color-on-block'),
         'on-block-muted': withOpacity('--color-on-block-muted'),
+        highlight: withOpacity('--color-highlight'),
         coffee: withOpacity('--color-coffee'),
         header: withOpacity('--color-header'),
         strip: withOpacity('--color-strip')

@@ -59,7 +59,7 @@ function Side({ names, score, won, dim, highlight }) {
         {names.map((n, i) => (
           <span key={i}>
             {i > 0 && <span className="text-muted font-normal"> &amp; </span>}
-            <span className={highlight === n ? 'rounded-md bg-lime px-1 text-on-lime' : ''}>{n}</span>
+            <span className={highlight === n ? 'rounded-md bg-highlight px-1 text-on-lime' : ''}>{n}</span>
           </span>
         ))}
       </p>
@@ -102,10 +102,118 @@ export function GameCard({ fixture: f, names, highlight, live = false, cta, roun
   )
 }
 
-// Games grouped under "Round N" headings.
-export function RoundList({ fixtures, names, highlight, liveRound, newestFirst = false, empty, sitOuts, timeOf }) {
+// One status system for events (Playladder): sign-ups open, live, draft,
+// final. Lime appears only as the live dot.
+export function StatusChip({ kind, children, className = '' }) {
+  const look = {
+    open: 'bg-mint text-on-mint',
+    live: 'bg-block text-on-block shadow-[var(--block-edge)]',
+    draft: 'bg-surface-alt text-muted',
+    final: 'border-[1.5px] border-border text-muted'
+  }[kind]
+  const label = children ?? { open: 'Sign-ups open', live: 'Live', draft: 'Draft', final: 'Final' }[kind]
+  return (
+    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold leading-none ${look} ${className}`}>
+      {kind === 'live' && <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime motion-reduce:animate-none" />}
+      {label}
+    </span>
+  )
+}
+
+// A game on one line: court, side A, the score, side B. Winners bold,
+// losers muted, scores in tabular figures. Used by the compact RoundList.
+function GameRow({ fixture: f, names, highlight, live }) {
+  const n = (id) => names.get(id) || 'Player'
+  const done = f.status === 'completed'
+  const aWon = done && f.score_a > f.score_b
+  const bWon = done && f.score_b > f.score_a
+  const group = groupLabel(f)
+  const side = (x, y, won, lost, align) => (
+    <p className={`min-w-0 flex-1 text-[14px] leading-snug sm:text-[15px] ${align} ${won ? 'font-extrabold text-primary' : lost ? 'font-medium text-muted' : 'font-semibold text-primary'}`}>
+      {(y ? [n(x), n(y)] : [n(x)]).map((name, i) => (
+        <span key={i} className="block [overflow-wrap:anywhere]">
+          <span className={highlight === name ? 'rounded-md bg-highlight px-1 text-on-lime' : ''}>{name}</span>
+        </span>
+      ))}
+    </p>
+  )
+  return (
+    <li className="flex items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+      <span className="w-6 shrink-0 sm:w-8 text-xs font-bold tabular-nums text-muted" title={[group, `Court ${f.court}`].filter(Boolean).join(' · ')}>
+        C{f.court}{group && <span className="block font-semibold">{group.replace('Group ', '')}</span>}
+      </span>
+      {side(f.a1, f.a2, aWon, bWon, 'text-right')}
+      <span className="w-[3.75rem] shrink-0 text-center sm:w-[4.5rem]">
+        {done
+          ? <span className="text-base font-black sm:text-lg tabular-nums text-primary">{f.score_a}<span className="px-0.5 text-muted">–</span>{f.score_b}</span>
+          : live
+            ? <span className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary"><span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-lime ring-2 ring-block/15 motion-reduce:animate-none" />On court</span>
+            : <span className="text-xs font-semibold text-muted">vs</span>}
+      </span>
+      {side(f.b1, f.b2, bWon, aWon, 'text-left')}
+    </li>
+  )
+}
+
+function CompactRound({ r, games, names, highlight, live, now, out, time, open }) {
+  const head = (
+    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span className="text-[15px] font-extrabold text-primary">Round {r}</span>
+      {games.some(f => f.stage === 'final') && <span className="text-sm font-bold text-secondary">Final</span>}
+      {now && <StatusChip kind="live">Now</StatusChip>}
+      {time && <span className="text-sm text-muted">about {time}</span>}
+    </span>
+  )
+  const body = (
+    <>
+      {out?.length > 0 && (
+        <p className="px-4 pb-2 text-xs text-muted">
+          Sitting out: {out.map((n, i) => (
+            <span key={n}>{i > 0 && ', '}<span className={highlight === n ? 'rounded bg-highlight px-1 font-bold text-on-lime' : ''}>{n}</span></span>
+          ))}
+        </p>
+      )}
+      <ul className="divide-y divide-border border-t border-border">
+        {games.map(f => <GameRow key={f.id} fixture={f} names={names} highlight={highlight} live={live && f.status !== 'completed'} />)}
+      </ul>
+    </>
+  )
+  if (open) {
+    return (
+      <section aria-label={`Round ${r}`} className="overflow-hidden rounded-[20px] border-[1.5px] border-border bg-surface">
+        <div className="px-4 pb-2 pt-3">{head}</div>
+        {body}
+      </section>
+    )
+  }
+  return (
+    <details className="group overflow-hidden rounded-[20px] border-[1.5px] border-border bg-surface">
+      <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-wrap items-center gap-x-2">{head}<span className="text-sm text-muted">· {games.length} {games.length === 1 ? 'game' : 'games'}</span></span>
+        <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="shrink-0 text-muted transition group-open:rotate-90"><path d="m9 6 6 6-6 6" /></svg>
+      </summary>
+      {body}
+    </details>
+  )
+}
+
+// Games grouped under "Round N" headings. `compact` (Playladder) puts each
+// game on one line, and while play is on folds the rounds before the
+// current one.
+export function RoundList({ fixtures, names, highlight, liveRound, newestFirst = false, empty, sitOuts, timeOf, compact = false }) {
   const rounds = [...new Set(fixtures.map(f => f.round))].sort((a, b) => newestFirst ? b - a : a - b)
   if (!rounds.length) return <p className="card text-center text-[15px] text-muted">{empty}</p>
+  if (compact) {
+    return (
+      <div className="space-y-3">
+        {rounds.map(r => (
+          <CompactRound key={r} r={r} games={fixtures.filter(f => f.round === r)} names={names} highlight={highlight}
+            live={r === liveRound} now={r === liveRound} out={sitOuts?.get(r)} time={timeOf?.(r)}
+            open={liveRound == null || r >= liveRound} />
+        ))}
+      </div>
+    )
+  }
   return (
     <div className="space-y-6">
       {rounds.map(r => (
@@ -119,7 +227,7 @@ export function RoundList({ fixtures, names, highlight, liveRound, newestFirst =
           {sitOuts?.get(r)?.length > 0 && (
             <p className="-mt-1 mb-2.5 text-sm text-muted">
               Sitting out: {sitOuts.get(r).map((n, i) => (
-                <span key={n}>{i > 0 && ', '}<span className={highlight === n ? 'rounded-md bg-lime px-1 font-bold text-on-lime' : ''}>{n}</span></span>
+                <span key={n}>{i > 0 && ', '}<span className={highlight === n ? 'rounded-md bg-highlight px-1 font-bold text-on-lime' : ''}>{n}</span></span>
               ))}
             </p>
           )}
@@ -161,7 +269,7 @@ export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Playe
           {rows.map(r => {
             const me = highlight && r.name === highlight
             return (
-              <tr key={r.id} className={`border-b border-border last:border-0 ${me ? 'bg-lime/40 dark:bg-lime/10' : ''}`}>
+              <tr key={r.id} className={`border-b border-border last:border-0 ${me ? 'bg-highlight/40 dark:bg-highlight/10 [.pl.dark_&]:bg-highlight/20' : ''}`}>
                 <td className="py-3 pl-5 pr-2 text-sm font-bold text-muted">{r.rank}</td>
                 <th scope="row" className="py-3 pr-2 text-[15px] font-bold text-primary">
                   {r.name}
@@ -172,7 +280,7 @@ export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Playe
                 <td className="py-3 px-2 text-center text-sm text-muted">{r.played}</td>
                 <td className={`py-3 px-2 text-center ${extra ? 'text-sm text-muted' : 'text-[15px] font-extrabold text-primary'}`}>{r.won}</td>
                 <td className="py-3 px-2 text-center text-sm text-muted">{r.lost}</td>
-                <td className={`py-3 pl-2 pr-5 text-right text-sm font-bold ${r.pd > 0 ? 'text-secondary' : r.pd < 0 ? 'text-error' : 'text-muted'}`}>
+                <td className={`py-3 pl-2 pr-5 text-right text-sm font-bold ${r.pd > 0 ? 'text-secondary' : r.pd < 0 ? 'text-error [.pl_&]:text-muted' : 'text-muted'}`}>
                   {r.pd > 0 ? `+${r.pd}` : r.pd < 0 ? `−${Math.abs(r.pd)}` : '0'}
                 </td>
               </tr>
@@ -185,19 +293,22 @@ export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Playe
 }
 
 // Top three as a podium: 2nd · 1st · 3rd, 1st standing tallest.
-export function Podium({ rows, final, rankBy = 'wins', title = 'king / queen of the court' }) {
+// On Playladder (`.pl`) the champion is lime in light and dark, 2nd mint,
+// 3rd outlined; `note={false}` drops the handwritten aside, which is the
+// Dink Over Coffee voice.
+export function Podium({ rows, final, rankBy = 'wins', title = 'king / queen of the court', note = true }) {
   const top = rows.filter(r => r.played > 0).slice(0, 3)
   if (!top.length) return null
   const place = ['1st', '2nd', '3rd']
   const step = [
-    'order-2 bg-block text-on-block on-block shadow-[var(--block-edge)] pt-5 pb-8 dark:bg-lime dark:text-on-lime',
+    'order-2 bg-block text-on-block on-block shadow-[var(--block-edge)] pt-5 pb-8 dark:bg-lime dark:text-on-lime [.pl_&]:bg-lime [.pl_&]:text-on-lime [.pl_&]:shadow-none',
     'order-1 bg-mint text-on-mint mt-5',
-    'order-3 bg-surface-alt text-primary mt-9'
+    'order-3 bg-surface-alt text-primary mt-9 [.pl_&]:bg-transparent [.pl_&]:shadow-[inset_0_0_0_1.5px_rgb(var(--color-border-strong)/0.35)]'
   ]
   return (
     <section aria-label={final ? 'Podium' : 'Leaders so far'}>
       <h2 className="heading-md text-primary">{final ? 'The podium' : 'Leading so far'}</h2>
-      {final && <p className="hand -rotate-2 text-[1.7rem] text-coffee">long live the court</p>}
+      {final && note && <p className="hand -rotate-2 text-[1.7rem] text-coffee">long live the court</p>}
       {final && top[0] && <p className="mt-1 text-[15px] text-muted"><strong className="text-primary">{top[0].name}</strong> is {title}.</p>}
       <ol className="mt-3 grid grid-cols-3 items-start gap-2 sm:gap-3">
         {top.map((r, i) => (
