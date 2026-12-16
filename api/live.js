@@ -122,7 +122,7 @@ const PAGE_PATH = {
   event: (q) => `/c/${enc(q.get('slug'))}/${enc(q.get('id'))}`,
   club: (q) => `/c/${enc(q.get('slug'))}`,
   clubs: () => '/clubs',
-  ladders: () => '/ladders',
+  ladders: (q, home) => (home ? '/' : '/ladders'),
   session: (q) => `/events?session=${enc(q.get('id'))}`,
   fame: () => '/fame',
   shop: () => '/shop',
@@ -156,6 +156,8 @@ async function linkPreview(req, res, url, origin) {
   const q = url.searchParams;
   const kind = q.get('p');
   const ladders = LADDER_KINDS.has(kind);
+  // On playladder.in the product page is the home page.
+  const playladder = /(^|\.)playladder\.in$/.test(new URL(origin).hostname);
 
   if (q.has('img')) {
     let preview = null;
@@ -183,13 +185,16 @@ async function linkPreview(req, res, url, origin) {
   }
   let image = preview.image ? origin + preview.image : null;
   if (!image) {
-    const img = new URLSearchParams({ p: kind, img: '1', s: preview.stamp });
+    // pl1: the cards say Playladder now; older ones are cached under the old stamp.
+    const img = new URLSearchParams({ p: kind, img: '1', s: ladders ? `pl1-${preview.stamp}` : preview.stamp });
     for (const k of ['id', 'slug', 't', 'court']) if (q.get(k)) img.set(k, q.get(k));
     image = `${origin}/api/live?${img}`;
   }
+  const pageUrl = esc(origin + PAGE_PATH[kind](q, playladder));
   html = swapMeta(html, { ...preview, image })
-    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${esc(origin + PAGE_PATH[kind](q))}`);
-  if (ladders) html = html.replace(/(<meta property="og:site_name" content=")[^"]*/, '$1Ladders by Dink Over Coffee');
+    .replace(/(<meta property="og:url" content=")[^"]*/, `$1${pageUrl}`)
+    .replace(/(<link rel="canonical" href=")[^"]*/, `$1${pageUrl}`);
+  if (ladders) html = html.replace(/(<meta property="og:site_name" content=")[^"]*/, '$1Playladder by Dink Over Coffee');
   if (!preview.image) html = html.replace(/(<meta property="og:image:type" content=")[^"]*/, '$1image/png');
   return send(res, 200, 'text/html; charset=utf-8', html, 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
 }

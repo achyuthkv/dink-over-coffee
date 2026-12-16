@@ -72,20 +72,20 @@ describe('event and club previews', () => {
   it('describes an approved club', async () => {
     tables.ladder_events = [{ ...event, status: 'completed' }];
     const p = await loadPreview({ kind: 'club', slug: 'smash-club' });
-    expect(p.title).toBe('Smash Club · Ladders');
+    expect(p.title).toBe('Smash Club · Playladder');
     expect(p.card.eyebrow).toBe('Bengaluru');
   });
 });
 
-const html = `<html><head><title>x</title><meta name="description" content="x" /><meta property="og:site_name" content="Dink Over Coffee" />
+const html = `<html><head><title>x</title><link rel="canonical" href="https://dinkovercoffee.com/" /><meta name="description" content="x" /><meta property="og:site_name" content="Dink Over Coffee" />
 <meta property="og:title" content="x" /><meta property="og:description" content="x" /><meta property="og:url" content="https://www.dinkovercoffee.com/" />
 <meta property="og:image" content="x" /><meta property="og:image:type" content="image/jpeg" /><meta property="og:image:alt" content="x" />
 <meta name="twitter:title" content="x" /><meta name="twitter:description" content="x" /><meta name="twitter:image" content="x" /></head></html>`;
-function call(url) {
+function call(url, host = 'www.dinkovercoffee.com') {
     globalThis.fetch = vi.fn(async () => new Response(html, { status: 200 }));
     return new Promise((resolve) => {
       const res = { statusCode: 200, headers: {}, setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, end(body) { resolve({ status: this.statusCode, headers: this.headers, body }); } };
-      handler({ method: 'GET', url, headers: { host: 'www.dinkovercoffee.com' } }, res);
+      handler({ method: 'GET', url, headers: { host } }, res);
     });
 }
 describe('handler', () => {
@@ -93,13 +93,19 @@ describe('handler', () => {
     const r = await call(`/api/live?p=join&id=${EID}&t=${TOKEN}`);
     expect(r.body).toContain('<title>Sign up: Thursday smashes · Smash Club</title>');
     expect(r.body).toContain(`og:url" content="https://www.dinkovercoffee.com/join/${EID}?t=${TOKEN}`);
-    expect(r.body).toContain('og:site_name" content="Ladders by Dink Over Coffee');
+    expect(r.body).toContain('og:site_name" content="Playladder by Dink Over Coffee');
     expect(r.body).toMatch(/og:image" content="https:\/\/www\.dinkovercoffee\.com\/api\/live\?p=join&amp;img=1&amp;s=[^"]+&amp;id=/);
   });
-  it('falls back to the Ladders preview for a bad link', async () => {
+  it('falls back to the Playladder preview for a bad link', async () => {
     const r = await call(`/api/live?p=join&id=${EID}&t=wrong`);
     expect(r.body).toContain(`<title>${LADDERS.title}</title>`);
     expect(r.body).not.toContain('Thursday smashes');
+  });
+  it('on playladder.in, the product page is the home page', async () => {
+    const r = await call('/api/live?p=ladders', 'playladder.in');
+    expect(r.body).toContain('og:url" content="https://playladder.in/"');
+    expect(r.body).toContain('rel="canonical" href="https://playladder.in/"');
+    expect(r.body).toContain('og:image" content="https://playladder.in/api/live?p=ladders&amp;img=1&amp;s=pl1-');
   });
   it('serves the card image', async () => {
     const r = await call(`/api/live?p=join&id=${EID}&t=${TOKEN}&img=1`);

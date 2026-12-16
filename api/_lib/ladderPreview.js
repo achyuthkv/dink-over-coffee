@@ -33,18 +33,18 @@ export const whenWhere = (e) => [fmtDate(e.event_date), timeText(e), e.venue].fi
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 export const LADDERS = {
-  title: 'Ladders by Dink Over Coffee · Run your pickleball ladder',
+  title: 'Playladder by Dink Over Coffee · Run your pickleball ladder',
   description: 'For clubs and groups: fixtures fitted to your courts and time, a sign-up link, live scores from the court and a DUPR upload file.',
-  alt: 'Ladders by Dink Over Coffee',
+  alt: 'Playladder by Dink Over Coffee',
   card: { eyebrow: 'For clubs and groups', title: 'Run your ladder here', note: 'built on our own courts', facts: ['Rotating', 'Americano', 'King of the Court', 'DUPR'], cta: 'Get started' },
-  stamp: 'ladders-2',
+  stamp: 'playladder-1',
 };
 
 export const CLUBS = {
-  title: 'Clubs on Ladders · Dink Over Coffee',
-  description: 'Pickleball clubs and groups running their ladders on Ladders: fixtures, live scores and results.',
-  alt: 'Clubs on Ladders',
-  card: { eyebrow: 'Ladders', title: 'Clubs using Ladders', note: 'find your people', facts: ['Live scores', 'Results', 'Sign-up links'], cta: 'See clubs →' },
+  title: 'Clubs on Playladder',
+  description: 'Pickleball clubs and groups running their ladders on Playladder: fixtures, live scores and results.',
+  alt: 'Clubs on Playladder',
+  card: { eyebrow: 'Playladder', title: 'Clubs using Playladder', note: 'find your people', facts: ['Live scores', 'Results', 'Sign-up links'], cta: 'See clubs →' },
   stamp: 'clubs-1',
 };
 
@@ -104,7 +104,7 @@ export function scorePreview(event, club, court) {
 
 export function clubPreview(club, eventCount) {
   return {
-    title: `${club.name} · Ladders`,
+    title: `${club.name} · Playladder`,
     description: club.about || `${club.name}${club.city ? ` in ${club.city}` : ''}: ladders, live scores and results.`,
     alt: club.name,
     card: { eyebrow: club.city || 'Club', title: club.name, note: 'come play', facts: [eventCount ? plural(eventCount, 'event') : null, 'Live scores', 'Results'].filter(Boolean), cta: 'See ladders →' },

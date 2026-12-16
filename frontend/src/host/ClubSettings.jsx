@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../supabase.js'
 import { communityUrl } from '../lib/communities.js'
+import { playladderOrigin } from '../lib/site.js'
 import { whatsappUrl } from '../lib/share.js'
 import { HostShell, Field, Notice, CopyButton, Section } from './ui.jsx'
 import LockSetting from './LockSetting.jsx'
@@ -167,7 +168,7 @@ function Invite({ community: c, onInvited }) {
     setSent(email.trim().toLowerCase()); setEmail(''); onInvited()
   }
 
-  const message = sent && `You're invited to help run ${c.name} on Ladders by Dink Over Coffee. Open ${window.location.origin}/host and sign in, or create an account, with ${sent}. ${c.name} shows up once you're in.`
+  const message = sent && `You're invited to help run ${c.name} on Playladder by Dink Over Coffee. Open ${playladderOrigin()}/host and sign in, or create an account, with ${sent}. ${c.name} shows up once you're in.`
 
   return (
     <div className="mt-5">

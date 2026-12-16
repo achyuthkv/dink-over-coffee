@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { SiteHeader, SiteFooter, Diamond } from './brand.jsx'
+import { isPlayladderHost } from '../lib/site.js'
 
 export default function NotFound() {
   return (
@@ -14,7 +15,7 @@ export default function NotFound() {
         <p className="mt-4 max-w-sm text-[15px] leading-7 text-muted">This page doesn&apos;t exist. Let&apos;s call a re-serve.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link to="/" className="btn-primary">Go home</Link>
-          <Link to="/events" className="btn-ghost min-h-[52px] uppercase tracking-[0.1em]">Book a session</Link>
+          {!isPlayladderHost() && <Link to="/events" className="btn-ghost min-h-[52px] uppercase tracking-[0.1em]">Book a session</Link>}
         </div>
       </main>
       <SiteFooter />

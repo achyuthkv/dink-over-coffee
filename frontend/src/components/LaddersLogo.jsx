@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
-// Ladders: the tool other groups use to run their events, an endorsed
-// product of Dink Over Coffee (docs/brand/README.md, "Ladders").
+// Playladder: the tool other groups use to run their ladders, an endorsed
+// product of Dink Over Coffee (docs/brand/README.md, "Playladder").
 //
 // The mark is a forest tile with three rising rungs (mint, green, lime):
 // climbing the standings. The rungs are the rounded capsules from the
@@ -10,7 +10,7 @@ import { useEffect } from 'react'
 // block panel.
 export function LaddersMark({ className = 'h-8 w-8', onBlock = false }) {
   return (
-    <svg viewBox="0 0 48 48" className={`shrink-0 ${className}`} role="img" aria-label="Ladders">
+    <svg viewBox="0 0 48 48" className={`shrink-0 ${className}`} role="img" aria-label="Playladder">
       <rect x="0.75" y="0.75" width="46.5" height="46.5" rx="13"
         className={onBlock ? 'fill-[#12352B] stroke-[#A8EDD0]/40' : 'fill-[#003D30] stroke-transparent dark:fill-[#12352B] dark:stroke-[#A8EDD0]/40'}
         strokeWidth="1.5" />
@@ -21,7 +21,7 @@ export function LaddersMark({ className = 'h-8 w-8', onBlock = false }) {
   )
 }
 
-// The lockup: mark, "Ladders", and the "by Dink Over Coffee" endorsement.
+// The lockup: mark, "Playladder", and the "by Dink Over Coffee" endorsement.
 //   size      'xs' (beside a club name), 'sm' (headers), 'md' (footers), 'lg' (the product hero)
 //   onBlock   on a forest block panel: cream type, mint endorsement
 //   endorse   false drops the endorsement line (tight spaces only)
@@ -36,7 +36,7 @@ export default function LaddersLogo({ size = 'sm', onBlock = false, endorse = tr
     <span className={`inline-flex min-w-0 items-center ${s.gap} ${className}`}>
       <LaddersMark className={s.mark} onBlock={onBlock} />
       <span className="min-w-0 text-left leading-none">
-        <span className={`block font-black tracking-[-0.03em] ${s.word} ${onBlock ? 'text-on-block' : 'text-primary'}`}>Ladders</span>
+        <span className={`block font-black tracking-[-0.03em] ${s.word} ${onBlock ? 'text-on-block' : 'text-primary'}`}>Playladder</span>
         {endorse && (
           <span className={`mt-1 block truncate font-semibold ${s.by} ${onBlock ? 'text-[#A8EDD0]' : 'text-muted'}`}>by Dink Over Coffee</span>
         )}
@@ -46,8 +46,8 @@ export default function LaddersLogo({ size = 'sm', onBlock = false, endorse = tr
 }
 
 
-// Ladders pages (host app, club pages, join and score links, the product
-// page) show the Ladders mark in the browser tab instead of the Dink Over
+// Playladder pages (host app, club pages, join and score links, the product
+// page) show the Playladder mark in the browser tab instead of the Dink Over
 // Coffee one, and put back the site icon when you leave.
 export function useLaddersTab(title) {
   useEffect(() => {

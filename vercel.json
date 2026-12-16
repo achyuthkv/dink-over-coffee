@@ -99,6 +99,63 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.playladder.in"
+        }
+      ],
+      "destination": "https://playladder.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/ladders",
+      "has": [
+        {
+          "type": "host",
+          "value": "playladder.in"
+        }
+      ],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/:page(events|shop|live|fame|tournament|terms|privacy)",
+      "has": [
+        {
+          "type": "host",
+          "value": "playladder.in"
+        }
+      ],
+      "destination": "https://www.dinkovercoffee.com/:page",
+      "permanent": false
+    },
+    {
+      "source": "/admin",
+      "has": [
+        {
+          "type": "host",
+          "value": "playladder.in"
+        }
+      ],
+      "destination": "https://www.dinkovercoffee.com/admin",
+      "permanent": false
+    },
+    {
+      "source": "/admin/:rest((?!reset).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "playladder.in"
+        }
+      ],
+      "destination": "https://www.dinkovercoffee.com/admin/:rest",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",
@@ -198,6 +255,21 @@
       "destination": "/api/live?p=club&slug=:slug"
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "playladder.in"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
+        }
+      ],
+      "destination": "/api/live?p=ladders"
+    },
+    {
       "source": "/ladders",
       "has": [
         {
@@ -222,6 +294,34 @@
     {
       "source": "/live",
       "destination": "/live.html"
+    },
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "playladder.in"
+        }
+      ],
+      "destination": "/site/playladder-robots.txt"
+    },
+    {
+      "source": "/robots.txt",
+      "destination": "/site/robots.txt"
+    },
+    {
+      "source": "/sitemap.xml",
+      "has": [
+        {
+          "type": "host",
+          "value": "playladder.in"
+        }
+      ],
+      "destination": "/site/playladder-sitemap.xml"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/site/sitemap.xml"
     },
     {
       "source": "/brand",

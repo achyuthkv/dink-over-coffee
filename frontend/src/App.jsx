@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Landing from './components/Landing.jsx'
 import RegisterTab from './components/RegisterTab.jsx'
 import ShopTab from './components/ShopTab.jsx'
@@ -9,6 +9,7 @@ import Terms from './components/Terms.jsx'
 import Privacy from './components/Privacy.jsx'
 import NotFound from './components/NotFound.jsx'
 import { SiteHeader, SiteFooter } from './components/brand.jsx'
+import { isPlayladderHost } from './lib/site.js'
 
 // Community pages (other groups' ladders) load on demand.
 const CommunityPage = lazy(() => import('./pages/Community.jsx').then(m => ({ default: m.CommunityPage })))
@@ -34,16 +35,29 @@ function PageLayout({ children }) {
   )
 }
 
+// The page's address on playladder.in, for search engines (index.html
+// names dinkovercoffee.com).
+function useCanonical(on) {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    if (!on) return
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', window.location.origin + pathname)
+  }, [on, pathname])
+}
+
 export default function App() {
+  // On playladder.in the product page is the home page.
+  const playladder = isPlayladderHost()
+  useCanonical(playladder)
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={playladder ? lazyPage(<LaddersPage />) : <Landing />} />
       <Route path="/events" element={<PageLayout><RegisterTab /></PageLayout>} />
       <Route path="/shop" element={<PageLayout><ShopTab /></PageLayout>} />
       <Route path="/live" element={<PageLayout><LiveTab /></PageLayout>} />
       <Route path="/fame" element={<PageLayout><FameTab /></PageLayout>} />
       <Route path="/tournament" element={<Navigate to="/live" replace />} />
-      <Route path="/ladders" element={lazyPage(<LaddersPage />)} />
+      <Route path="/ladders" element={playladder ? <Navigate to="/" replace /> : lazyPage(<LaddersPage />)} />
       <Route path="/clubs" element={<PageLayout>{lazyPage(<ClubsPage />)}</PageLayout>} />
       <Route path="/c/:slug" element={lazyPage(<CommunityPage />)} />
       <Route path="/c/:slug/:eventId" element={lazyPage(<EventPage />)} />

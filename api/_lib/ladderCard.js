@@ -61,7 +61,7 @@ export function ladderCardElement(d) {
       h('div', { alignItems: 'center', gap: 18 },
         { type: 'img', props: { src: markSrc, width: 72, height: 72 } },
         h('div', { flexDirection: 'column' },
-          h('div', { fontSize: 40, fontWeight: 900, letterSpacing: -1, lineHeight: 1 }, 'Ladders'),
+          h('div', { fontSize: 40, fontWeight: 900, letterSpacing: -1, lineHeight: 1 }, 'Playladder'),
           h('div', { fontSize: 20, fontWeight: 600, color: C.mint, marginTop: 6 }, 'by Dink Over Coffee'),
         ),
       ),

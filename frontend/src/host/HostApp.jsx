@@ -20,7 +20,7 @@ import { useLaddersTab } from '../components/LaddersLogo.jsx'
 // Dink Over Coffee organizer approves it.
 export default function HostApp() {
   const [session, setSession] = useState(undefined)
-  useLaddersTab('Ladders · Host')
+  useLaddersTab('Playladder · Host')
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))

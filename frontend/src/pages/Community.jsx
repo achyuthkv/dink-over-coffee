@@ -13,6 +13,8 @@ import { GroupResults, useFinalRows } from '../components/ladder/groups.jsx'
 import LaddersLogo, { useLaddersTab } from '../components/LaddersLogo.jsx'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
+import SiteLink from '../components/SiteLink.jsx'
+import { playladderHome, docLink, isPlayladderHost } from '../lib/site.js'
 
 // Public pages for a community: /c/:slug lists its events, and
 // /c/:slug/:eventId shows one with live standings and games.
@@ -26,17 +28,17 @@ export function PublicShell({ children, community }) {
           {community
             ? <Link to={`/c/${community.slug}`} className="min-w-0 truncate text-base font-extrabold text-primary">{community.name}</Link>
             : <span />}
-          <Link to="/ladders" className="flex shrink-0 items-center gap-2 text-xs font-semibold text-muted hover:text-primary" aria-label="Ladders by Dink Over Coffee">
+          <SiteLink to={playladderHome()} className="flex shrink-0 items-center gap-2 text-xs font-semibold text-muted hover:text-primary" aria-label="Playladder by Dink Over Coffee">
             <span className="hidden sm:inline">Made with</span>
             <LaddersLogo size="xs" endorse={false} />
-          </Link>
+          </SiteLink>
         </div>
       </header>
       <main className="mx-auto w-full max-w-2xl flex-1 px-5 pb-16 pt-8">{children}</main>
       <footer className="border-t border-border">
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-3 px-5 py-8 text-center">
-          <Link to="/ladders" aria-label="Ladders by Dink Over Coffee"><LaddersLogo size="md" /></Link>
-          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">Get started</Link></p>
+          <SiteLink to={playladderHome()} aria-label="Playladder by Dink Over Coffee"><LaddersLogo size="md" /></SiteLink>
+          <p className="text-sm text-muted">Run your own ladder: singles, doubles, Americano, King of the Court. <SiteLink to={playladderHome()} className="font-bold text-secondary underline underline-offset-4">Get started</SiteLink></p>
           <Link to="/clubs" className="text-sm font-bold text-primary underline underline-offset-4">More clubs</Link>
         </div>
       </footer>
@@ -201,7 +203,7 @@ function NotListed() {
       <div className="card text-center">
         <h1 className="heading-md text-primary">Nothing here yet</h1>
         <p className="mt-2 text-[15px] text-muted">This page doesn't exist, or isn't public yet.</p>
-        <Link to="/" className="btn-primary mt-5 inline-flex">Go to Dink Over Coffee</Link>
+        <SiteLink to={isPlayladderHost() ? '/' : docLink('/')} className="btn-primary mt-5 inline-flex">{isPlayladderHost() ? 'Go to Playladder' : 'Go to Dink Over Coffee'}</SiteLink>
       </div>
     </PublicShell>
   )
@@ -211,7 +213,7 @@ function NotListed() {
 // groups that want their own page.
 export function ClubsPage() {
   const clubs = useClubs()
-  useTitle('Pickleball clubs · Dink Over Coffee')
+  useTitle(isPlayladderHost() ? 'Pickleball clubs · Playladder' : 'Pickleball clubs · Dink Over Coffee')
   const list = clubs ? [...clubs].sort((a, b) => (b.slug === DOC_COMMUNITY) - (a.slug === DOC_COMMUNITY)) : null
   return (
     <>
@@ -226,7 +228,7 @@ export function ClubsPage() {
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-extrabold text-primary">{c.name}</span>
               <span className="mt-0.5 block truncate text-sm text-muted">
-                {[c.city, c.slug === DOC_COMMUNITY ? 'Hosts this site' : null].filter(Boolean).join(' · ') || 'Pickleball'}
+                {[c.city, c.slug === DOC_COMMUNITY ? (isPlayladderHost() ? 'The club behind Playladder' : 'Hosts this site') : null].filter(Boolean).join(' · ') || 'Pickleball'}
               </span>
               {c.about && <span className="mt-1.5 line-clamp-2 block text-sm text-muted">{c.about}</span>}
             </span>
@@ -237,7 +239,7 @@ export function ClubsPage() {
       <section className="card mt-10 text-center">
         <h2 className="heading-md text-primary">Run a group?</h2>
         <p className="mt-2 text-[15px] text-muted">Get your own page with sign-up links, court scoring and live standings. Singles, doubles, Americano or King of the Court, with or without DUPR.</p>
-        <Link to="/ladders" className="btn-primary mt-5">See how it works</Link>
+        <SiteLink to={playladderHome()} className="btn-primary mt-5">See how it works</SiteLink>
       </section>
     </>
   )

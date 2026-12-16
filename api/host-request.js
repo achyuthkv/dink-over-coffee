@@ -14,7 +14,7 @@ const NOTIFY_TO = process.env.HOST_REQUEST_NOTIFY_EMAIL || 'dinkovercoffee@gmail
 function buildHtml(c, requester) {
   return brandEmail({
     hand: 'a new club wants in',
-    eyebrow: 'Ladders',
+    eyebrow: 'Playladder',
     title: `New club request: ${esc(c.name)}`,
     preheader: `${esc(c.name)} asked for a club page.`,
     body: details([
