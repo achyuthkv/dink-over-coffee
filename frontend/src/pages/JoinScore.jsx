@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../supabase.js'
 import { FORMATS } from '../lib/formats.js'
-import { useLadder, namesOf, fmtEventDate } from '../components/ladder/parts.jsx'
+import { useLadder, namesOf, fmtEventDate, StatusChip } from '../components/ladder/parts.jsx'
 import ScoreSheet from '../components/ladder/ScoreSheet.jsx'
 import CourtGames, { useCourtChoice } from '../components/ladder/CourtGames.jsx'
 import { PublicShell } from './Community.jsx'
-import { CourtLines } from '../components/brand.jsx'
+import { fmtClock } from '../lib/clock.js'
+import { calendarWindow, icsFile, icsHref, googleCalendarUrl, mapsUrl } from '../lib/calendar.js'
 
 const FIELD = 'mb-1.5 ml-4 block text-xs font-bold uppercase tracking-[0.08em] text-muted'
 
@@ -30,6 +31,10 @@ export function JoinPage() {
   if (!info) return <Closed what="sign-up link" />
   const community = { name: info.community_name, slug: info.community_slug }
   const fixedTeams = FORMATS[info.format]?.fixedTeams
+  const day = fmtEventDate(info.event_date)
+  const times = info.start_time ? (info.end_time ? `${fmtClock(info.start_time)} to ${fmtClock(info.end_time)}` : `from ${fmtClock(info.start_time)}`) : null
+  const cal = { id: eventId, title: `${info.event_name} · ${community.name}`, location: info.venue, details: `${community.name} on Playladder`, window: calendarWindow(info) }
+  const ics = icsFile(cal)
   const set = (k) => (e) => setForm(f => ({ ...f, [k]: e.target.value }))
 
   async function submit(e) {
@@ -47,20 +52,36 @@ export function JoinPage() {
     <PublicShell community={community}>
       <p className="eyebrow text-secondary">{[FORMATS[info.format]?.label, info.is_dupr ? 'DUPR' : null].filter(Boolean).join(' · ')}</p>
       <h1 className="heading-lg mt-1 text-primary">{info.event_name}</h1>
-      <p className="mt-1 text-sm text-muted">{[fmtEventDate(info.event_date), info.venue, `${info.signups} signed up`].filter(Boolean).join(' · ')}</p>
+
+      {(day || times || info.venue) && (
+        <div className="mt-5 rounded-[24px] border-[1.5px] border-border bg-bg px-5 py-4">
+          {day && <p className="text-[1.6rem] font-black leading-tight tracking-[-0.01em] text-primary">{day}</p>}
+          {times && <p className={`${day ? 'mt-0.5 text-[17px] font-bold' : 'text-[1.6rem] font-black'} text-primary`}>{times}</p>}
+          {info.venue && (
+            <a href={mapsUrl(info.venue)} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-[15px] font-bold text-secondary underline underline-offset-4">
+              <svg aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" className="shrink-0"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+              {info.venue}
+            </a>
+          )}
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <StatusChip kind="open" />
+        <span className="text-sm font-semibold text-muted">{info.signups > 0 ? `${info.signups} in so far` : 'Be the first in'}</span>
+      </div>
 
       {done ? (
-        <div className="mt-6 space-y-4">
-          <div className="on-block block-panel relative isolate overflow-hidden p-8 text-center sm:p-10">
-            <CourtLines />
-            <p className="hand -rotate-3 text-[2rem] text-lime">see you on the court!</p>
-            <h2 className="mt-1 display-xl text-[clamp(2.75rem,9vw,4rem)]">You&apos;re in.</h2>
-            <p className="mt-3 text-[15px] font-bold text-mint">{[fmtEventDate(info.event_date), info.venue].filter(Boolean).join(' · ')}</p>
+        <div className="card mt-6 text-center">
+          <span aria-hidden="true" className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-mint text-on-mint">
+            <svg width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+          </span>
+          <h2 className="heading-md mt-4 text-primary">You&apos;re in</h2>
+          <p className="mx-auto mt-2 max-w-[440px] text-[15px] text-muted">{community.name} will confirm the roster. Live scores and results go up on their page once play starts.</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            {ics && <a href={icsHref(ics)} download={`${info.event_name.replace(/[^\w -]+/g, '').trim() || 'ladder'}.ics`} className="btn-primary">Add to calendar</a>}
+            <Link to={`/c/${community.slug}`} className="btn-ghost min-h-[52px]">See {community.name}</Link>
           </div>
-          <div className="card text-center">
-            <p className="text-[15px] text-muted">{community.name} will confirm the roster. Live scores and results go up on their page once play starts.</p>
-            <Link to={`/c/${community.slug}`} className="btn-primary mt-5 inline-flex">See {community.name}</Link>
-          </div>
+          {ics && <a href={googleCalendarUrl(cal)} target="_blank" rel="noreferrer" className="mt-4 inline-block text-sm font-bold text-secondary underline underline-offset-4">Or add to Google Calendar</a>}
         </div>
       ) : (
         <form onSubmit={submit} className="card mt-6 space-y-4">
@@ -107,7 +128,7 @@ export function ScorePage() {
   }, [eventId])
 
   if (event === undefined || loading) return <PublicShell><p className="text-center text-sm text-muted">Loading…</p></PublicShell>
-  if (!event || !token || !event.score_link_on || event.status !== 'live') return <Closed what="scoring link" />
+  if (!event || !token || !event.score_link_on || event.status !== 'live') return <Closed what="scoring link" event={event} />
 
   const openFixture = fixtures.find(f => f.id === open)
   const save = (f, a, b) => supabase.rpc('ladder_score_by_link', { p_event: eventId, p_token: token, p_fixture: f.id, p_a: a, p_b: b })
@@ -137,12 +158,19 @@ export function ScorePage() {
   )
 }
 
-function Closed({ what }) {
+// A closed link still lands somewhere: when the event is public, name it
+// and link to its standings.
+function Closed({ what, event }) {
+  const done = event?.status === 'completed'
   return (
-    <PublicShell>
+    <PublicShell community={event?.communities}>
       <div className="card text-center">
-        <h1 className="heading-md text-primary">This {what} isn't open</h1>
-        <p className="mt-2 text-[15px] text-muted">It may have been closed by the organizer, or the link is incomplete. Ask them for a fresh one.</p>
+        {event && <p className="eyebrow text-secondary">{event.name}</p>}
+        <h1 className={`heading-md text-primary ${event ? 'mt-2' : ''}`}>{done ? 'Scoring is over' : `This ${what} isn't open`}</h1>
+        <p className="mt-2 text-[15px] text-muted">
+          {done ? 'The scores are locked. The final standings are up.' : 'It may have been closed by the organizer, or the link is incomplete. Ask them for a fresh one.'}
+        </p>
+        {event && <Link to={`/c/${event.communities.slug}/${event.id}`} className="btn-primary mt-5 inline-flex">{done ? 'See results' : 'See standings'}</Link>}
       </div>
     </PublicShell>
   )

@@ -95,15 +95,21 @@ Rules:
 - Never redraw the wordmark in Lexend: use the file. In a line of type (social label line, footer), set **DINK OVER COFFEE** in Lexend 800 next to the mark instead.
 - The logo lime (`logo-lime` #B6FF49) lives inside the mark only. Everywhere else lime is `lime` (#DDF870).
 
+### The company
+
+Dink Over Coffee and Playladder are both run by **Daari Tech & Lifestyle LLP**. The company is a legal line, not a brand: it appears in the footers ("© <year> Daari Tech & Lifestyle LLP"), the privacy policy, the guidelines page and the email footers, and never as a logo or in headlines.
+
 ### Playladder (the product)
 
-Playladder is the tool other clubs use to run their ladders, at **playladder.in**. It is an **endorsed product**: its own name, mark and domain, always with "by Dink Over Coffee" under the name, so clubs see whose it is without the club page looking like ours. Write it as one word with a capital P: Playladder, never PlayLadder or Play Ladder. "Ladder" on its own is the event, not the product.
+Playladder is the tool pickleball groups use to run their ladders, at **playladder.in**. It **stands on its own**: its own name, mark and domain, with no endorsement line under the logo. Dink Over Coffee is where it was born and its first club, not its owner, so other clubs can run on it without feeling they are on a rival club's tool. Write it as one word with a capital P: Playladder, never PlayLadder or Play Ladder. "Ladder" on its own is the event, not the product.
 
-- **The mark** (`ladders-mark.svg`): a forest tile (#003D30, corner radius 13 on a 48 grid) with three rising rounded rungs in mint #A8EDD0, green #00B08A and lime #DDF870. Climbing the standings; the rungs are the capsules from the Dink Over Coffee mark. On dark grounds and on block panels the tile is #12352B with a mint edge at 40%.
-- **The lockup**: mark, then **Playladder** in Lexend 900 at -0.03em, then *by Dink Over Coffee* in Lexend 600, muted (mint on a block). Use `LaddersLogo` in code; never set the name without the mark in a header.
-- **Sizes**: `xs` beside a club's own name ("Made with Playladder", endorsement dropped), `sm` in the host app header and the Playladder top bar, `md` in footers, `lg` once, in the product page hero.
-- **Where**: everything on playladder.in: the product page (its home), the club list, club pages, join and score links, the host app. These pages show the Playladder mark as the tab icon. On playladder.in the top bar is cream with the lockup, not the club's lime bar; the forest footer says who makes it and links back to dinkovercoffee.com.
-- **Dink Over Coffee pages** (sessions, shop, live, fame, admin, guidelines, privacy) stay on dinkovercoffee.com. The club footer links across to Playladder.
+- **The story**: told once, on the product page: "born at Dink Over Coffee". On /clubs, Dink Over Coffee is listed like any club, tagged "The first club on Playladder". The Playladder footer names it as "The first club". On dinkovercoffee.com, the club speaks as a user: "Run one for your group? See Playladder".
+- **The mark** (`ladders-mark.svg`): a forest tile (#003D30, corner radius 13 on a 48 grid) with three rising rounded rungs in mint #A8EDD0, green #00B08A and lime #DDF870. Climbing the standings. On dark grounds and on block panels the tile is #12352B with a mint edge at 40%. Home-screen icons (`playladder-touch-icon.png`, `playladder-icon-512.png`) are full-bleed: the platform rounds the corners.
+- **The lockup**: mark, then **Playladder** in Lexend 900 at -0.03em. Use `LaddersLogo` in code; never set the name without the mark in a header.
+- **Sizes**: `xs` beside a club's own name ("Made with Playladder"), `sm` in the host app header and the Playladder top bar, `md` in footers, `lg` once, in the product page hero.
+- **Colours**: the Dink Over Coffee palette. On playladder.in the top bar is cream with the lockup, not the club's lime bar; the footer is the forest block.
+- **Where**: everything on playladder.in: the product page (its home), the club list, club pages, join and score links, the host app, the loader, the tab and home-screen icons, link-preview cards, and the sign-in emails (`brandEmail({ brand: 'playladder' })`).
+- **Dink Over Coffee pages** (sessions, shop, live, fame, admin, guidelines, privacy) stay on dinkovercoffee.com.
 - A club's name always leads on its own pages; Playladder sits on the right or in the footer.
 
 ## Typography
@@ -163,3 +169,16 @@ Use motifs on Landing, Shop and social. At most one on other pages, none on form
 - **Downloads**: the logo files, motifs and reference photos.
 
 The live page is at dinkovercoffee.com/brand. Its sources are in `docs/brand/`; run `npm run brand` in `frontend/` after editing them.
+
+#### Colour roles and voice
+
+Same palette as Dink Over Coffee, different jobs (the `.pl` theme class in
+`frontend/src/index.css`):
+
+- **Forest**: text and primary buttons (paper type on them). In dark mode buttons are green, never lime.
+- **Green** `#00B08A`: the accent for focus rings and selections; `#00805F` for small text.
+- **Lime**: meaning only. The live dot and the champion, nothing else.
+- **Mint**: soft highlights: sign-ups open, the player you follow, 2nd place, club initials tiles.
+- **Status chips** (`StatusChip`): Sign-ups open (mint), Live (forest with a lime dot), Draft (neutral), Final (outlined).
+- **Voice**: sentence-case headlines and buttons; all caps only for tiny labels. One handwritten note, on the home page. Negative point differences in muted text, not red.
+- **Club pages**: the club leads (initials tile, name, city); Playladder is a small "Made with" mark and one footer line.

@@ -75,6 +75,7 @@
   --color-block: 0 61 48;            /* the big forest panels */
   --color-on-block: 243 238 223;
   --color-on-block-muted: 220 233 226;
+  --color-highlight: 221 248 112;   /* the player you follow */
   --color-coffee: 122 75 42;
   --color-header: 221 248 112;       /* top bar */
   --color-strip: 168 237 208;        /* perks strip */
@@ -138,6 +139,7 @@
   --color-block: 18 53 43;
   --color-on-block: 234 254 246;
   --color-on-block-muted: 198 221 211;
+  --color-highlight: 221 248 112;
   --color-coffee: 227 176 126;
   --color-header: 15 32 24;
   --color-strip: 15 38 32;
@@ -145,6 +147,28 @@
 
   color-scheme: dark;
 }
+
+/* ─── Playladder ────────────────────────────────────────────────────────
+   Same palette, new roles (docs/brand/README.md, "Playladder"). <html>
+   gets `.pl` on playladder.in (index.html) and on every Playladder page
+   (useLaddersTab). Forest buttons with paper type, green focus rings and
+   selections, mint for the player you follow. Lime only means something:
+   the live dot and the champion. In dark mode buttons are green, not lime.
+──────────────────────────────────────────────────────────────────────── */
+.pl {
+  --color-text-inverse: 251 248 239;
+  --color-border-focus: 0 176 138;
+  --color-highlight: 168 237 208;
+}
+.pl.dark {
+  --color-interactive: 47 215 159;
+  --color-interactive-hover: 97 254 180;
+  --color-interactive-pressed: 5 173 134;
+  --color-text-inverse: 0 33 24;
+  --color-border-focus: 47 215 159;
+  --color-highlight: 47 215 159;
+}
+.pl .on-block { --color-border-focus: 168 237 208; }
 
 html {
   scroll-behavior: smooth;
@@ -284,6 +308,17 @@ body {
   }
   .badge-error {
     @apply inline-flex items-center gap-1 rounded-full bg-error-subtle px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-error;
+  }
+  /* Playladder speaks in sentence case: headlines and buttons. All caps
+     stays for tiny labels (eyebrows, column heads). */
+  .pl .display-xl {
+    @apply normal-case font-extrabold leading-[1.02] tracking-[-0.03em];
+  }
+  .pl .btn-primary, .pl .btn-lime {
+    @apply normal-case tracking-normal text-[15px];
+  }
+  .btn-paper {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#FBF8EF] px-6 min-h-[52px] text-[15px] font-extrabold text-[#003D30] active:scale-[.98] transition ease-spring hover:-translate-y-0.5;
   }
   .badge-warning {
     @apply inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-on-lime;

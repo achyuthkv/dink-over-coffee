@@ -2,7 +2,7 @@ import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
 import LaddersLogo, { LaddersMark } from './LaddersLogo.jsx'
 import SiteLink from './SiteLink.jsx'
-import { isPlayladderHost, playladderHome, playladderLink, DOC_ORIGIN } from '../lib/site.js'
+import { isPlayladderHost, playladderHome, playladderLink, DOC_ORIGIN, COMPANY } from '../lib/site.js'
 
 // Shared brand pieces. Where each one belongs, and how loud a page should
 // be, is written down in docs/design-principles.md.
@@ -130,9 +130,12 @@ export function SiteFooter({ className = '' }) {
           <a href={`mailto:${EMAIL}`} className="text-sm text-on-block-muted underline underline-offset-4 hover:text-lime">{EMAIL}</a>
         </div>
       </div>
-      <div className="mx-auto flex max-w-[1280px] flex-wrap justify-end gap-5 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] text-xs text-on-block-muted sm:px-10">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] text-xs text-on-block-muted sm:px-10">
+        <Legal />
+        <span className="flex gap-5">
         <Link to="/terms" className="underline underline-offset-4 hover:text-lime">Guidelines</Link>
         <Link to="/privacy" className="underline underline-offset-4 hover:text-lime">Privacy</Link>
+        </span>
       </div>
     </footer>
   )
@@ -151,6 +154,11 @@ function FooterLadders() {
   )
 }
 
+// The company line at the foot of every footer.
+function Legal() {
+  return <p>© {new Date().getFullYear()} {COMPANY}</p>
+}
+
 // ─── Playladder's own top bar and footer ────────────────────────────────
 // On playladder.in the product page, club list and legal pages wear the
 // Playladder lockup instead of the club's lime bar: cream, quiet, the mark
@@ -165,7 +173,7 @@ function PlayladderHeader({ pathname }) {
   return (
     <header className="border-b border-border bg-bg pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2.5 sm:px-8 sm:py-3">
-        <Link to="/" className="flex min-w-0 items-center" aria-label="Playladder by Dink Over Coffee, home">
+        <Link to="/" className="flex min-w-0 items-center" aria-label="Playladder, home">
           <LaddersLogo />
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-6">
@@ -193,7 +201,7 @@ function PlayladderFooter({ className = '' }) {
         <div className="flex flex-col gap-4">
           <LaddersLogo size="md" onBlock className="self-start" />
           <p className="max-w-[420px] text-sm leading-[1.8] text-on-block-muted">
-            Plan the draw, take sign-ups with a link, score from the court and show live standings. Made by a pickleball club, for pickleball groups.
+            Plan the draw, take sign-ups with a link, score from the court and show live standings on your own club page.
           </p>
         </div>
         <nav aria-label="Playladder" className="flex flex-col">
@@ -203,14 +211,17 @@ function PlayladderFooter({ className = '' }) {
           <Link to="/host" className="py-2 font-bold hover:text-lime">Host sign in</Link>
         </nav>
         <div className="flex flex-col">
-          <p className="eyebrow mb-2 text-[#A8EDD0]">Made by</p>
+          <p className="eyebrow mb-2 text-[#A8EDD0]">The first club</p>
           <a href={DOC_ORIGIN} className="py-2 font-bold hover:text-lime">Dink Over Coffee</a>
           <a href={`mailto:${EMAIL}`} className="py-2 text-sm text-on-block-muted underline underline-offset-4 hover:text-lime">{EMAIL}</a>
         </div>
       </div>
-      <div className="mx-auto flex max-w-[1280px] flex-wrap justify-end gap-5 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] text-xs text-on-block-muted sm:px-10">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] text-xs text-on-block-muted sm:px-10">
+        <Legal />
+        <span className="flex gap-5">
         <a href={`${DOC_ORIGIN}/terms`} className="underline underline-offset-4 hover:text-lime">Guidelines</a>
         <a href={`${DOC_ORIGIN}/privacy`} className="underline underline-offset-4 hover:text-lime">Privacy</a>
+        </span>
       </div>
     </footer>
   )
@@ -240,7 +251,9 @@ export function Diamond({ size = 24, color = '#DDF870', className = '' }) {
 const LINE = { stroke: '#A8EDD0', strokeOpacity: 0.3, strokeWidth: 2, vectorEffect: 'non-scaling-stroke', fill: 'none' }
 const NET = { stroke: '#A8EDD0', strokeOpacity: 0.5, strokeWidth: 4, strokeDasharray: '2 6', vectorEffect: 'non-scaling-stroke' }
 
-export function CourtLines({ fade = true }) {
+// `phone={false}` leaves the court out on phones, where it would run
+// through the text.
+export function CourtLines({ fade = true, phone = true }) {
   const cls = `pointer-events-none absolute -z-10 ${fade ? 'court-fade' : ''}`
   return (
     <>
@@ -250,12 +263,12 @@ export function CourtLines({ fade = true }) {
         <path d="M150 0V200M290 0V200M0 100H150M290 100H440" {...LINE} />
         <path d="M220 -1V201" {...NET} />
       </svg>
-      <svg aria-hidden="true" viewBox="-1 -1 202 442" preserveAspectRatio="none" className={`${cls} inset-4 h-[calc(100%-32px)] w-[calc(100%-32px)] sm:hidden`}>
+      {phone && <svg aria-hidden="true" viewBox="-1 -1 202 442" preserveAspectRatio="none" className={`${cls} inset-4 h-[calc(100%-32px)] w-[calc(100%-32px)] sm:hidden`}>
         <rect x="0" y="150" width="200" height="140" fill="#DDF870" fillOpacity="0.08" />
         <rect x="0" y="0" width="200" height="440" {...LINE} />
         <path d="M0 150H200M0 290H200M100 0V150M100 290V440" {...LINE} />
         <path d="M-1 220H201" {...NET} />
-      </svg>
+      </svg>}
     </>
   )
 }

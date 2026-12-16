@@ -395,6 +395,12 @@ function Players({ event, community, players, fixtures, signups, links, drawn, p
           <a className="btn-ghost inline-flex min-h-[44px] w-full items-center justify-center px-4 text-sm font-bold" href={whatsappUrl(signupText({ event, club: community.name, url: share, count: activeOnly(players).length + waiting.length }))} target="_blank" rel="noreferrer">WhatsApp</a>
         </div>
       )}
+      {event.signup_open && community.status === 'approved' && (
+        <div className="mt-4">
+          <Toggle checked={!!event.signup_public} onChange={on => patch({ signup_public: on })} label="Sign up from your club page"
+            hint={event.signup_public ? 'Anyone who opens your club page can sign up.' : 'Your club page lists this event. Only people with the link can sign up.'} />
+        </div>
+      )}
 
       {waiting.length > 0 && (
         <div className="mt-5 rounded-3xl bg-surface-alt p-4">
