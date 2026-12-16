@@ -5,7 +5,9 @@
 // was, under dinkovercoffee.com/ladders, and nothing here changes a link.
 
 export const DOC_ORIGIN = 'https://www.dinkovercoffee.com'
-export const PLAYLADDER_ORIGIN = String(import.meta.env?.VITE_PLAYLADDER_ORIGIN || '').replace(/\/+$/, '')
+// Written out in full: Vite only fills in import.meta.env.VITE_… when it
+// sees exactly that, so import.meta.env?.… stays empty in a build.
+export const PLAYLADDER_ORIGIN = String(import.meta.env.VITE_PLAYLADDER_ORIGIN || '').replace(/\/+$/, '')
 
 const here = () => (typeof window !== 'undefined' ? window.location : null)
 const hostOf = (origin) => { try { return new URL(origin).hostname } catch { return '' } }
