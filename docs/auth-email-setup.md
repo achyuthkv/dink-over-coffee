@@ -3,10 +3,42 @@
 Supabase sends the sign-up confirmation, password reset and email-change
 emails for hosts (club organisers) and site organizers. By default it uses
 its own test mail server, which allows only a couple of emails an hour and
-sends from a Supabase address. Point it at Resend instead: same domain and
-sender as the booking emails.
+sends from a Supabase address. Point it at Resend instead. These emails are
+Playladder's (hosts sign in on playladder.in), so they come from
+`play@playladder.in`. Dink Over Coffee's booking and shop emails keep
+`play@dinkovercoffee.com`.
 
 All of this is done in the dashboards; nothing in the code changes.
+
+## 0. Resend and DNS: the playladder.in domain
+
+1. Resend → Domains → Add domain → `playladder.in` (region: the same as
+   dinkovercoffee.com).
+2. Resend lists the DNS records to add. Add each one in GoDaddy → playladder.in
+   → DNS, exactly as shown (usually a DKIM `TXT` at `resend._domainkey`, and an
+   `MX` and an SPF `TXT` at `send`). They sit on subdomains, so they don't touch
+   the site's `A` record or the mail forwarding below.
+3. Optional, recommended: a DMARC `TXT` at `_dmarc` with
+   `v=DMARC1; p=none;`.
+4. Wait for Resend to show the domain as Verified, then deploy the code that
+   sends from `play@playladder.in`. Until then Resend rejects those emails.
+
+The existing `RESEND_API_KEY` works for both domains if it has "Full access"
+or "Sending access" to all domains. A key limited to dinkovercoffee.com needs
+replacing (in Vercel and in the Supabase SMTP password).
+
+### connect@playladder.in → Gmail
+
+People write to `connect@playladder.in`; it forwards to
+`dinkovercoffee@gmail.com`. Resend only sends, so forwarding needs a mail
+forwarder on the domain's root `MX`: GoDaddy's email forwarding for the
+domain, or a free forwarder such as ImprovMX. Add the forwarder's `MX` (and
+its SPF include) at `@`, and create the alias `connect` →
+`dinkovercoffee@gmail.com`. Send a test from another account to check.
+
+To reply as `connect@playladder.in` from Gmail: Gmail → Settings → Accounts →
+"Send mail as" → add `connect@playladder.in`, using Resend's SMTP
+(`smtp.resend.com`, port 465, user `resend`, password a Resend API key).
 
 ## 1. Supabase: custom SMTP
 
@@ -15,8 +47,8 @@ custom SMTP:
 
 | Field | Value |
 |---|---|
-| Sender email | `play@dinkovercoffee.com` (any address on the domain verified in Resend) |
-| Sender name | `Dink Over Coffee` |
+| Sender email | `play@playladder.in` (any address on a domain verified in Resend) |
+| Sender name | `Playladder` |
 | Host | `smtp.resend.com` |
 | Port | `465` |
 | Username | `resend` |
@@ -32,12 +64,12 @@ the HTML from `supabase/templates/`. They are built from the shared email layout
 
 | Template | Subject | File |
 |---|---|---|
-| Confirm signup | `Confirm your email for Ladders` | `confirmation.html` |
-| Reset password | `Reset your Dink Over Coffee password` | `recovery.html` |
+| Confirm signup | `Confirm your email for Playladder` | `confirmation.html` |
+| Reset password | `Reset your Playladder password` | `recovery.html` |
 | Change email address | `Confirm your new email` | `email_change.html` |
-| Magic link | `Your Dink Over Coffee sign-in link` | `magic_link.html` (not used today) |
+| Magic link | `Your Playladder sign-in link` | `magic_link.html` (not used today) |
 
-The logo is `https://www.dinkovercoffee.com/email/mark.png`: a PNG, because
+The logo is `https://www.dinkovercoffee.com/email/playladder-lockup.png`: a PNG, because
 Gmail doesn't show SVG images.
 
 ## 3. Supabase: redirect URLs
@@ -54,8 +86,9 @@ link going straight to the right page.
 
 ## 4. Vercel: new club request notice
 
-`api/host-request.js` emails the team when someone asks for a club page. It
-uses the existing `RESEND_API_KEY`. It sends to `dinkovercoffee@gmail.com`;
+`api/host-request.js` emails the team when someone asks for a club page,
+from `play@playladder.in`. It uses the existing `RESEND_API_KEY`. It sends to
+`dinkovercoffee@gmail.com`;
 set `HOST_REQUEST_NOTIFY_EMAIL` in Vercel to send somewhere else.
 
 ## 5. Continue with Google (host sign-in)

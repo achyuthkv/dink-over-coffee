@@ -16,6 +16,11 @@ const SANS = "Lexend,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetic
 const HAND = "Caveat,'Comic Sans MS',cursive";
 export const SITE = 'https://www.dinkovercoffee.com';
 export const PLAYLADDER = 'https://playladder.in';
+// Playladder's own addresses: people write to connect@ (forwarded to the
+// team's inbox), and Playladder emails are sent from play@. playladder.in
+// must be a verified domain in Resend (docs/auth-email-setup.md).
+export const PLAYLADDER_EMAIL = 'connect@playladder.in'
+export const PLAYLADDER_FROM = 'Playladder <play@playladder.in>'
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -84,7 +89,7 @@ ${body}
 <tr><td style="background-color:${C.forest};border-radius:28px;padding:26px 28px;">
 ${pl ? `<p style="margin:0;font-family:${SANS};font-size:26px;font-weight:900;line-height:1;letter-spacing:-0.5px;color:${C.cream};">Playladder</p>
 <p style="margin:16px 0 0;font-family:${SANS};font-size:13px;line-height:1.7;color:${C.onBlockMuted};">
-<a href="${PLAYLADDER}" style="color:${C.mint};text-decoration:underline;">playladder.in</a> &nbsp;&middot;&nbsp; <a href="mailto:connect@dinkovercoffee.com" style="color:${C.mint};text-decoration:underline;">connect@dinkovercoffee.com</a>
+<a href="${PLAYLADDER}" style="color:${C.mint};text-decoration:underline;">playladder.in</a> &nbsp;&middot;&nbsp; <a href="mailto:${PLAYLADDER_EMAIL}" style="color:${C.mint};text-decoration:underline;">${PLAYLADDER_EMAIL}</a>
 </p>
 <p style="margin:10px 0 0;font-family:${SANS};font-size:11px;line-height:1.6;color:${C.onBlockMuted};">Playladder is a product of Daari Tech &amp; Lifestyle LLP.</p>
 ` : `<p style="margin:0;font-family:${SANS};font-size:26px;font-weight:900;line-height:1;color:${C.cream};">Dink&middot;Over&middot;Coffee</p>

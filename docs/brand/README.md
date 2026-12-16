@@ -108,6 +108,7 @@ Playladder is the tool pickleball groups use to run their ladders, at **playladd
 - **The lockup**: mark, then **Playladder** in Lexend 900 at -0.03em. Use `LaddersLogo` in code; never set the name without the mark in a header.
 - **Sizes**: `xs` beside a club's own name ("Made with Playladder"), `sm` in the host app header and the Playladder top bar, `md` in footers, `lg` once, in the product page hero.
 - **Colours**: the Dink Over Coffee palette. On playladder.in the top bar is cream with the lockup, not the club's lime bar; the footer is the forest block.
+- **Email**: people write to **connect@playladder.in** (forwarded to the team's Gmail); Playladder emails come from **play@playladder.in**.
 - **Where**: everything on playladder.in: the product page (its home), the club list, club pages, join and score links, the host app, the loader, the tab and home-screen icons, link-preview cards, and the sign-in emails (`brandEmail({ brand: 'playladder' })`).
 - **Dink Over Coffee pages** (sessions, shop, live, fame, admin, guidelines, privacy) stay on dinkovercoffee.com.
 - A club's name always leads on its own pages; Playladder sits on the right or in the footer.
