@@ -1,4 +1,5 @@
-// Writes the Supabase Auth email templates in supabase/templates/ from the
+// Writes the Supabase Auth email templates (Playladder-branded: the people
+// with accounts are hosts, plus the club's own admins) in supabase/templates/ from the
 // shared email layout. Run after changing either, then paste each file
 // into Supabase (Authentication → Emails → Templates); see
 // docs/auth-email-setup.md.
@@ -13,15 +14,15 @@ const fallback = `Button not working? Paste this into your browser:<br><a href="
 
 const templates = {
   'confirmation.html': {
-    hand: 'almost on court', eyebrow: 'Ladders', title: 'Confirm your email',
-    preheader: 'One tap to finish setting up your Ladders account.',
-    body: paragraph('Tap the button to confirm <strong>{{ .Email }}</strong> and finish setting up your Ladders account.')
+    hand: 'almost on court', eyebrow: 'Playladder', title: 'Confirm your email',
+    preheader: 'One tap to finish setting up your Playladder account.',
+    body: paragraph('Tap the button to confirm <strong>{{ .Email }}</strong> and finish setting up your Playladder account.')
       + button(LINK, 'Confirm email')
       + note(`The link works once. If you didn't sign up, ignore this email.<br><br>${fallback}`)
   },
   'recovery.html': {
     hand: 'happens to the best of us', eyebrow: 'Your account', title: 'Reset your password',
-    preheader: 'Choose a new password for your Dink Over Coffee account.',
+    preheader: 'Choose a new password for your Playladder account.',
     body: paragraph('Someone asked to reset the password for <strong>{{ .Email }}</strong>. Tap the button to choose a new one.')
       + button(LINK, 'Choose a new password')
       + note(`The link works once. If you didn't ask for this, ignore this email and your password stays the same.<br><br>${fallback}`)
@@ -43,6 +44,6 @@ const templates = {
 };
 
 for (const [file, t] of Object.entries(templates)) {
-  writeFileSync(new URL(`../supabase/templates/${file}`, import.meta.url), brandEmail(t));
+  writeFileSync(new URL(`../supabase/templates/${file}`, import.meta.url), brandEmail({ ...t, brand: 'playladder' }));
   console.log('wrote supabase/templates/' + file);
 }

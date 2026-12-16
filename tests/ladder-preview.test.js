@@ -93,7 +93,7 @@ describe('handler', () => {
     const r = await call(`/api/live?p=join&id=${EID}&t=${TOKEN}`);
     expect(r.body).toContain('<title>Sign up: Thursday smashes · Smash Club</title>');
     expect(r.body).toContain(`og:url" content="https://www.dinkovercoffee.com/join/${EID}?t=${TOKEN}`);
-    expect(r.body).toContain('og:site_name" content="Playladder by Dink Over Coffee');
+    expect(r.body).toContain('og:site_name" content="Playladder"');
     expect(r.body).toMatch(/og:image" content="https:\/\/www\.dinkovercoffee\.com\/api\/live\?p=join&amp;img=1&amp;s=[^"]+&amp;id=/);
   });
   it('falls back to the Playladder preview for a bad link', async () => {
@@ -105,7 +105,7 @@ describe('handler', () => {
     const r = await call('/api/live?p=ladders', 'playladder.in');
     expect(r.body).toContain('og:url" content="https://playladder.in/"');
     expect(r.body).toContain('rel="canonical" href="https://playladder.in/"');
-    expect(r.body).toContain('og:image" content="https://playladder.in/api/live?p=ladders&amp;img=1&amp;s=pl1-');
+    expect(r.body).toContain('og:image" content="https://playladder.in/api/live?p=ladders&amp;img=1&amp;s=pl2-');
   });
   it('serves the card image', async () => {
     const r = await call(`/api/live?p=join&id=${EID}&t=${TOKEN}&img=1`);

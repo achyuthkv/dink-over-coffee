@@ -168,7 +168,7 @@ function Invite({ community: c, onInvited }) {
     setSent(email.trim().toLowerCase()); setEmail(''); onInvited()
   }
 
-  const message = sent && `You're invited to help run ${c.name} on Playladder by Dink Over Coffee. Open ${playladderOrigin()}/host and sign in, or create an account, with ${sent}. ${c.name} shows up once you're in.`
+  const message = sent && `You're invited to help run ${c.name} on Playladder. Open ${playladderOrigin()}/host and sign in, or create an account, with ${sent}. ${c.name} shows up once you're in.`
 
   return (
     <div className="mt-5">

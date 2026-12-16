@@ -4,6 +4,9 @@
 // (https://playladder.in). Until that is set, Playladder stays where it
 // was, under dinkovercoffee.com/ladders, and nothing here changes a link.
 
+// The company behind both: Dink Over Coffee and Playladder.
+export const COMPANY = 'Daari Tech & Lifestyle LLP'
+
 export const DOC_ORIGIN = 'https://www.dinkovercoffee.com'
 // Written out in full: Vite only fills in import.meta.env.VITE_… when it
 // sees exactly that, so import.meta.env?.… stays empty in a build.

@@ -1,6 +1,6 @@
 import supabase from './_lib/supabase.js';
 import { rateLimit } from './_lib/rateLimit.js';
-import { brandEmail, details, button, note, esc, SITE } from './_lib/emailLayout.js';
+import { brandEmail, details, button, note, esc, SITE, PLAYLADDER } from './_lib/emailLayout.js';
 
 // Emails the Dink Over Coffee team when someone asks for a club page.
 // Called by the host app right after request_community succeeds, with the
@@ -19,7 +19,7 @@ function buildHtml(c, requester) {
     preheader: `${esc(c.name)} asked for a club page.`,
     body: details([
       ['Club', esc(c.name)],
-      ['Page link', esc(`${SITE.replace('https://', '')}/c/${c.slug}`)],
+      ['Page link', esc(`${PLAYLADDER.replace('https://', '')}/c/${c.slug}`)],
       ['City', esc(c.city)],
       ['About', esc(c.about)],
       ['Asked by', esc(requester)]
