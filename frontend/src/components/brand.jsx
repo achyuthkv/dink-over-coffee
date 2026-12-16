@@ -10,6 +10,7 @@ import { isPlayladderHost, playladderHome, playladderLink, DOC_ORIGIN, COMPANY }
 export const WHATSAPP_URL = 'https://chat.whatsapp.com/CxCddkzBtqc2uARp4tcPDy?s=cl&p=i&mlu=3'
 export const INSTAGRAM_URL = 'https://www.instagram.com/dinkovercoffee'
 export const EMAIL = 'connect@dinkovercoffee.com'
+export const PLAYLADDER_EMAIL = 'connect@playladder.in'
 
 const NAV = [
   { to: '/events', label: 'Sessions' },
@@ -209,11 +210,11 @@ function PlayladderFooter({ className = '' }) {
           <Link to="/" className="py-2 font-bold hover:text-lime">Run a ladder</Link>
           <Link to="/clubs" className="py-2 font-bold hover:text-lime">Find a club</Link>
           <Link to="/host" className="py-2 font-bold hover:text-lime">Host sign in</Link>
+          <a href={`mailto:${PLAYLADDER_EMAIL}`} className="py-2 text-sm text-on-block-muted underline underline-offset-4 hover:text-lime">{PLAYLADDER_EMAIL}</a>
         </nav>
         <div className="flex flex-col">
           <p className="eyebrow mb-2 text-[#A8EDD0]">The first club</p>
           <a href={DOC_ORIGIN} className="py-2 font-bold hover:text-lime">Dink Over Coffee</a>
-          <a href={`mailto:${EMAIL}`} className="py-2 text-sm text-on-block-muted underline underline-offset-4 hover:text-lime">{EMAIL}</a>
         </div>
       </div>
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] text-xs text-on-block-muted sm:px-10">

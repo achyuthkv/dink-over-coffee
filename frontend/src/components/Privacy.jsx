@@ -115,7 +115,8 @@ export default function Privacy() {
               <p className="text-primary text-sm font-semibold">Daari Tech & Lifestyle LLP</p>
               <p className="text-muted text-sm mt-1">For Dink Over Coffee and Playladder</p>
               <p className="text-muted text-sm mt-1">Jayanagar & Basavangudi, Bengaluru, Karnataka, India</p>
-              <p className="text-muted text-sm mt-1">Email: <a href="mailto:connect@dinkovercoffee.com" className="text-interactive font-medium">connect@dinkovercoffee.com</a></p>
+              <p className="text-muted text-sm mt-1">Dink Over Coffee: <a href="mailto:connect@dinkovercoffee.com" className="text-interactive font-medium">connect@dinkovercoffee.com</a></p>
+              <p className="text-muted text-sm mt-1">Playladder: <a href="mailto:connect@playladder.in" className="text-interactive font-medium">connect@playladder.in</a></p>
             </div>
           </section>
 

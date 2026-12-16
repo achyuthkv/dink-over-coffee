@@ -1,6 +1,6 @@
 import supabase from './_lib/supabase.js';
 import { rateLimit } from './_lib/rateLimit.js';
-import { brandEmail, details, button, note, esc, SITE, PLAYLADDER } from './_lib/emailLayout.js';
+import { brandEmail, details, button, note, esc, SITE, PLAYLADDER, PLAYLADDER_FROM } from './_lib/emailLayout.js';
 
 // Emails the Dink Over Coffee team when someone asks for a club page.
 // Called by the host app right after request_community succeeds, with the
@@ -8,11 +8,11 @@ import { brandEmail, details, button, note, esc, SITE, PLAYLADDER } from './_lib
 // request is announced, and only once (request_notified_at).
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM_EMAIL = 'Dink Over Coffee <play@dinkovercoffee.com>';
 const NOTIFY_TO = process.env.HOST_REQUEST_NOTIFY_EMAIL || 'dinkovercoffee@gmail.com';
 
 function buildHtml(c, requester) {
   return brandEmail({
+    brand: 'playladder',
     hand: 'a new club wants in',
     eyebrow: 'Playladder',
     title: `New club request: ${esc(c.name)}`,
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
       method: 'POST',
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: FROM_EMAIL,
+        from: PLAYLADDER_FROM,
         to: [NOTIFY_TO],
         reply_to: user.email || undefined,
         subject: `New club request: ${c.name}`,
