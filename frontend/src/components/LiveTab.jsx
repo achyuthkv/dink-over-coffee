@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import SiteLink from './SiteLink.jsx'
+import { playladderHome } from '../lib/site.js'
 import { Link } from 'react-router-dom'
 import { DOC_COMMUNITY } from '../lib/communities.js'
 import { supabase } from '../supabase.js'
@@ -116,7 +118,7 @@ export default function LiveTab() {
 function OtherClubsLive({ events, className = '' }) {
   return (
     <section aria-labelledby="other-clubs" className={className}>
-      <p className="eyebrow text-secondary">Ladders</p>
+      <p className="eyebrow text-secondary">Playladder</p>
       <h2 id="other-clubs" className="heading-md mt-1 text-primary">Live at other clubs</h2>
       <p className="mt-1 text-sm text-muted">Groups running their ladders on Dink Over Coffee.</p>
       <div className="mt-4 grid gap-3">
@@ -135,7 +137,7 @@ function OtherClubsLive({ events, className = '' }) {
           )
         })}
       </div>
-      <p className="mt-4 text-sm text-muted">Run one for your group? <Link to="/ladders" className="font-bold text-secondary underline underline-offset-4">See Ladders</Link></p>
+      <p className="mt-4 text-sm text-muted">Run one for your group? <SiteLink to={playladderHome()} className="font-bold text-secondary underline underline-offset-4">See Playladder</SiteLink></p>
     </section>
   )
 }

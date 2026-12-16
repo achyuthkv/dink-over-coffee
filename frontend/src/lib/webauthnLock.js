@@ -29,7 +29,7 @@ function randomBytes(length) {
 export async function registerBiometric(email, area = 'admin') {
   const publicKey = {
     challenge: randomBytes(32),
-    rp: { name: area === 'host' ? 'Dink Over Coffee Ladders' : 'Dink Over Coffee Admin', id: window.location.hostname },
+    rp: { name: area === 'host' ? 'Playladder' : 'Dink Over Coffee Admin', id: window.location.hostname },
     user: { id: randomBytes(16), name: email || 'organizer', displayName: email || 'Organizer' },
     pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
     authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'required' },

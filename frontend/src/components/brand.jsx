@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo.jsx'
-import { LaddersMark } from './LaddersLogo.jsx'
+import LaddersLogo, { LaddersMark } from './LaddersLogo.jsx'
+import SiteLink from './SiteLink.jsx'
+import { isPlayladderHost, playladderHome, playladderLink, DOC_ORIGIN } from '../lib/site.js'
 
 // Shared brand pieces. Where each one belongs, and how loud a page should
 // be, is written down in docs/design-principles.md.
@@ -21,6 +23,7 @@ const NAV = [
 // links on one row; the handwritten tagline only shows on wide screens.
 export function SiteHeader({ tagline = 'show up solo, leave with a crew' }) {
   const { pathname } = useLocation()
+  if (isPlayladderHost()) return <PlayladderHeader pathname={pathname} />
   return (
     <header className="bg-header pt-[env(safe-area-inset-top)]">
       <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2 sm:px-8 sm:py-3">
@@ -88,6 +91,7 @@ export function PerksStrip() {
 
 // ─── Footer ─────────────────────────────────────────────────────────────
 export function SiteFooter({ className = '' }) {
+  if (isPlayladderHost()) return <PlayladderFooter className={className} />
   return (
     <footer className={`on-block bg-block text-on-block shadow-[var(--block-edge)] ${className}`}>
       <div className="mx-auto grid max-w-[1280px] gap-10 px-5 pb-8 pt-12 sm:px-10 md:grid-cols-[1.6fr_1.5fr_1.2fr] md:pt-16">
@@ -138,12 +142,77 @@ export function SiteFooter({ className = '' }) {
 // the club list for players, and the way back in for hosts.
 function FooterLadders() {
   return (
-    <nav aria-label="Ladders" className="flex min-w-0 flex-col">
-      <p className="eyebrow mb-2 flex items-center gap-2 text-[#A8EDD0]"><LaddersMark className="h-5 w-5" onBlock />Ladders</p>
-      <Link to="/ladders" className="py-2 font-bold hover:text-lime">Run a ladder</Link>
-      <Link to="/clubs" className="py-2 font-bold hover:text-lime">Find a club</Link>
-      <Link to="/host" className="py-2 font-bold hover:text-lime">Host sign in</Link>
+    <nav aria-label="Playladder" className="flex min-w-0 flex-col">
+      <p className="eyebrow mb-2 flex items-center gap-2 text-[#A8EDD0]"><LaddersMark className="h-5 w-5" onBlock />Playladder</p>
+      <SiteLink to={playladderHome()} className="py-2 font-bold hover:text-lime">Run a ladder</SiteLink>
+      <SiteLink to={playladderLink('/clubs')} className="py-2 font-bold hover:text-lime">Find a club</SiteLink>
+      <SiteLink to={playladderLink('/host')} className="py-2 font-bold hover:text-lime">Host sign in</SiteLink>
     </nav>
+  )
+}
+
+// ─── Playladder's own top bar and footer ────────────────────────────────
+// On playladder.in the product page, club list and legal pages wear the
+// Playladder lockup instead of the club's lime bar: cream, quiet, the mark
+// carrying the colour. The footer keeps the forest block and points back
+// to the club that makes it.
+const PL_NAV = [
+  { to: '/clubs', label: 'Clubs' },
+  { to: '/host', label: 'Sign in' }
+]
+
+function PlayladderHeader({ pathname }) {
+  return (
+    <header className="border-b border-border bg-bg pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-2.5 sm:px-8 sm:py-3">
+        <Link to="/" className="flex min-w-0 items-center" aria-label="Playladder by Dink Over Coffee, home">
+          <LaddersLogo />
+        </Link>
+        <nav aria-label="Primary" className="flex items-center gap-5 sm:gap-6">
+          {PL_NAV.map(item => {
+            const active = pathname === item.to
+            return (
+              <Link key={item.to} to={item.to} aria-current={active ? 'page' : undefined}
+                className={`relative py-3 text-xs font-bold uppercase tracking-[0.1em] text-primary sm:text-[13px] ${
+                  active ? 'after:absolute after:inset-x-0 after:bottom-1.5 after:h-[3px] after:rounded-full after:bg-secondary' : 'hover:opacity-70'
+                }`}>
+                {item.label}
+              </Link>
+            )
+          })}
+        </nav>
+      </div>
+    </header>
+  )
+}
+
+function PlayladderFooter({ className = '' }) {
+  return (
+    <footer className={`on-block bg-block text-on-block shadow-[var(--block-edge)] ${className}`}>
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-5 pb-8 pt-12 sm:px-10 md:grid-cols-[1.6fr_1fr_1fr] md:pt-16">
+        <div className="flex flex-col gap-4">
+          <LaddersLogo size="md" onBlock className="self-start" />
+          <p className="max-w-[420px] text-sm leading-[1.8] text-on-block-muted">
+            Plan the draw, take sign-ups with a link, score from the court and show live standings. Made by a pickleball club, for pickleball groups.
+          </p>
+        </div>
+        <nav aria-label="Playladder" className="flex flex-col">
+          <p className="eyebrow mb-2 text-[#A8EDD0]">Playladder</p>
+          <Link to="/" className="py-2 font-bold hover:text-lime">Run a ladder</Link>
+          <Link to="/clubs" className="py-2 font-bold hover:text-lime">Find a club</Link>
+          <Link to="/host" className="py-2 font-bold hover:text-lime">Host sign in</Link>
+        </nav>
+        <div className="flex flex-col">
+          <p className="eyebrow mb-2 text-[#A8EDD0]">Made by</p>
+          <a href={DOC_ORIGIN} className="py-2 font-bold hover:text-lime">Dink Over Coffee</a>
+          <a href={`mailto:${EMAIL}`} className="py-2 text-sm text-on-block-muted underline underline-offset-4 hover:text-lime">{EMAIL}</a>
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-[1280px] flex-wrap justify-end gap-5 px-5 pb-[calc(env(safe-area-inset-bottom)+28px)] text-xs text-on-block-muted sm:px-10">
+        <a href={`${DOC_ORIGIN}/terms`} className="underline underline-offset-4 hover:text-lime">Guidelines</a>
+        <a href={`${DOC_ORIGIN}/privacy`} className="underline underline-offset-4 hover:text-lime">Privacy</a>
+      </div>
+    </footer>
   )
 }
 

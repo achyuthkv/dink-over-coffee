@@ -1,5 +1,7 @@
 // The site's own community. Its ladders appear on /live and /fame; other
 // communities' ladders live under /c/<slug>.
+import { playladderOrigin } from './site.js'
+
 export const DOC_COMMUNITY = 'dink-over-coffee'
 
 // A community's link name: lowercase letters, digits and single hyphens,
@@ -22,7 +24,9 @@ export function slugError(slug) {
 
 const RESERVED = new Set(['admin', 'host', 'api', 'live', 'fame', 'events', 'shop', 'brand', 'join', 'score', 'new', 'c'])
 
-export const siteOrigin = () => (typeof window !== 'undefined' ? window.location.origin : '')
+// Club pages, sign-up and scoring links are Playladder pages: they point at
+// playladder.in once it has its domain (lib/site.js), wherever they are made.
+export const siteOrigin = () => playladderOrigin()
 export const communityUrl = (slug) => `${siteOrigin()}/c/${slug}`
 export const eventUrl = (slug, id) => `${siteOrigin()}/c/${slug}/${id}`
 export const signupUrl = (id, token) => `${siteOrigin()}/join/${id}?t=${token}`

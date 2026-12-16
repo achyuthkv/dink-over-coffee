@@ -5,15 +5,19 @@ import LaddersLogo, { useLaddersTab } from '../components/LaddersLogo.jsx'
 import { FORMATS, planEvent, GAME_MINUTES } from '../lib/formats.js'
 import { useClubs } from '../lib/useClubs.js'
 import { DOC_COMMUNITY } from '../lib/communities.js'
+import { playladderOrigin } from '../lib/site.js'
 
-// /ladders: the product page for Ladders, the tool other groups use to run
+// The product page for Playladder (playladder.in/, or /ladders on
+// dinkovercoffee.com before it has its domain), the tool other groups use to run
 // their own events. High intensity, like Shop: one forest hero, then plain
 // cards. The planner demo runs the real planner, so its numbers are honest.
 
 const START = '/host?start=1'
 
-const STEPS = [
-  ['Get your club page', 'Ask for a page at dinkovercoffee.com/c/your-club. We approve each club by hand, so the list stays real.'],
+const pageHost = () => playladderOrigin().replace(/^https?:\/\/(www\.)?/, '')
+
+const steps = () => [
+  ['Get your club page', `Ask for a page at ${pageHost()}/c/your-club. We approve each club by hand, so the list stays real.`],
   ['Plan the event', 'Pick a format, your courts and how long you have. The planner fits the rounds and makes the draw.'],
   ['Share the sign-up link', 'Players add their name and phone. DUPR IDs are asked for only when the event goes to DUPR.'],
   ['Play', 'Players enter scores from the court link. Standings update live, and the DUPR upload file is one tap.']
@@ -28,7 +32,7 @@ const FAQ = [
 export default function LaddersPage() {
   const clubs = useClubs()
   const others = (clubs || []).filter(c => c.slug !== DOC_COMMUNITY)
-  useLaddersTab('Ladders · Run pickleball ladders for your group · Dink Over Coffee')
+  useLaddersTab('Playladder · Run pickleball ladders for your group')
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-bg">
@@ -58,7 +62,7 @@ export default function LaddersPage() {
             <p className="eyebrow text-secondary">How it works</p>
             <h2 className="heading-lg mt-1 text-primary">From group chat to standings</h2>
             <ol className="mt-6 grid gap-3 sm:grid-cols-2">
-              {STEPS.map(([title, body], i) => (
+              {steps().map(([title, body], i) => (
                 <li key={title} className="card flex gap-4">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-interactive text-base font-black text-inverse">{i + 1}</span>
                   <span>
@@ -106,7 +110,7 @@ export default function LaddersPage() {
 
           {others.length > 0 && (
             <section className="mt-16">
-              <p className="eyebrow text-secondary">On Ladders</p>
+              <p className="eyebrow text-secondary">On Playladder</p>
               <h2 className="heading-lg mt-1 text-primary">Clubs already playing</h2>
               <div className="mt-6 flex flex-wrap gap-2.5">
                 {others.slice(0, 12).map(c => (
