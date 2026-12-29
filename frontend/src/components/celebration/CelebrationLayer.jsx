@@ -16,14 +16,13 @@ import { pageForPath, pickActive, shouldShowOn, presetFor, newCelebration } from
 // from code, no database needed.
 const CelebrationEffects = lazy(() => import('./CelebrationEffects.jsx'))
 const REFRESH_MS = 2 * 60 * 1000
-const SMALL = '(max-width: 639px)'
 
 export default function CelebrationLayer() {
   const { pathname, search } = useLocation()
   const previewKey = new URLSearchParams(search).get('celebration')
   const [rows, setRows] = useState([])
   const [now, setNow] = useState(() => new Date())
-  const [small, setSmall] = useState(() => window.matchMedia?.(SMALL).matches ?? false)
+  const bottomOffset = useBottomObstruction()
 
   useEffect(() => {
     let cancelled = false
@@ -44,14 +43,6 @@ export default function CelebrationLayer() {
     return () => { cancelled = true; clearInterval(timer); document.removeEventListener('visibilitychange', onFocus) }
   }, [previewKey])
 
-  useEffect(() => {
-    const mq = window.matchMedia?.(SMALL)
-    if (!mq) return
-    const on = () => setSmall(mq.matches)
-    mq.addEventListener('change', on)
-    return () => mq.removeEventListener('change', on)
-  }, [])
-
   const page = pageForPath(pathname)
   const demoKey = import.meta.env.DEV ? new URLSearchParams(search).get('celebration_demo') : null
   const demo = demoKey && presetFor(demoKey) ? { ...newCelebration(presetFor(demoKey)), enabled: true, updated_at: 'demo' } : null
@@ -59,12 +50,34 @@ export default function CelebrationLayer() {
   const active = preview || pickActive(rows, now)
   if (!active || (!preview && !shouldShowOn(active, page))) return null
 
-  // Clear Home's sticky "Book" bar on phones.
-  const bottomOffset = page === 'home' && small ? 76 : 0
-
   return (
     <Suspense fallback={null}>
       <CelebrationEffects key={`${active.key}:${active.updated_at}`} celebration={active} bottomOffset={bottomOffset} preview={!!preview} />
     </Suspense>
   )
+}
+
+// Height of anything pinned to the bottom of the screen that the wish card
+// and diyas should sit above, such as Home's sticky "Book" bar on phones.
+// Such elements carry data-celebration-avoid; the bar comes and goes (only
+// while a session has spots) and is hidden on wide screens, so measure
+// rather than assume.
+function useBottomObstruction() {
+  const [offset, setOffset] = useState(0)
+  useEffect(() => {
+    function measure() {
+      let max = 0
+      for (const el of document.querySelectorAll('[data-celebration-avoid]')) {
+        const r = el.getBoundingClientRect()
+        if (r.height > 0 && r.bottom >= window.innerHeight - 2) max = Math.max(max, window.innerHeight - r.top)
+      }
+      setOffset(Math.round(max))
+    }
+    measure()
+    const observer = new MutationObserver(measure)
+    observer.observe(document.body, { childList: true, subtree: true })
+    window.addEventListener('resize', measure)
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure) }
+  }, [])
+  return offset
 }

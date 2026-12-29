@@ -163,9 +163,10 @@ export default function Landing() {
 
       <SiteFooter />
 
-      {/* Phones: keep booking one tap away */}
+      {/* Phones: keep booking one tap away. data-celebration-avoid keeps
+          the holiday wish card (components/celebration) above it. */}
       {next && (
-        <div className="on-block fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 bg-block px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-on-block shadow-[0_-8px_24px_rgb(0_0_0/0.18),var(--block-edge)] sm:hidden">
+        <div data-celebration-avoid className="on-block fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 bg-block px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 text-on-block shadow-[0_-8px_24px_rgb(0_0_0/0.18),var(--block-edge)] sm:hidden">
           <span className="min-w-0 flex-1 text-[13px] leading-snug">
             <span className="block truncate font-extrabold">{nextName}</span>
             <span className="block text-on-block-muted">{spotsLeft(next.s)} spots left · {Number(next.s.price) === 0 ? 'Free' : `₹${next.s.price}`}</span>
