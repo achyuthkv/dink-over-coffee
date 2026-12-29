@@ -471,23 +471,29 @@ function Wish({ celebration, colors, bottom, preview }) {
     if (!preview) try { localStorage.setItem(dismissKey, '1') } catch {}
   }
 
+  // Phones: the card sits at the bottom of the first screenful and scrolls with
+  // the page. iOS 26 Safari stops drawing the page behind its floating toolbar
+  // while a wide, opaque position:fixed box sits at the bottom edge, which cut
+  // the site off. From sm up it stays fixed in the corner.
   return (
-    <div
-      role="status"
-      className={`on-block fixed z-40 left-3 right-3 mx-auto max-w-sm rounded-[24px] bg-block px-4 pb-3 pt-3 text-on-block sm:rounded-[28px] sm:px-5 sm:pb-4 sm:pt-4 shadow-[0_12px_32px_rgb(0_0_0/0.22),var(--block-edge)] transition duration-500 motion-reduce:transition-none sm:left-5 sm:right-auto sm:mx-0 ${shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
-      style={{ bottom: bottom > 0 ? `${bottom + 8}px` : 'calc(env(safe-area-inset-bottom) + 12px)' }}
-    >
-      <div className="mb-1.5 flex gap-1 sm:mb-2" aria-hidden="true">
-        {colors.slice(0, 5).map(c => <span key={c} className="h-1.5 w-6 rounded-full" style={{ background: c }} />)}
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-40 h-[100svh] sm:fixed sm:inset-x-auto sm:bottom-0 sm:left-0 sm:top-auto sm:h-0 sm:w-full">
+      <div
+        role="status"
+        className={`on-block pointer-events-auto absolute left-3 right-3 mx-auto max-w-sm rounded-[24px] bg-block px-4 pb-3 pt-3 text-on-block sm:rounded-[28px] sm:px-5 sm:pb-4 sm:pt-4 shadow-[0_12px_32px_rgb(0_0_0/0.22),var(--block-edge)] transition duration-500 motion-reduce:transition-none sm:left-5 sm:right-auto sm:mx-0 ${shown ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+        style={{ bottom: bottom > 0 ? `${bottom + 8}px` : 'calc(env(safe-area-inset-bottom) + 12px)' }}
+      >
+        <div className="mb-1.5 flex gap-1 sm:mb-2" aria-hidden="true">
+          {colors.slice(0, 5).map(c => <span key={c} className="h-1.5 w-6 rounded-full" style={{ background: c }} />)}
+        </div>
+        <button type="button" onClick={close} aria-label="Close message"
+          className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-on-block/80 transition hover:bg-white/10">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+        </button>
+        {celebration.title && <p className="pr-8 text-base font-extrabold leading-tight tracking-tight sm:text-lg">{celebration.title}</p>}
+        {celebration.message && <p className="mt-1 text-[13px] leading-snug opacity-90 sm:mt-1.5 sm:text-sm sm:leading-relaxed">{celebration.message}</p>}
+        {celebration.signoff && <p className="hand mt-1 -rotate-1 text-lg text-lime sm:mt-2 sm:text-xl">— {celebration.signoff}</p>}
+        {preview && <p className="mt-2 text-2xs font-semibold uppercase tracking-[0.1em] opacity-70">Preview · only you can see this</p>}
       </div>
-      <button type="button" onClick={close} aria-label="Close message"
-        className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full text-on-block/80 transition hover:bg-white/10">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
-      </button>
-      {celebration.title && <p className="pr-8 text-base font-extrabold leading-tight tracking-tight sm:text-lg">{celebration.title}</p>}
-      {celebration.message && <p className="mt-1 text-[13px] leading-snug opacity-90 sm:mt-1.5 sm:text-sm sm:leading-relaxed">{celebration.message}</p>}
-      {celebration.signoff && <p className="hand mt-1 -rotate-1 text-lg text-lime sm:mt-2 sm:text-xl">— {celebration.signoff}</p>}
-      {preview && <p className="mt-2 text-2xs font-semibold uppercase tracking-[0.1em] opacity-70">Preview · only you can see this</p>}
     </div>
   )
 }
