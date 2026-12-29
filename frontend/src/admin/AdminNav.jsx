@@ -14,6 +14,7 @@ export const ICONS = {
   upi: I(<><rect x="1" y="4" width="22" height="16" rx="2" ry="2" /><line x1="1" y1="10" x2="23" y2="10" /></>),
   waivers: I(<><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="16" y1="13" x2="8" y2="13" /><line x1="16" y1="17" x2="8" y2="17" /></>),
   venues: I(<><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></>),
+  celebrations: I(<><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" /><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" /></>),
   security: I(<><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></>),
   logout: I(<><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><polyline points="16 17 21 12 16 7" /><line x1="21" y1="12" x2="9" y2="12" /></>)
 }
@@ -30,6 +31,7 @@ export function navItems(pending) {
     { id: 'upi', label: 'Payment methods', hint: 'UPI accounts for checkout', group: 'Money' },
     { id: 'waivers', label: 'Waivers', hint: 'Signed liability waivers', group: 'Records' },
     { id: 'venues', label: 'Venues', hint: 'Court locations', group: 'Records' },
+    { id: 'celebrations', label: 'Holiday themes', hint: 'Festive effects and wishes on the site', group: 'Site' },
     { id: 'security', label: 'Security', hint: 'Auto-lock and biometric unlock', group: 'Records' }
   ]
 }

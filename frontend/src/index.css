@@ -243,8 +243,15 @@ body {
 .animate-sheet-up { animation: doc-sheet-up 0.22s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .animate-spin-slow { animation: doc-spin 14s linear infinite; }
 .animate-bob { animation: doc-bob 4s ease-in-out infinite; }
+/* Holiday themes (components/celebration): diya flames flicker. */
+@keyframes doc-diya-flicker {
+  0%, 100% { transform: scale(1, 1) rotate(0deg); opacity: 1; }
+  30% { transform: scale(0.94, 1.06) rotate(-2deg); opacity: 0.92; }
+  60% { transform: scale(1.04, 0.95) rotate(2deg); opacity: 1; }
+}
+.doc-diya-flame { animation: doc-diya-flicker 1.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .animate-ticker, .animate-spin-slow, .animate-bob, .animate-sheet-up { animation: none; }
+  .animate-ticker, .animate-spin-slow, .animate-bob, .animate-sheet-up, .doc-diya-flame { animation: none; }
   html { scroll-behavior: auto; }
 }
 
