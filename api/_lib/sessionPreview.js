@@ -45,6 +45,18 @@ export function sessionPreview(s, venue, counts) {
   const heading = sessionHeading(s);
   const dupr = s.event_type?.startsWith('dupr');
   const spots = left == null ? null : full ? 'Full · waitlist open' : `${left} spot${left === 1 ? '' : 's'} left`;
+  // Spots left per level, not the session's set split: once the beginner
+  // spots are taken the card must not still offer them.
+  const beginnerSlots = Number(s.beginner_slots) || 0;
+  let split = null;
+  if (beginnerSlots > 0 && beginnerSlots < max && !full && left != null) {
+    const beginnerLeft = Math.min(left, Math.max(0, beginnerSlots - (counts.confirmedBeginner || 0)));
+    const otherLeft = Math.max(0, Math.min(left - beginnerLeft, max - beginnerSlots - (counts.confirmedOther || 0)));
+    split = [
+      beginnerLeft ? `${beginnerLeft} beginner` : 'Beginner full',
+      otherLeft ? `${otherLeft} intermediate` : 'Intermediate full',
+    ].join(' · ');
+  }
   return {
     title: `${heading} · Dink Over Coffee`,
     description: [when, where, price > 0 ? `₹${price} per head` : 'Free', spots].filter(Boolean).join(' · ') + '. All levels welcome, no partner needed.',
@@ -53,10 +65,9 @@ export function sessionPreview(s, venue, counts) {
       heading, when, date: formatDate(s.date), time: formatTimeRange(s.time), where, dupr,
       price: price > 0 ? `₹${price % 1 ? price.toFixed(2) : price}` : 'Free',
       spots, full,
-      split: Number(s.beginner_slots) > 0 && Number(s.beginner_slots) < max
-        ? `${s.beginner_slots} beginner · ${max - Number(s.beginner_slots)} intermediate` : null,
+      split,
     },
-    stamp: `x${String(s.id).slice(0, 10)}-${left ?? 'n'}`,
+    stamp: `x${String(s.id).slice(0, 10)}-${left ?? 'n'}-${max}b${beginnerSlots}-${split ? split.replace(/\D+/g, '.') : ''}`,
   };
 }
 

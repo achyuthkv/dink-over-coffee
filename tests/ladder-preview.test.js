@@ -151,9 +151,21 @@ describe('session preview', () => {
   it('shows when, where, price and spots left', () => {
     const p = sessionPreview(s, s.venues, { takenSlots: 9 });
     expect(p.title).toBe('Thursday evening pickleball · Dink Over Coffee');
-    expect(p.card).toMatchObject({ price: '₹350', spots: '5 spots left', split: '4 beginner · 10 intermediate', where: 'Jayanagar Courts' });
+    expect(p.card).toMatchObject({ price: '₹350', spots: '5 spots left', split: '4 beginner · 1 intermediate', where: 'Jayanagar Courts' });
     expect(p.description).toContain('Thursday, Dec 17th · 8:00 PM – 10:00 PM · Jayanagar Courts · ₹350 per head · 5 spots left');
-    expect(sessionPreview(s, s.venues, { takenSlots: 14 }).card).toMatchObject({ spots: 'Full · waitlist open', full: true });
+    expect(sessionPreview(s, s.venues, { takenSlots: 14 }).card).toMatchObject({ spots: 'Full · waitlist open', full: true, split: null });
+  });
+  it('splits the spots left by level, not the set split', () => {
+    const left = (c) => sessionPreview(s, s.venues, { takenSlots: c.b + c.o, confirmedBeginner: c.b, confirmedOther: c.o }).card.split;
+    expect(left({ b: 4, o: 0 })).toBe('Beginner full · 10 intermediate');
+    expect(left({ b: 1, o: 7 })).toBe('3 beginner · 3 intermediate');
+    expect(left({ b: 0, o: 10 })).toBe('4 beginner · Intermediate full');
+    expect(sessionPreview({ ...s, max_slots: 10, beginner_slots: 0 }, s.venues, { takenSlots: 0 }).card).toMatchObject({ spots: '10 spots left', split: null });
+  });
+  it('changes the image stamp when the slots are edited', () => {
+    const a = sessionPreview(s, s.venues, { takenSlots: 0 }).stamp;
+    expect(sessionPreview({ ...s, beginner_slots: 0 }, s.venues, { takenSlots: 0 }).stamp).not.toBe(a);
+    expect(sessionPreview({ ...s, max_slots: 16, beginner_slots: 6 }, s.venues, { takenSlots: 2 }).stamp).not.toBe(a);
   });
   it('skips inactive and played sessions', async () => {
     tables.sessions = [{ ...s, active: false }]; tables.players = []; tables.holds = [];
