@@ -10,6 +10,7 @@ import Privacy from './components/Privacy.jsx'
 import NotFound from './components/NotFound.jsx'
 import { SiteHeader, SiteFooter } from './components/brand.jsx'
 import { isPlayladderHost } from './lib/site.js'
+import CelebrationLayer from './components/celebration/CelebrationLayer.jsx'
 
 // Community pages (other groups' ladders) load on demand.
 const CommunityPage = lazy(() => import('./pages/Community.jsx').then(m => ({ default: m.CommunityPage })))
@@ -50,6 +51,7 @@ export default function App() {
   const playladder = isPlayladderHost()
   useCanonical(playladder)
   return (
+    <>
     <Routes>
       <Route path="/" element={playladder ? lazyPage(<LaddersPage />) : <Landing />} />
       <Route path="/events" element={<PageLayout><RegisterTab /></PageLayout>} />
@@ -67,5 +69,8 @@ export default function App() {
       <Route path="/privacy" element={<Privacy />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
+    {/* Holiday themes are a Dink Over Coffee thing; Playladder stays plain. */}
+    {!playladder && <CelebrationLayer />}
+    </>
   )
 }

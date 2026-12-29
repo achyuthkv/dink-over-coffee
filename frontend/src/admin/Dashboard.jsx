@@ -4,6 +4,7 @@ import { supabase } from '../supabase.js'
 import SessionForm from './SessionForm.jsx'
 import PlayerList from './PlayerList.jsx'
 import UpiAccounts from './UpiAccounts.jsx'
+import Celebrations from './Celebrations.jsx'
 import Waivers from './Waivers.jsx'
 import Finances from './Finances.jsx'
 import Venues from './Venues.jsx'
@@ -476,6 +477,7 @@ export default function Dashboard() {
   else if (view === 'waivers') page = <Waivers onBack={home} />
   else if (view === 'venues') page = <Venues onBack={home} />
   else if (view === 'upi') page = <UpiAccounts onBack={home} />
+  else if (view === 'celebrations') page = <Celebrations onBack={home} />
   else if (view === 'shop') page = <ShopOrders onBack={home} />
   else if (view === 'security') page = <Security onBack={home} />
   else if (view === 'ladders') page = <Ladders onBack={home} />
