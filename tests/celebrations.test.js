@@ -37,7 +37,7 @@ describe('pageForPath', () => {
     expect(pageForPath('/')).toBe('home');
     expect(pageForPath('/events')).toBe('events');
     expect(pageForPath('/shop')).toBe('shop');
-    expect(pageForPath('/c/some-club')).toBe('clubs');
+    expect(pageForPath('/c/some-club')).toBeNull();
     expect(pageForPath('/terms')).toBeNull();
     expect(pageForPath('/score/abc')).toBeNull();
   });

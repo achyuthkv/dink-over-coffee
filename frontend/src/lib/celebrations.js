@@ -56,7 +56,6 @@ export const PAGES = [
   { id: 'shop', label: 'Shop' },
   { id: 'fame', label: 'Wall of fame' },
   { id: 'live', label: 'Live scores' },
-  { id: 'clubs', label: 'Clubs' },
   { id: 'events', label: 'Booking' }
 ]
 const DEFAULT_PAGES = ['home', 'shop', 'fame']
@@ -67,7 +66,6 @@ export function pageForPath(pathname) {
   if (pathname.startsWith('/shop')) return 'shop'
   if (pathname.startsWith('/live')) return 'live'
   if (pathname.startsWith('/fame')) return 'fame'
-  if (pathname.startsWith('/clubs') || pathname.startsWith('/c/')) return 'clubs'
   return null
 }
 
