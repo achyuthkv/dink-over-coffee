@@ -11,7 +11,6 @@ import Venues from './Venues.jsx'
 import ShopOrders from './ShopOrders.jsx'
 import Security from './Security.jsx'
 import Ladders from './Ladders.jsx'
-import Communities from './Communities.jsx'
 import ShareSessionModal from './ShareSessionModal.jsx'
 import AdminNav, { navItems, ICONS } from './AdminNav.jsx'
 
@@ -151,9 +150,9 @@ function DateStrip({ selectedDate, onSelect, sessionDates, onNew }) {
 }
 
 // The phone menu: every section but the schedule (the home screen).
-function ManageMenu({ open, onClose, pending, onGo, onLogout }) {
+function ManageMenu({ open, onClose, onGo, onLogout }) {
   if (!open) return null
-  const items = navItems(pending).filter(i => i.id !== 'schedule')
+  const items = navItems().filter(i => i.id !== 'schedule')
   return (
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} />
@@ -324,7 +323,6 @@ export default function Dashboard() {
   const open = (path) => navigate(path, { state: { inApp: true } })
   // Back to where you came from inside the app; from a fresh load, home.
   const back = () => (location.state?.inApp ? navigate(-1) : navigate('/admin'))
-  const [pendingCommunities, setPendingCommunities] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [sharing, setSharing] = useState(null)
 
@@ -353,12 +351,6 @@ export default function Dashboard() {
   }
 
   useEffect(() => { loadSessions() }, [])
-
-  // Community requests waiting for approval, shown on the menu item.
-  useEffect(() => {
-    supabase.from('communities').select('id', { count: 'exact', head: true }).eq('status', 'pending')
-      .then(({ count }) => setPendingCommunities(count || 0))
-  }, [view])
 
   const sessionDates = useMemo(() => {
     const set = new Set()
@@ -481,7 +473,6 @@ export default function Dashboard() {
   else if (view === 'shop') page = <ShopOrders onBack={home} />
   else if (view === 'security') page = <Security onBack={home} />
   else if (view === 'ladders') page = <Ladders onBack={home} />
-  else if (view === 'communities') page = <Communities onBack={home} />
   else if (view === 'all') page = (
     <div className="min-h-screen bg-pattern">
       <div className="max-w-xl lg:max-w-5xl mx-auto px-5 lg:px-10 pb-6 pt-[calc(env(safe-area-inset-top)+1.5rem)] lg:pt-10">
@@ -501,7 +492,7 @@ export default function Dashboard() {
 
   return (
     <div className="lg:flex">
-      <AdminNav view={viewPlayers || showForm ? (view === 'all' ? 'all' : 'schedule') : view} onGo={go} pending={pendingCommunities} onLogout={handleLogout} />
+      <AdminNav view={viewPlayers || showForm ? (view === 'all' ? 'all' : 'schedule') : view} onGo={go} onLogout={handleLogout} />
       <main className="min-w-0 flex-1">{page}</main>
       {sharing && <ShareSessionModal sessionId={sharing.id} isNew={sharing.isNew} onClose={() => setSharing(null)} />}
     </div>
@@ -516,18 +507,16 @@ export default function Dashboard() {
         <div className="flex items-center justify-end gap-2 mb-4 relative lg:hidden">
           <button
             onClick={() => setMenuOpen(v => !v)}
-            aria-label={pendingCommunities ? `Manage, ${pendingCommunities} community request${pendingCommunities > 1 ? "s" : ""} waiting` : "Manage"}
+            aria-label="Manage"
             aria-expanded={menuOpen}
             className={`relative w-9 h-9 flex items-center justify-center rounded-full border transition ${menuOpen ? 'border-interactive text-interactive bg-interactive/5' : 'border-border text-primary active:bg-bg'}`}
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            {pendingCommunities > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-error ring-2 ring-bg" aria-hidden="true" />}
           </button>
           <ManageMenu
             open={menuOpen}
             onClose={() => setMenuOpen(false)}
             onLogout={handleLogout}
-            pending={pendingCommunities}
             onGo={go}
           />
         </div>

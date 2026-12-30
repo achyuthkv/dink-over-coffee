@@ -99,19 +99,9 @@ Rules:
 
 Dink Over Coffee and Playladder are both run by **Daari Tech & Lifestyle LLP**. The company is a legal line, not a brand: it appears in the footers ("© <year> Daari Tech & Lifestyle LLP"), the privacy policy, the guidelines page and the email footers, and never as a logo or in headlines.
 
-### Playladder (the product)
+### Playladder
 
-Playladder is the tool pickleball groups use to run their ladders, at **playladder.in**. It **stands on its own**: its own name, mark and domain, with no endorsement line under the logo. Dink Over Coffee is where it was born and its first club, not its owner, so other clubs can run on it without feeling they are on a rival club's tool. Write it as one word with a capital P: Playladder, never PlayLadder or Play Ladder. "Ladder" on its own is the event, not the product.
-
-- **The story**: told once, on the product page: "born at Dink Over Coffee". On /clubs, Dink Over Coffee is listed like any club, tagged "The first club on Playladder". The Playladder footer names it as "The first club". On dinkovercoffee.com, the club speaks as a user: "Run one for your group? See Playladder".
-- **The mark** (`ladders-mark.svg`): a forest tile (#003D30, corner radius 13 on a 48 grid) with three rising rounded rungs in mint #A8EDD0, green #00B08A and lime #DDF870. Climbing the standings. On dark grounds and on block panels the tile is #12352B with a mint edge at 40%. Home-screen icons (`playladder-touch-icon.png`, `playladder-icon-512.png`) are full-bleed: the platform rounds the corners.
-- **The lockup**: mark, then **Playladder** in Lexend 900 at -0.03em. Use `LaddersLogo` in code; never set the name without the mark in a header.
-- **Sizes**: `xs` beside a club's own name ("Made with Playladder"), `sm` in the host app header and the Playladder top bar, `md` in footers, `lg` once, in the product page hero.
-- **Colours**: the Dink Over Coffee palette. On playladder.in the top bar is cream with the lockup, not the club's lime bar; the footer is the forest block.
-- **Email**: people write to **connect@playladder.in** (forwarded to the team's Gmail); Playladder emails come from **play@playladder.in**.
-- **Where**: everything on playladder.in: the product page (its home), the club list, club pages, join and score links, the host app, the loader, the tab and home-screen icons, link-preview cards, and the sign-in emails (`brandEmail({ brand: 'playladder' })`).
-- **Dink Over Coffee pages** (sessions, shop, live, fame, admin, guidelines, privacy) stay on dinkovercoffee.com.
-- A club's name always leads on its own pages; Playladder sits on the right or in the footer.
+A separate product with its own site, brand and repo. Nothing on this site uses its name or mark.
 
 ## Typography
 

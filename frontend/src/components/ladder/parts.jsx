@@ -102,7 +102,7 @@ export function GameCard({ fixture: f, names, highlight, live = false, cta, roun
   )
 }
 
-// One status system for events (Playladder): sign-ups open, live, draft,
+// One status system for events: sign-ups open, live, draft,
 // final. Lime appears only as the live dot.
 export function StatusChip({ kind, children, className = '' }) {
   const look = {
@@ -197,7 +197,7 @@ function CompactRound({ r, games, names, highlight, live, now, out, time, open }
   )
 }
 
-// Games grouped under "Round N" headings. `compact` (Playladder) puts each
+// Games grouped under "Round N" headings. `compact` puts each
 // game on one line, and while play is on folds the rounds before the
 // current one.
 export function RoundList({ fixtures, names, highlight, liveRound, newestFirst = false, empty, sitOuts, timeOf, compact = false }) {
@@ -293,9 +293,7 @@ export function StandingsTable({ rows, highlight, rankBy = 'wins', unit = 'Playe
 }
 
 // Top three as a podium: 2nd · 1st · 3rd, 1st standing tallest.
-// On Playladder (`.pl`) the champion is lime in light and dark, 2nd mint,
-// 3rd outlined; `note={false}` drops the handwritten aside, which is the
-// Dink Over Coffee voice.
+// `note={false}` drops the handwritten aside.
 export function Podium({ rows, final, rankBy = 'wins', title = 'king / queen of the court', note = true }) {
   const top = rows.filter(r => r.played > 0).slice(0, 3)
   if (!top.length) return null

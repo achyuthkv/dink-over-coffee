@@ -26,7 +26,6 @@ export default function AdminLayout() {
   // read, no extra query needed.
   const role = session?.user?.app_metadata?.role
   const isReferee = role === 'referee'
-  // Community hosts sign in with ordinary accounts; their screens are /host.
   const isOrganizer = role === 'admin'
 
   const { locked, unlock } = useAppLock({
@@ -52,9 +51,8 @@ export default function AdminLayout() {
       <div className="min-h-screen bg-pattern flex items-center justify-center p-5">
         <div className="w-full max-w-sm bg-surface rounded-3xl p-6 shadow-sm text-center space-y-3">
           <h1 className="text-primary font-bold text-lg">This is the organizer dashboard</h1>
-          <p className="text-sm text-muted">Running ladders for your own community? Your screens are on the host page.</p>
-          <a href="/host" className="btn-primary inline-flex w-full justify-center">Go to host page</a>
-          <button onClick={() => supabase.auth.signOut()} className="text-sm text-secondary font-medium">Sign out</button>
+          <p className="text-sm text-muted">This login isn&apos;t an organizer account. Sign out, then sign in with one.</p>
+          <button onClick={() => supabase.auth.signOut()} className="btn-primary inline-flex w-full justify-center">Sign out</button>
         </div>
       </div>
     )

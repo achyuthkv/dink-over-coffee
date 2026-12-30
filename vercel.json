@@ -61,127 +61,49 @@
           "value": "noindex, nofollow"
         }
       ]
-    },
-    {
-      "source": "/host/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/host",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/join/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/score/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
     }
   ],
   "redirects": [
     {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "www.playladder.in"
-        }
-      ],
-      "destination": "https://playladder.in/:path*",
-      "permanent": true
-    },
-    {
       "source": "/ladders",
-      "has": [
-        {
-          "type": "host",
-          "value": "playladder.in"
-        }
-      ],
-      "destination": "/",
+      "destination": "https://playladder.in/",
       "permanent": true
     },
     {
-      "source": "/:page(events|shop|live|fame|tournament|terms|privacy)",
-      "has": [
-        {
-          "type": "host",
-          "value": "playladder.in"
-        }
-      ],
-      "destination": "https://www.dinkovercoffee.com/:page",
-      "permanent": false
+      "source": "/clubs",
+      "destination": "https://playladder.in/clubs",
+      "permanent": true
     },
     {
-      "source": "/admin",
-      "has": [
-        {
-          "type": "host",
-          "value": "playladder.in"
-        }
-      ],
-      "destination": "https://www.dinkovercoffee.com/admin",
-      "permanent": false
+      "source": "/host",
+      "destination": "https://playladder.in/host",
+      "permanent": true
     },
     {
-      "source": "/admin/:rest((?!reset).*)",
-      "has": [
-        {
-          "type": "host",
-          "value": "playladder.in"
-        }
-      ],
-      "destination": "https://www.dinkovercoffee.com/admin/:rest",
-      "permanent": false
+      "source": "/host/:path*",
+      "destination": "https://playladder.in/host/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/c/:path*",
+      "destination": "https://playladder.in/c/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/join/:path*",
+      "destination": "https://playladder.in/join/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/score/:path*",
+      "destination": "https://playladder.in/score/:path*",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/api/:path*",
       "destination": "/api/:path*"
-    },
-    {
-      "source": "/score/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
-        }
-      ],
-      "destination": "/api/live?p=score&id=:id"
-    },
-    {
-      "source": "/clubs",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
-        }
-      ],
-      "destination": "/api/live?p=clubs"
     },
     {
       "source": "/fame",
@@ -222,65 +144,6 @@
       "destination": "/api/live?p=session&id=:sid"
     },
     {
-      "source": "/join/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
-        }
-      ],
-      "destination": "/api/live?p=join&id=:id"
-    },
-    {
-      "source": "/c/:slug/:id",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
-        }
-      ],
-      "destination": "/api/live?p=event&slug=:slug&id=:id"
-    },
-    {
-      "source": "/c/:slug",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
-        }
-      ],
-      "destination": "/api/live?p=club&slug=:slug"
-    },
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "playladder.in"
-        },
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
-        }
-      ],
-      "destination": "/api/live?p=ladders"
-    },
-    {
-      "source": "/ladders",
-      "has": [
-        {
-          "type": "header",
-          "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|meta-externalagent|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|Pinterest|SkypeUriPreview|Googlebot|bingbot|Applebot|redditbot|Embedly|Iframely).*"
-        }
-      ],
-      "destination": "/api/live?p=ladders"
-    },
-    {
       "source": "/live",
       "has": [
         {
@@ -297,27 +160,7 @@
     },
     {
       "source": "/robots.txt",
-      "has": [
-        {
-          "type": "host",
-          "value": "playladder.in"
-        }
-      ],
-      "destination": "/site/playladder-robots.txt"
-    },
-    {
-      "source": "/robots.txt",
       "destination": "/site/robots.txt"
-    },
-    {
-      "source": "/sitemap.xml",
-      "has": [
-        {
-          "type": "host",
-          "value": "playladder.in"
-        }
-      ],
-      "destination": "/site/playladder-sitemap.xml"
     },
     {
       "source": "/sitemap.xml",

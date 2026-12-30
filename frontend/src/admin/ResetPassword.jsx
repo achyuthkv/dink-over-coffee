@@ -6,16 +6,16 @@ export default function ResetPassword() {
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [done, setDone] = useState(null) // where to go next: /admin for site organizers, /host for club organisers
+  const [done, setDone] = useState(null) // where to go next
 
   async function handleSubmit(e) {
     e.preventDefault()
     if (password.length < 6) { setError('Password must be at least 6 characters'); return }
     if (password !== confirm) { setError('Passwords do not match'); return }
     setLoading(true); setError(null)
-    const { data, error } = await supabase.auth.updateUser({ password })
+    const { error } = await supabase.auth.updateUser({ password })
     if (error) setError(error.message)
-    else setDone(data.user?.app_metadata?.role === 'admin' ? '/admin' : '/host')
+    else setDone('/admin')
     setLoading(false)
   }
 

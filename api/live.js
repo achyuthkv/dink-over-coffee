@@ -11,9 +11,8 @@
 import supabase from './_lib/supabase.js';
 import { renderLiveCard } from './_lib/liveCard.js';
 import { computeLadderStandings, currentRound } from '../frontend/src/lib/ladder.js';
-import { loadPreview, LADDERS } from './_lib/ladderPreview.js';
 import { loadSessionPreview, PAGES } from './_lib/sessionPreview.js';
-import { renderLadderCard, renderSessionCard } from './_lib/ladderCard.js';
+import { renderSessionCard } from './_lib/sessionCard.js';
 
 const KEEP_FINISHED_DAYS = 3; // same as the Live page
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -109,20 +108,13 @@ function redirect(res, to) {
   res.end();
 }
 
-// Link previews for every page we share (sign-up, scoring, club, event,
-// session, and the static pages). vercel.json sends link-preview bots here
+// Link previews for the other pages we share: a session, the wall of fame
+// and the shop. vercel.json sends link-preview bots here
 // with ?p=<kind>; this lives in live.js rather than its own function to stay
 // inside the plan's function count.
-const LADDER_KINDS = new Set(['join', 'score', 'event', 'club', 'clubs', 'ladders']);
-const PREVIEW_KINDS = new Set([...LADDER_KINDS, 'session', 'fame', 'shop']);
+const PREVIEW_KINDS = new Set(['session', 'fame', 'shop']);
 const enc = encodeURIComponent;
 const PAGE_PATH = {
-  join: (q) => `/join/${enc(q.get('id'))}?t=${enc(q.get('t'))}`,
-  score: (q) => `/score/${enc(q.get('id'))}?t=${enc(q.get('t'))}${q.get('court') ? `&court=${enc(q.get('court'))}` : ''}`,
-  event: (q) => `/c/${enc(q.get('slug'))}/${enc(q.get('id'))}`,
-  club: (q) => `/c/${enc(q.get('slug'))}`,
-  clubs: () => '/clubs',
-  ladders: (q, home) => (home ? '/' : '/ladders'),
   session: (q) => `/events?session=${enc(q.get('id'))}`,
   fame: () => '/fame',
   shop: () => '/shop',
@@ -148,23 +140,19 @@ const BARE = `<!doctype html><html lang="en"><head><meta charset="utf-8" /><titl
 
 async function previewFor(kind, q) {
   if (kind === 'fame' || kind === 'shop') return PAGES[kind];
-  if (kind === 'session') return loadSessionPreview(q.get('id'));
-  return (await loadPreview({ kind, id: q.get('id'), slug: q.get('slug'), token: q.get('t'), court: q.get('court') })) || LADDERS;
+  return loadSessionPreview(q.get('id'));
 }
 
 async function linkPreview(req, res, url, origin) {
   const q = url.searchParams;
   const kind = q.get('p');
-  const ladders = LADDER_KINDS.has(kind);
-  // On playladder.in the product page is the home page.
-  const playladder = /(^|\.)playladder\.in$/.test(new URL(origin).hostname);
 
   if (q.has('img')) {
     let preview = null;
     try { preview = await previewFor(kind, q); } catch (err) { console.error('preview', err); }
-    if (!preview?.card) return redirect(res, ladders ? '/api/live?p=ladders&img=1' : '/og-image.jpg?v=3');
+    if (!preview?.card) return redirect(res, '/og-image.jpg?v=3');
     try {
-      const png = Buffer.from(await (kind === 'session' ? renderSessionCard : renderLadderCard)(preview.card).arrayBuffer());
+      const png = Buffer.from(await renderSessionCard(preview.card).arrayBuffer());
       // The URL carries a stamp that changes with the content, so it can be kept.
       return send(res, 200, 'image/png', png, 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400');
     } catch (err) {
@@ -177,7 +165,7 @@ async function linkPreview(req, res, url, origin) {
   const [page, data] = await Promise.allSettled([siteShell(origin), previewFor(kind, q)]);
   if (data.status === 'rejected') console.error('preview', data.reason);
   if (page.status === 'rejected') console.error('preview page', page.reason);
-  const preview = data.status === 'fulfilled' ? data.value : (ladders ? LADDERS : null);
+  const preview = data.status === 'fulfilled' ? data.value : null;
   let html = page.status === 'fulfilled' ? page.value : BARE;
   if (!preview) {
     // Not a session we describe (played, hidden, unknown): the site's own card.
@@ -185,16 +173,14 @@ async function linkPreview(req, res, url, origin) {
   }
   let image = preview.image ? origin + preview.image : null;
   if (!image) {
-    // pl2: the cards' lockup changed; older ones are cached under the old stamp.
-    const img = new URLSearchParams({ p: kind, img: '1', s: ladders ? `pl2-${preview.stamp}` : preview.stamp });
-    for (const k of ['id', 'slug', 't', 'court']) if (q.get(k)) img.set(k, q.get(k));
+    const img = new URLSearchParams({ p: kind, img: '1', s: preview.stamp });
+    for (const k of ['id']) if (q.get(k)) img.set(k, q.get(k));
     image = `${origin}/api/live?${img}`;
   }
-  const pageUrl = esc(origin + PAGE_PATH[kind](q, playladder));
+  const pageUrl = esc(origin + PAGE_PATH[kind](q));
   html = swapMeta(html, { ...preview, image })
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${pageUrl}`)
     .replace(/(<link rel="canonical" href=")[^"]*/, `$1${pageUrl}`);
-  if (ladders) html = html.replace(/(<meta property="og:site_name" content=")[^"]*/, '$1Playladder');
   if (!preview.image) html = html.replace(/(<meta property="og:image:type" content=")[^"]*/, '$1image/png');
   return send(res, 200, 'text/html; charset=utf-8', html, 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
 }

@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /api/
-Disallow: /host
-Disallow: /join/
-Disallow: /score/
-
-Sitemap: https://playladder.in/sitemap.xml

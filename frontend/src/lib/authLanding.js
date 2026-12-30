@@ -1,4 +1,4 @@
-// Sign-up and invite emails should open /host, and password reset emails
+// Sign-in emails should open /admin, and password reset emails
 // /admin/reset. Supabase only honours a redirect it has on its allowed
 // list; anything else (for example dinkovercoffee.com without www) falls
 // back to the site's home page. This runs before the app and the Supabase
@@ -6,12 +6,12 @@
 // still in the address, so the link works either way.
 
 export function authLandingPath({ pathname, search, hash }) {
-  if (pathname.startsWith('/host') || pathname.startsWith('/admin')) return null
+  if (pathname.startsWith('/admin')) return null
   const h = new URLSearchParams(hash.replace(/^#/, ''))
   const q = new URLSearchParams(search)
   const fromAuth = h.has('access_token') || h.has('error_code') || q.has('error_code') || (q.has('code') && q.has('type'))
   if (!fromAuth) return null
-  return (h.get('type') || q.get('type')) === 'recovery' ? '/admin/reset' : '/host'
+  return (h.get('type') || q.get('type')) === 'recovery' ? '/admin/reset' : '/admin'
 }
 
 // An expired or already-used link comes back with an error in the address.
