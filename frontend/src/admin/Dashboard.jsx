@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { buildPlayersCsv } from '../lib/rosterExport.js'
 import { supabase } from '../supabase.js'
 import SessionForm from './SessionForm.jsx'
 import PlayerList from './PlayerList.jsx'
@@ -408,13 +409,11 @@ export default function Dashboard() {
   async function exportCSV(session) {
     const { data } = await supabase
       .from('players')
-      .select('name, phone, skill, status, paid, created_at')
+      .select('name, phone, dupr_id, partner_name, partner_phone, partner_dupr_id, skill, status, paid, created_at')
       .eq('session_id', session.id)
       .order('created_at')
     if (!data || data.length === 0) { alert('No players to export'); return }
-    const header = 'Name,Phone,Skill,Status,Paid,Registered At'
-    const rows = data.map(p => `"${p.name}","${p.phone}","${p.skill}","${p.status}","${p.paid ? 'Yes' : 'No'}","${p.created_at}"`)
-    const csv = [header, ...rows].join('\n')
+    const csv = buildPlayersCsv(data)
     const blob = new Blob([csv], { type: 'text/csv' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)

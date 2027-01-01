@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../supabase.js'
+import { playladderRoster } from '../lib/rosterExport.js'
 
 export default function PlayerList({ session, onBack }) {
   const [players, setPlayers] = useState([])
@@ -10,6 +11,7 @@ export default function PlayerList({ session, onBack }) {
   const [justPromoted, setJustPromoted] = useState(null)
   const [promoteError, setPromoteError] = useState(null)
   const [expandedId, setExpandedId] = useState(null)
+  const [copied, setCopied] = useState(false)
   const [emailModal, setEmailModal] = useState(false)
   const [emailBody, setEmailBody] = useState('')
   const [emailSending, setEmailSending] = useState(false)
@@ -185,13 +187,25 @@ export default function PlayerList({ session, onBack }) {
     }
   }
 
+  // Names and DUPR IDs, ready to paste into PlayLadder's "Add players" box.
+  async function copyForPlayLadder() {
+    const text = playladderRoster(players)
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      window.prompt('Copy these for PlayLadder:', text)
+    }
+  }
+
   function toggleExpand(id) {
     setExpandedId(prev => prev === id ? null : id)
   }
 
   const skillDot = (skill) => skill === 'Beginner' ? 'bg-skill-beginner' : skill === 'Advanced' ? 'bg-skill-advanced' : 'bg-skill-intermediate'
 
-  const showDupr = session.event_type === 'dupr_doubles' || session.event_type === 'dupr_teams'
+  const showDupr = session.event_type === 'dupr' || session.event_type === 'dupr_doubles' || session.event_type === 'dupr_teams'
 
   function PlayerLine({ name, duprId, phone }) {
     return (
@@ -258,6 +272,16 @@ export default function PlayerList({ session, onBack }) {
             <div className="text-3xs text-muted uppercase tracking-wide mt-0.5">Remaining</div>
           </div>
         </div>
+
+        {confirmed.length > 0 && (
+          <button
+            type="button"
+            onClick={copyForPlayLadder}
+            className="w-full min-h-[44px] mb-6 rounded-full border border-border text-sm font-medium text-primary active:bg-surface transition"
+          >
+            <span aria-live="polite">{copied ? `Copied ${confirmed.length} ${confirmed.length === 1 ? 'entry' : 'entries'}` : 'Copy players for PlayLadder'}</span>
+          </button>
+        )}
 
         {promoteError && (
           <p className="text-xs text-error bg-error-subtle rounded-xl px-3 py-2 mb-4" role="alert">{promoteError}</p>
